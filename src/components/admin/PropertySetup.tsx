@@ -11,6 +11,7 @@ import {
     type PropertyProfile, type ProfileRoom, type RoomRate,
 } from "@/lib/property-schema";
 import { policySentence } from "@/lib/cancellationPolicy";
+import { HOUSE_RULES_MAX } from "@/lib/house-rules";
 
 type AddToast = (msg: string, type?: "success" | "error" | "info") => void;
 
@@ -27,7 +28,7 @@ type StepId = "basics" | "stay" | "rooms" | "photos" | "permits" | "review";
 
 const STEPS: { id: StepId; label: string; Icon: React.ComponentType<{ className?: string }>; fields: string[] }[] = [
     { id: "basics",  label: "Basics",           Icon: Home,        fields: ["name", "propertyType", "hostName", "email", "phone", "address", "locationLabel", "brandLine"] },
-    { id: "stay",    label: "Stay rules",       Icon: Clock,       fields: ["checkinTime", "checkoutTime", "bedrooms", "maxGuests", "amenities", "cancellation"] },
+    { id: "stay",    label: "Stay rules",       Icon: Clock,       fields: ["checkinTime", "checkoutTime", "bedrooms", "maxGuests", "houseRules", "amenities", "cancellation"] },
     { id: "rooms",   label: "Rooms",            Icon: BedDouble,   fields: ["rooms"] },
     { id: "photos",  label: "Photos",           Icon: ImageIcon,   fields: ["heroImages", "galleryImages"] },
     { id: "permits", label: "Permits & search", Icon: Search,      fields: ["permits", "title", "description", "roomsDescription", "ogImageAlt"] },
@@ -276,6 +277,16 @@ function StayStep({ profile, update, errors }: StepProps) {
                     <NumberInput label="Most guests" value={profile.maxGuests} onChange={setNumber("maxGuests")} error={errors.maxGuests} min={1}
                         hint="Whole-house bookings above this are refused" />
                 </div>
+            </div>
+
+            <div className={card}>
+                <h3 className="font-semibold text-sm text-gray-900">House rules</h3>
+                <p className="text-xs text-gray-600">
+                    Guests must tick &ldquo;I agree&rdquo; before booking, and damage charges rely on these rules. Start a line with &ldquo;- &rdquo; for a rule or &ldquo;## &rdquo; for a heading.{" "}
+                    <a href="/house-rules" target="_blank" rel="noopener" className="underline font-medium text-gray-800">See the rules page</a>
+                </p>
+                <TextArea label="House rules" value={profile.houseRules} onChange={v => update(p => ({ ...p, houseRules: v }))}
+                    error={errors.houseRules} rows={10} hint={`${profile.houseRules.length} / ${HOUSE_RULES_MAX} characters`} />
             </div>
 
             <div className={card}>
@@ -562,6 +573,7 @@ function ReviewStep({ profile, errors, roomRates, onJump }: StepProps & {
         { ok: missingRates.length === 0, label: missingRates.length ? `Prices for ${missingRates.map(r => r.title || r.slug).join(", ")}` : "Room prices set", step: "rooms", required: true },
         { ok: Boolean(profile.permits.strPermit), label: "Short-term rental permit entered", step: "permits", required: false },
         { ok: Boolean(profile.permits.totCertificate), label: "Occupancy tax certificate entered", step: "permits", required: false },
+        { ok: Boolean(profile.houseRules.trim()), label: "House rules written", step: "stay", required: false },
         { ok: profile.galleryImages.length > 0, label: "Gallery has photos", step: "photos", required: false },
     ];
 

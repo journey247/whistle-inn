@@ -24,11 +24,12 @@ export async function getLaunchGate(): Promise<LaunchGate> {
             totCertificate: property.permits.totCertificate,
             taxEnabled: tax.enabled,
             stripeChargesEnabled: connect.chargesEnabled,
+            houseRules: property.houseRules,
         });
     } catch (error) {
         console.error('Failed to evaluate the launch gate — keeping checkout paused:', error);
         return evaluateLaunchGate({
-            onboardingComplete: false, strPermit: '', totCertificate: '', taxEnabled: false, stripeChargesEnabled: false,
+            onboardingComplete: false, strPermit: '', totCertificate: '', taxEnabled: false, stripeChargesEnabled: false, houseRules: '',
         });
     }
 }

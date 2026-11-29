@@ -493,6 +493,9 @@ export default function Home() {
                                 </a>
                             </p>
                         </address>
+                        <p className="mt-4 text-sm">
+                            <a href="/house-rules" className="underline hover:text-brand-gold transition-colors">House rules</a>
+                        </p>
                         <p className="mt-4 text-slate-500 text-sm">Hosted by {property.hostName} • &copy; {new Date().getFullYear()} {property.brandLine}</p>
                         {property.permits.strPermit && (
                             <p className="mt-1 text-slate-500 text-xs">Short-term rental permit {property.permits.strPermit}</p>

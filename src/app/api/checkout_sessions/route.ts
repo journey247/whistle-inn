@@ -13,6 +13,7 @@ import { getProperty } from '@/lib/property';
 import { getStripe, getChargeAccountId, onAccount, adFeePercent, feeParams } from '@/lib/stripe';
 import { attributionFromCookieHeader, adFeeFor } from '@/lib/attribution';
 import { cardOnFileParams, CARD_ON_FILE_NOTICE } from '@/lib/damage-charge';
+import { checkRulesAgreement } from '@/lib/house-rules';
 import { formatStayDate } from '@/lib/stay-dates';
 
 export const dynamic = 'force-dynamic';
@@ -95,6 +96,12 @@ export async function POST(request: Request) {
         }
         if (!guestEmail || typeof guestEmail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail)) {
             return NextResponse.json({ error: 'Valid guest email is required' }, { status: 400 });
+        }
+
+        // The guest must agree to the house rules (damage charges rely on them).
+        const rules = checkRulesAgreement(property.houseRules, body.agreedToHouseRules);
+        if (!rules.ok) {
+            return NextResponse.json({ error: rules.error }, { status: 400 });
         }
 
         const start = new Date(startDate);
@@ -204,6 +211,8 @@ export async function POST(request: Request) {
                     utmMedium: attribution.utmMedium,
                     utmCampaign: attribution.utmCampaign,
                     couponId: couponId || undefined,
+                    houseRulesAcceptedAt: rules.acceptedText ? now : null,
+                    houseRulesText: rules.acceptedText,
                     status: isRequestOnly ? 'requested' : 'pending',
                     expiresAt: isRequestOnly ? null : new Date(now.getTime() + 30 * 60 * 1000),
                 }
