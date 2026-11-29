@@ -26,9 +26,9 @@ function SourceBadge({ source }: { source: string }) {
         </span>
     );
 }
-import { format } from 'date-fns';
+import { addDays, format } from 'date-fns';
 import { useProperty } from '@/components/PropertyProvider';
-import { formatStayDate } from '@/lib/stay-dates';
+import { formatStayDate, stayDayToPickerDate, toStayDay } from '@/lib/stay-dates';
 
 type CalendarEvent = {
     id: string;
@@ -92,8 +92,8 @@ export function CalendarView() {
                 body: JSON.stringify({
                     source: "Blocked",
                     guestName: "Manual Block",
-                    startDate: range.from,
-                    endDate: range.to,
+                    startDate: toStayDay(range.from),
+                    endDate: toStayDay(range.to),
                     notes: blockNotes || "Blocked using Admin Calendar"
                 }),
             });
@@ -116,12 +116,11 @@ export function CalendarView() {
         // "Night of" logic: A booking covers the start date, up to (but not including) end date.
         const dayTime = day.getTime();
 
+        // Stored dates are midnight UTC; the picker's `day` is local midnight,
+        // so compare against the same calendar days in local time.
         const dayEvents = events.filter(e => {
-            const start = new Date(e.start);
-            const end = new Date(e.end);
-            start.setHours(0, 0, 0, 0);
-            end.setHours(0, 0, 0, 0);
-
+            const start = stayDayToPickerDate(e.start);
+            const end = stayDayToPickerDate(e.end);
             return dayTime >= start.getTime() && dayTime < end.getTime();
         });
 
@@ -143,8 +142,8 @@ export function CalendarView() {
         return events
             .filter(e => e.type === type)
             .map(e => ({
-                from: new Date(e.start),
-                to: new Date(new Date(e.end).setHours(0, 0, 0, 0) - 1)
+                from: stayDayToPickerDate(e.start),
+                to: addDays(stayDayToPickerDate(e.end), -1)
             }));
     };
 

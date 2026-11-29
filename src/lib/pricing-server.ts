@@ -1,5 +1,6 @@
 import { prisma } from './prisma';
-import { differenceInCalendarDays, eachDayOfInterval, isWithinInterval } from 'date-fns';
+import { isWithinInterval } from 'date-fns';
+import { normalizeStayDate, stayNights } from './stay-dates';
 import { getBookableRoomBySlug } from './property';
 import { calculateTax, parseTaxSettings, TAX_SETTING_KEYS, DEFAULT_TAX_SETTINGS, type TaxBreakdown, type TaxSettings } from './tax';
 import { PROPERTY_DEFAULTS } from '@/config/property';
@@ -174,15 +175,20 @@ async function resolveRoomPricing(roomSlug: string) {
 }
 
 export async function calculateQuote(
-    startDate: Date,
-    endDate: Date,
+    rawStartDate: Date,
+    rawEndDate: Date,
     options: QuoteOptions | string = {}
 ): Promise<PriceBreakdown> {
+    // Stay dates are calendar days at midnight UTC (see stay-dates.ts). All
+    // day math below is UTC so the server's own zone cannot shift a night.
+    const startDate = normalizeStayDate(rawStartDate);
+    const endDate = normalizeStayDate(rawEndDate);
     // This used to take `couponCode` as a third positional argument.
     const opts: QuoteOptions = typeof options === 'string' ? { couponCode: options } : options;
     const { couponCode, roomSlug } = opts;
 
-    const nights = differenceInCalendarDays(endDate, startDate);
+    const days = stayNights(startDate, endDate);
+    const nights = days.length;
 
     // Get cached pricing data and base pricing
     const [pricingData, basePricing, taxSettings] = await Promise.all([
@@ -208,7 +214,6 @@ export async function calculateQuote(
         ? overlapping.filter(rate => rate.roomId === room.id)
         : [];
 
-    const days = eachDayOfInterval({ start: startDate, end: new Date(endDate.getTime() - 86400000) });
     let accommodationTotal = 0;
     let weekdayNights = 0;
     let weekendNights = 0;
@@ -218,7 +223,7 @@ export async function calculateQuote(
         const roomRate = roomRates.find(covers);
         const propertyRate = propertyRates.find(covers);
 
-        const dayOfWeek = day.getDay();
+        const dayOfWeek = day.getUTCDay();
         const isWeekend = dayOfWeek === 0 || dayOfWeek >= 5; // Fri, Sat, Sun
         const baseNightly = isWeekend ? weekendRate : weekdayRate;
 

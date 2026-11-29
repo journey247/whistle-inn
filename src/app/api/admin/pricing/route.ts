@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { parseStayDate } from '@/lib/stay-dates';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/adminAuth';
 import { invalidatePricingCache } from '@/lib/pricing-server';
@@ -32,8 +33,12 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
         }
 
-        const start = new Date(startDate);
-        const end = new Date(endDate);
+        const start = parseStayDate(startDate);
+        const end = parseStayDate(endDate);
+
+        if (!start || !end) {
+            return NextResponse.json({ error: 'Invalid date format' }, { status: 400 });
+        }
 
         if (start >= end) {
             return NextResponse.json({ error: 'Start date must be before end date' }, { status: 400 });

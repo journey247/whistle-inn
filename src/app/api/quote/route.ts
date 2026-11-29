@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { parseStayDate, stayNightCount } from '@/lib/stay-dates';
 import { calculateQuote } from '@/lib/pricing-server';
 import { getBookableRoomBySlug } from '@/lib/property';
 
@@ -24,10 +25,11 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Missing dates' }, { status: 400 });
         }
 
-        const start = new Date(startDate);
-        const end = new Date(endDate);
+        // Calendar days → midnight UTC, whatever zone the browser is in.
+        const start = parseStayDate(startDate);
+        const end = parseStayDate(endDate);
 
-        if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+        if (!start || !end) {
             return NextResponse.json({ error: 'Invalid date format' }, { status: 400 });
         }
 
@@ -35,9 +37,11 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Invalid date range' }, { status: 400 });
         }
 
-        // Reject unrealistic future dates
+        // Reject past check-ins. Today's date is stored as midnight UTC, which
+        // for a guest far west of UTC late in their evening is already more
+        // than a day ago — hence two days of slack, not one.
         const now = Date.now();
-        if (start.getTime() < now - 24 * 60 * 60 * 1000) {
+        if (start.getTime() < now - 2 * 24 * 60 * 60 * 1000) {
             return NextResponse.json({ error: 'Check-in date cannot be in the past' }, { status: 400 });
         }
         if (start.getTime() > now + MAX_FUTURE_MS) {
@@ -45,7 +49,7 @@ export async function POST(request: Request) {
         }
 
         // Reject unrealistically long stays
-        const nights = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+        const nights = stayNightCount(start, end);
         if (nights > MAX_STAY_DAYS) {
             return NextResponse.json({ error: `Maximum stay is ${MAX_STAY_DAYS} nights` }, { status: 400 });
         }

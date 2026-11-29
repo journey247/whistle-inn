@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { stayDayToPickerDate, stayNights, toStayDay } from "@/lib/stay-dates";
 import { DayPicker, DateRange } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import { loadStripe } from "@stripe/stripe-js";
@@ -146,17 +147,12 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
             const response = await fetch(url);
             const bookings = await response.json();
 
-            // Convert booking ranges to individual blocked dates
+            // Each booked night (check-in day up to, not including, check-out),
+            // counted in UTC days and turned into the local dates the picker uses.
             const blockedDates: Date[] = [];
             bookings.forEach((booking: any) => {
-                const start = new Date(booking.startDate);
-                const end = new Date(booking.endDate);
-                const current = new Date(start);
-
-                // Add all dates in the range (including start, excluding end for checkout)
-                while (current < end) {
-                    blockedDates.push(new Date(current));
-                    current.setDate(current.getDate() + 1);
+                for (const night of stayNights(booking.startDate, booking.endDate)) {
+                    blockedDates.push(stayDayToPickerDate(night));
                 }
             });
 
@@ -210,8 +206,8 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    startDate: range.from,
-                    endDate: range.to,
+                    startDate: toStayDay(range.from),
+                    endDate: toStayDay(range.to),
                     couponCode: codeToApply,
                     roomSlug: selectedRoom,
                 })
@@ -278,8 +274,8 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    startDate: range.from,
-                    endDate: range.to,
+                    startDate: toStayDay(range.from),
+                    endDate: toStayDay(range.to),
                     guestCount,
                     guestName: trimmedName,
                     guestEmail: trimmedEmail,
