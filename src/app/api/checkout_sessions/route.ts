@@ -14,7 +14,7 @@ import { getStripe, getChargeAccountId, onAccount, adFeePercent, feeParams } fro
 import { attributionFromCookieHeader, adFeeFor } from '@/lib/attribution';
 import { cardOnFileParams, CARD_ON_FILE_NOTICE } from '@/lib/damage-charge';
 import { checkRulesAgreement } from '@/lib/house-rules';
-import { formatStayDate } from '@/lib/stay-dates';
+import { formatStayDate, parseStayDate, toStayDayUTC } from '@/lib/stay-dates';
 
 export const dynamic = 'force-dynamic';
 
@@ -104,10 +104,11 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: rules.error }, { status: 400 });
         }
 
-        const start = new Date(startDate);
-        const end = new Date(endDate);
+        // Calendar days → midnight UTC, whatever zone the browser is in.
+        const start = parseStayDate(startDate);
+        const end = parseStayDate(endDate);
 
-        if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+        if (!start || !end) {
             return NextResponse.json({ error: 'Invalid date format' }, { status: 400 });
         }
 
@@ -364,8 +365,8 @@ export async function POST(request: Request) {
                         couponId: couponId || '',
                         roomSlug: quote.roomSlug || '',
                         roomName: quote.roomName || 'Whole property',
-                        checkIn: startDate,
-                        checkOut: endDate,
+                        checkIn: toStayDayUTC(start),
+                        checkOut: toStayDayUTC(end),
                         nights: String(nights),
                     },
                 }, onAccount(chargeAccountId));

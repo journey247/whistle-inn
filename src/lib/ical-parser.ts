@@ -44,21 +44,25 @@ export async function parseIcalFeed(url: string, source: string): Promise<Parsed
                     let endDate: Date;
 
                     if (startStr.length === 8) { // DATE format: 20240101
-                        startDate = new Date(
+                        // Midnight UTC, so the day survives the toISOString() below
+                        // on a server in any zone.
+                        startDate = new Date(Date.UTC(
                             parseInt(startStr.substring(0, 4)),
                             parseInt(startStr.substring(4, 6)) - 1,
                             parseInt(startStr.substring(6, 8))
-                        );
+                        ));
                     } else { // DATETIME format
                         startDate = new Date(startStr.replace(/Z$/, ''));
                     }
 
                     if (endStr.length === 8) { // DATE format
-                        endDate = new Date(
+                        // Midnight UTC, so the day survives the toISOString() below
+                        // on a server in any zone.
+                        endDate = new Date(Date.UTC(
                             parseInt(endStr.substring(0, 4)),
                             parseInt(endStr.substring(4, 6)) - 1,
                             parseInt(endStr.substring(6, 8))
-                        );
+                        ));
                     } else { // DATETIME format
                         endDate = new Date(endStr.replace(/Z$/, ''));
                     }
