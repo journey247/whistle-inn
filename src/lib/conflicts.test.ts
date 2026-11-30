@@ -4,6 +4,7 @@ vi.mock('./prisma', () => ({ prisma: {} }));
 vi.mock('./alerts', () => ({ alertOnce: vi.fn() }));
 
 import { findConflicts, isReservation } from './conflicts';
+import { normalizeStayDate, parseStayDate } from './stay-dates';
 
 const d = (s: string) => new Date(`${s}T00:00:00Z`);
 const booking = { id: 'b1', guestName: 'Pat', startDate: d('2026-12-10'), endDate: d('2026-12-13') };
@@ -42,5 +43,26 @@ describe('findConflicts', () => {
         const a = findConflicts([booking], [block]);
         const b = findConflicts([booking], [{ ...block }]);
         expect(a[0].key).toBe(b[0].key);
+    });
+});
+
+describe('findConflicts with stay dates at midnight UTC', () => {
+    const block = { source: 'Airbnb', guestName: 'Reserved', startDate: parseStayDate('2027-02-05')!, endDate: parseStayDate('2027-02-07')! };
+
+    it('allows a same-day turnover against a channel reservation', () => {
+        const booking = { id: 'b1', guestName: 'Ann', startDate: parseStayDate('2027-02-02')!, endDate: parseStayDate('2027-02-05')! };
+        expect(findConflicts([booking], [block])).toEqual([]);
+    });
+
+    it('needed the legacy 08:00Z rows normalized: raw, they falsely clash; normalized, they do not', () => {
+        const legacy = { id: 'b2', guestName: 'Bo', startDate: new Date('2027-02-02T08:00:00Z'), endDate: new Date('2027-02-05T08:00:00Z') };
+        expect(findConflicts([legacy], [block])).toHaveLength(1);
+        const fixed = { ...legacy, startDate: normalizeStayDate(legacy.startDate), endDate: normalizeStayDate(legacy.endDate) };
+        expect(findConflicts([fixed], [block])).toEqual([]);
+    });
+
+    it('still flags a real overlap', () => {
+        const booking = { id: 'b3', guestName: 'Cy', startDate: parseStayDate('2027-02-04')!, endDate: parseStayDate('2027-02-06')! };
+        expect(findConflicts([booking], [block])).toHaveLength(1);
     });
 });

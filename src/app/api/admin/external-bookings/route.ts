@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { parseStayDate } from '@/lib/stay-dates';
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/adminAuth";
 
@@ -34,10 +35,11 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
         }
 
-        const start = new Date(startDate);
-        const end = new Date(endDate);
+        // Calendar days → midnight UTC, whatever zone the browser is in.
+        const start = parseStayDate(startDate);
+        const end = parseStayDate(endDate);
 
-        if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+        if (!start || !end) {
             return NextResponse.json({ error: 'Invalid date format' }, { status: 400 });
         }
 
