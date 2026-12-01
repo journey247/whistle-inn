@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { isAllowedApiContentType } from './src/lib/request-policy';
 
 // Security middleware for enhanced protection
 export function middleware(request: NextRequest) {
@@ -33,7 +34,9 @@ export function middleware(request: NextRequest) {
         // 'unsafe-inline' is still required: Next inlines hydration and
         // styled-jsx bootstrap scripts. Moving to nonces is the next step.
         "script-src 'self' 'unsafe-inline' https://js.stripe.com",
-        "connect-src 'self' https://api.stripe.com https://*.stripe.com",
+        // vercel.com/api/blob: admin photo uploads go from the browser
+        // straight to Vercel Blob (src/app/api/admin/upload/blob).
+        "connect-src 'self' https://api.stripe.com https://*.stripe.com https://vercel.com/api/blob/ https://*.blob.vercel-storage.com",
         "img-src 'self' data: https: blob:",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com",
@@ -56,15 +59,9 @@ export function middleware(request: NextRequest) {
 
     // API security
     if (request.nextUrl.pathname.startsWith('/api/')) {
-        // Validate Content-Type for POST/PUT requests
-        if (['POST', 'PUT', 'PATCH'].includes(request.method)) {
-            const contentType = request.headers.get('content-type');
-            if (!contentType || !contentType.includes('application/json')) {
-                // Only allow JSON for most API endpoints (except webhooks)
-                if (!request.nextUrl.pathname.includes('/webhook')) {
-                    return new NextResponse('Invalid Content-Type', { status: 400 });
-                }
-            }
+        // JSON only for writes, with named exceptions (see lib/request-policy).
+        if (!isAllowedApiContentType(request.nextUrl.pathname, request.method, request.headers.get('content-type'))) {
+            return new NextResponse('Invalid Content-Type', { status: 400 });
         }
     }
 

@@ -36,9 +36,8 @@ function recipients(audience: AlertAudience[]): string[] {
     return [...to];
 }
 
-export function escapeHtml(text: string): string {
-    return text.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
-}
+import { escapeHtml } from './html';
+export { escapeHtml };
 
 /** Returns true if the alert was sent, false if a recent one already covered it. */
 export async function alertOnce(alert: Alert): Promise<boolean> {

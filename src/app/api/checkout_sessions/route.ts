@@ -13,6 +13,7 @@ import { getProperty } from '@/lib/property';
 import { getStripe, getChargeAccountId, onAccount, adFeePercent, feeParams } from '@/lib/stripe';
 import { attributionFromCookieHeader, adFeeFor } from '@/lib/attribution';
 import { cardOnFileParams, CARD_ON_FILE_NOTICE } from '@/lib/damage-charge';
+import { CHECKOUT_HOLD_MS, checkoutPageExpiresAt } from '@/lib/checkout-hold';
 import { formatStayDate, parseStayDate, toStayDayUTC } from '@/lib/stay-dates';
 
 export const dynamic = 'force-dynamic';
@@ -181,8 +182,8 @@ export async function POST(request: Request) {
             }
 
             // Create the pending booking atomically with the conflict check.
-            // expiresAt: 30 minutes — enough time to complete Stripe checkout.
-            // After this window, the booking no longer blocks availability.
+            // expiresAt: CHECKOUT_HOLD_MS — outlasts Stripe's payment page
+            // (see lib/checkout-hold). After it, the dates are free again.
             // A request holds nothing (no expiry, not pending) until approved.
             const newBooking = await tx.booking.create({
                 data: {
@@ -206,7 +207,7 @@ export async function POST(request: Request) {
                     utmCampaign: attribution.utmCampaign,
                     couponId: couponId || undefined,
                     status: isRequestOnly ? 'requested' : 'pending',
-                    expiresAt: isRequestOnly ? null : new Date(now.getTime() + 30 * 60 * 1000),
+                    expiresAt: isRequestOnly ? null : new Date(now.getTime() + CHECKOUT_HOLD_MS),
                 }
             });
 
@@ -343,6 +344,8 @@ export async function POST(request: Request) {
                     ...cardOnFileParams(feeParams(chargeAccountId, platformFee)),
                     line_items: lineItems,
                     mode: 'payment',
+                    // Close Stripe's page before our hold ends (Stripe's default is 24 hours).
+                    expires_at: checkoutPageExpiresAt(new Date()),
                     customer_email: guestEmail.trim().toLowerCase(),
                     success_url: `${origin}/success?session_id={CHECKOUT_SESSION_ID}&booking_id=${booking.id}`,
                     cancel_url: `${origin}/?canceled=true`,

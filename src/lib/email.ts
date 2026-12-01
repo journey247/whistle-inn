@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { prisma } from '@/lib/prisma';
+import { renderTemplate, plainSubject } from '@/lib/html';
 
 function getResend() {
     return new Resend(process.env.RESEND_API_KEY || 're_placeholder');
@@ -29,21 +30,12 @@ export async function sendEmail({
     let html = body || '';
     let finalSubject = subject || '';
 
-    // Helper to render simple {{ variable }} templates
-    const renderTemplate = (text: string, vars: Record<string, string | number | undefined>) => {
-        let result = text;
-        for (const key of Object.keys(vars || {})) {
-            const re = new RegExp(`{{\\s*${key}\\s*}}`, 'g');
-            result = result.replace(re, String(vars[key] ?? ''));
-        }
-        return result;
-    };
-
     if (templateName) {
         const template = await prisma.emailTemplate.findUnique({ where: { name: templateName } });
         if (template) {
-            html = renderTemplate(template.body, variables || {});
-            finalSubject = renderTemplate(template.subject, variables || {});
+            // Values are escaped: a guest's name must not become markup.
+            html = renderTemplate(template.body, variables || {}, 'html');
+            finalSubject = renderTemplate(template.subject, variables || {}, 'subject');
         } else if (fallbackSubject && fallbackHtml) {
             // DB template not seeded yet — use inline fallback
             console.warn(`[email] Template '${templateName}' not found — using fallback`);
@@ -57,6 +49,7 @@ export async function sendEmail({
     if (!html || !finalSubject) {
         throw new Error("Email must have content (body or template) and subject");
     }
+    finalSubject = plainSubject(finalSubject);
 
     // Send from verified domain; replies go to owner's personal inbox
     const from = process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
