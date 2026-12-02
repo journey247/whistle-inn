@@ -23,6 +23,8 @@ export type TaxSettings = {
     assessmentLabel: string;
     /** Whether the cleaning fee is part of taxable rent. */
     cleaningFeeTaxable: boolean;
+    /** Whether the pool heating add-on is part of taxable rent. */
+    poolHeatTaxable: boolean;
     /** Stays of at least this many nights are exempt. 0 = no exemption. */
     exemptNights: number;
 };
@@ -33,6 +35,7 @@ export const TAX_SETTING_KEYS = {
     assessmentRate: 'tax_assessment_rate',
     assessmentLabel: 'tax_assessment_label',
     cleaningFeeTaxable: 'tax_cleaning_taxable',
+    poolHeatTaxable: 'tax_pool_heat_taxable',
     exemptNights: 'tax_exempt_nights',
 } as const;
 
@@ -43,6 +46,9 @@ export const DEFAULT_TAX_SETTINGS: TaxSettings = {
     assessmentRate: 0,
     assessmentLabel: 'Tourism assessment',
     cleaningFeeTaxable: true,
+    // Unconfirmed with Placer County: taxed by default (the safer side) until
+    // the owner's tax preparer says otherwise.
+    poolHeatTaxable: true,
     exemptNights: 30,
 };
 
@@ -63,6 +69,7 @@ export function parseTaxSettings(byKey: Record<string, string | undefined>): Tax
         assessmentRate: parseRate(byKey[TAX_SETTING_KEYS.assessmentRate], d.assessmentRate),
         assessmentLabel: byKey[TAX_SETTING_KEYS.assessmentLabel]?.trim() || d.assessmentLabel,
         cleaningFeeTaxable: (byKey[TAX_SETTING_KEYS.cleaningFeeTaxable]?.trim() ?? 'true') !== 'false',
+        poolHeatTaxable: (byKey[TAX_SETTING_KEYS.poolHeatTaxable]?.trim() ?? 'true') !== 'false',
         exemptNights: Number.isFinite(exempt) && exempt >= 0 ? exempt : d.exemptNights,
     };
 }
@@ -84,7 +91,7 @@ export type TaxBreakdown = {
 const cents = (n: number) => Math.round(n * 100) / 100;
 
 export function calculateTax(
-    input: { accommodationTotal: number; discountAmount: number; cleaningFee: number; nights: number },
+    input: { accommodationTotal: number; discountAmount: number; cleaningFee: number; poolHeatFee?: number; nights: number },
     settings: TaxSettings
 ): TaxBreakdown {
     const none: TaxBreakdown = {
@@ -103,7 +110,11 @@ export function calculateTax(
     }
 
     const rent = Math.max(0, input.accommodationTotal - input.discountAmount);
-    const taxableAmount = cents(rent + (settings.cleaningFeeTaxable ? input.cleaningFee : 0));
+    const taxableAmount = cents(
+        rent
+        + (settings.cleaningFeeTaxable ? input.cleaningFee : 0)
+        + (settings.poolHeatTaxable ? (input.poolHeatFee ?? 0) : 0)
+    );
     // Each tax is rounded on its own: they are filed separately, so the
     // amounts on the receipt must match what each return reports.
     const totAmount = cents(taxableAmount * settings.totRate / 100);

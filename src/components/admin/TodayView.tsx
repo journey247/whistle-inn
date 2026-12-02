@@ -31,6 +31,17 @@ function StatusPill({ status }: { status: string }) {
     );
 }
 
+/** Reminds the owner to turn the pool heater on for this stay. */
+function PoolHeatTag({ booking }: { booking: Booking }) {
+    const days = booking.poolHeatDays ?? 0;
+    if (days <= 0) return null;
+    return (
+        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 whitespace-nowrap">
+            Heat pool · {days} day{days !== 1 ? "s" : ""}
+        </span>
+    );
+}
+
 function BookingCard({ booking, label }: { booking: Booking; label: string }) {
     const nights = nightsBetween(booking.startDate, booking.endDate);
     return (
@@ -42,6 +53,7 @@ function BookingCard({ booking, label }: { booking: Booking; label: string }) {
                 <div className="flex items-center gap-2 flex-wrap">
                     <p className="text-sm font-semibold text-gray-900 truncate">{booking.guestName}</p>
                     <StatusPill status={booking.status} />
+                    <PoolHeatTag booking={booking} />
                 </div>
                 <p className="text-xs text-gray-500 mt-0.5">
                     {label} · {nights} night{nights !== 1 ? "s" : ""} · ${booking.totalPrice.toFixed(0)}
@@ -206,9 +218,10 @@ export function TodayView({ bookings, analytics, refreshData, dataLoading, setTa
                                     <span className="text-brand-gold font-bold text-sm">{b.guestName[0].toUpperCase()}</span>
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-2 flex-wrap">
                                         <p className="text-sm font-semibold text-gray-900 truncate">{b.guestName}</p>
                                         <StatusPill status={b.status} />
+                                        <PoolHeatTag booking={b} />
                                     </div>
                                     <p className="text-xs text-gray-500 mt-0.5">
                                         {fmt(b.startDate)} → {fmt(b.endDate)} · {nights} nights · ${b.totalPrice.toFixed(0)}

@@ -299,6 +299,10 @@ function BookingDrawer({ booking, onClose, onStatusChange, onApprove, onDecline,
                     {/* Payment */}
                     <Card>
                         <Row icon={<DollarSign className="w-4 h-4 text-gray-400" />} label="Total" value={`$${booking.totalPrice.toFixed(2)}`} bold />
+                        {(booking.poolHeatDays ?? 0) > 0 && (
+                            <Row icon={<DollarSign className="w-4 h-4 text-gray-400" />} label="Pool heating (included)"
+                                value={`${booking.poolHeatDays} day${booking.poolHeatDays !== 1 ? "s" : ""} · $${(booking.poolHeatFee ?? 0).toFixed(2)}`} />
+                        )}
                         {(booking.occupancyTax ?? 0) + (booking.assessmentTax ?? 0) > 0 && (
                             <Row icon={<DollarSign className="w-4 h-4 text-gray-400" />} label="Occupancy tax (included)"
                                 value={`$${((booking.occupancyTax ?? 0) + (booking.assessmentTax ?? 0)).toFixed(2)}`} />
@@ -715,6 +719,7 @@ export function ReservationsView({ bookings: rawBookings, refreshData, dataLoadi
                                     <p className="text-xs text-gray-500 mt-0.5">
                                         {b.room ? b.room.name : "Whole house"} · {formatStayDate(b.startDate, "short")} → {formatStayDate(b.endDate, "short")} · {nights} night{nights !== 1 ? "s" : ""}
                                         {b.guestCount ? ` · ${b.guestCount} guest${b.guestCount !== 1 ? "s" : ""}` : ""}
+                                        {(b.poolHeatDays ?? 0) > 0 ? ` · pool heated ${b.poolHeatDays} day${b.poolHeatDays !== 1 ? "s" : ""}` : ""}
                                     </p>
                                     <p className="text-xs text-gray-500 mt-0.5 break-all">
                                         {b.email} · <span className="font-semibold text-gray-700">${b.totalPrice.toFixed(0)}</span>
