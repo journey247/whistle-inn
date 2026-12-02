@@ -6,6 +6,8 @@ import { notifyAdminOfBooking, NotificationType } from '@/lib/notifications';
 import { getProperty } from '@/lib/property';
 import { getStripe, onAccount } from '@/lib/stripe';
 import { formatStayDate } from '@/lib/stay-dates';
+import { alertOnce, escapeHtml } from '@/lib/alerts';
+import { guestCancelRefundKey, refundOutcome, cancelMessage, cancelEmailRefundLine } from '@/lib/guest-cancel';
 
 export const dynamic = 'force-dynamic';
 
@@ -100,43 +102,76 @@ export async function POST(request: Request) {
             new Date(),
             property.cancellation,
         );
+        const percentLabel = refund.tier === 'full' ? '100%' : `${property.cancellation.partialRefundPercent}%`;
+
+        // ── Claim the cancellation atomically ───────────────────────────────
+        // Two presses of the button at once used to both pass the status check
+        // above and both refund — two partial refunds can add up to a full
+        // one. Only the request that flips paid → cancelled carries on.
+        const claimed = await prisma.booking.updateMany({
+            where: { id: booking.id, status: 'paid', cancellationToken: token },
+            data: { status: 'cancelled', expiresAt: null, cancellationToken: null },
+        });
+        if (claimed.count === 0) {
+            return NextResponse.json({ error: 'This booking has already been cancelled.' }, { status: 410 });
+        }
 
         // ── Stripe refund ────────────────────────────────────────────────────
-        let stripeRefundId: string | undefined;
+        let refunded = false;
+        let refundError = '';
 
-        if (refund.refundAmount > 0 && booking.stripePaymentIntentId) {
+        if (refund.refundAmount > 0) {
             const stripe = getStripe();
-            if (stripe) {
+            if (!booking.stripePaymentIntentId) {
+                refundError = 'the booking has no Stripe payment on record';
+            } else if (!stripe) {
+                refundError = 'Stripe is not configured (STRIPE_SECRET_KEY missing or invalid)';
+            } else {
                 try {
-                    const amountCents = Math.round(refund.refundAmount * 100);
                     const stripeRefund = await stripe.refunds.create({
                         payment_intent: booking.stripePaymentIntentId,
-                        amount: amountCents,
+                        amount: Math.round(refund.refundAmount * 100),
                         // Partial refunds return the same share of the ad fee.
                         ...(booking.platformFee > 0 && { refund_application_fee: true }),
-                    }, onAccount(booking.stripeAccountId));
-                    stripeRefundId = stripeRefund.id;
-                    console.log(`[Cancel] Refunded $${refund.refundAmount} (${refund.tier}) for booking ${booking.id}, refund: ${stripeRefundId}`);
+                        metadata: { bookingId: booking.id, reason: 'guest_cancelled' },
+                    }, { ...(onAccount(booking.stripeAccountId) ?? {}), idempotencyKey: guestCancelRefundKey(booking.id) });
+                    refunded = true;
+                    console.log(`[Cancel] Refunded $${refund.refundAmount} (${refund.tier}) for booking ${booking.id}, refund: ${stripeRefund.id}`);
                 } catch (refundErr: any) {
-                    console.error(`[Cancel] Stripe refund failed for booking ${booking.id}:`, refundErr.message);
-                    // If partial refund fails, still cancel — admin can handle manually
+                    refundError = refundErr?.message || String(refundErr);
+                    console.error(`[Cancel] Stripe refund failed for booking ${booking.id}:`, refundError);
                 }
-            } else {
-                console.log('[Cancel] Skipping Stripe refund (mock/placeholder key active)');
             }
         }
 
-        // ── Update booking ───────────────────────────────────────────────────
+        const outcome = refundOutcome(refund.refundAmount, refunded);
+
+        if (outcome === 'failed') {
+            // The booking stays cancelled (the guest asked for that); the
+            // money is owed, so a person must send it.
+            await alertOnce({
+                key: `cancel-refund-failed:${booking.id}`,
+                type: 'system_failure',
+                title: `Refund needed: ${booking.guestName} cancelled and is owed $${refund.refundAmount.toFixed(2)}`,
+                message: `${booking.guestName} (${booking.email}) cancelled booking ${booking.id} ` +
+                    `(${formatStayDate(booking.startDate, 'full')} to ${formatStayDate(booking.endDate, 'full')}). ` +
+                    `They are owed a ${percentLabel} refund of $${refund.refundAmount.toFixed(2)}, but it could not be sent automatically: ${refundError}.\n\n` +
+                    'Send it from your Stripe dashboard (Payments → find the payment → Refund). The guest has been told you will.',
+                audience: ['owner', 'ops'],
+            });
+        }
+
+        // ── Record what happened ─────────────────────────────────────────────
+        const refundNote =
+            outcome === 'none' ? 'None'
+            : outcome === 'sent' ? `$${refund.refundAmount} (${percentLabel})`
+            : `$${refund.refundAmount} (${percentLabel}) OWED — automatic refund failed: ${refundError}`;
         const updated = await prisma.booking.update({
             where: { id: booking.id },
             data: {
-                status: 'cancelled',
-                expiresAt: null,
-                // Invalidate the token so this link can't be used again
-                cancellationToken: null,
                 notes: [
                     booking.notes,
-                    `Guest self-cancelled on ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}. Refund: ${refund.tier === 'none' ? 'None' : `$${refund.refundAmount} (${refund.tier === 'full' ? '100%' : '50%'})`}.`,
+                    `Guest self-cancelled on ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}. Refund: ${refundNote}.`,
                 ].filter(Boolean).join('\n'),
             },
         });
@@ -146,13 +181,6 @@ export async function POST(request: Request) {
             const checkIn = formatStayDate(booking.startDate, 'full');
             const checkOut = formatStayDate(booking.endDate, 'full');
 
-            const refundLine =
-                refund.tier === 'full'
-                    ? `<p>A <strong>full refund of $${refund.refundAmount.toFixed(2)}</strong> has been initiated and should appear within 5–10 business days.</p>`
-                    : refund.tier === 'half'
-                    ? `<p>A <strong>50% refund of $${refund.refundAmount.toFixed(2)}</strong> has been initiated and should appear within 5–10 business days.</p>`
-                    : `<p>Unfortunately, based on our cancellation policy, no refund applies for cancellations within 24 hours of check-in.</p>`;
-
             await sendEmail({
                 to: booking.email,
                 templateName: 'booking_cancellation',
@@ -161,19 +189,19 @@ export async function POST(request: Request) {
                     startDate: checkIn,
                     endDate: checkOut,
                     bookingId: booking.id,
-                    refunded: refund.tier !== 'none' ? 'yes' : 'no',
+                    refunded: outcome === 'sent' ? 'yes' : 'no',
                 },
                 bookingId: booking.id,
                 fallbackSubject: `Your ${property.name} booking has been cancelled`,
                 fallbackHtml: `
-                    <p>Hi ${booking.guestName},</p>
-                    <p>Your booking at <strong>${property.name}</strong> has been cancelled.</p>
+                    <p>Hi ${escapeHtml(booking.guestName)},</p>
+                    <p>Your booking at <strong>${escapeHtml(property.name)}</strong> has been cancelled.</p>
                     <ul>
                       <li>Check-in: ${checkIn}</li>
                       <li>Check-out: ${checkOut}</li>
                       <li>Booking ID: ${booking.id}</li>
                     </ul>
-                    ${refundLine}
+                    ${cancelEmailRefundLine(outcome, refund.refundAmount, percentLabel)}
                     <p>If you have questions, please reply to this email or contact us directly.</p>
                 `,
             });
@@ -191,10 +219,8 @@ export async function POST(request: Request) {
         return NextResponse.json({
             success: true,
             refund,
-            message:
-                refund.tier === 'none'
-                    ? 'Your booking has been cancelled. No refund applies per our cancellation policy.'
-                    : `Your booking has been cancelled. A refund of $${refund.refundAmount.toFixed(2)} will appear within 5–10 business days.`,
+            refundStatus: outcome,
+            message: cancelMessage(outcome, refund.refundAmount),
         });
     } catch (err: any) {
         console.error('[Cancel POST]', err);

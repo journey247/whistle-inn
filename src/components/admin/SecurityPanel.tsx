@@ -98,14 +98,16 @@ export function TwoFactorCard({ addToast, onEnabled }: { addToast: AddToast; onE
                     <div className="grid grid-cols-2 gap-1 font-mono text-sm text-gray-900">
                         {codes.map(c => <span key={c}>{c}</span>)}
                     </div>
-                    <div className="flex gap-2">
-                        <button className="text-xs font-semibold text-amber-800 inline-flex items-center gap-1"
-                            onClick={() => { navigator.clipboard?.writeText(codes.join("\n")); addToast("Copied", "success"); }}>
-                            <Copy className="w-3 h-3" /> Copy
-                        </button>
-                        <button className="text-xs font-semibold text-gray-600 ml-auto"
-                            onClick={() => { setCodes(null); if (pendingContinue) onEnabled?.(); }}>I saved them</button>
-                    </div>
+                    <button type="button" className="text-sm font-semibold text-amber-800 inline-flex items-center gap-1.5 py-1"
+                        onClick={() => { navigator.clipboard?.writeText(codes.join("\n")); addToast("Copied", "success"); }}>
+                        <Copy className="w-4 h-4" /> Copy codes
+                    </button>
+                    {/* The only way past this screen during required setup, so it
+                        must look like the next step — a small grey link was missed. */}
+                    <button type="button" className={`${button} w-full py-3 text-base`}
+                        onClick={() => { setCodes(null); if (pendingContinue) onEnabled?.(); }}>
+                        {pendingContinue ? "I saved them — continue to dashboard" : "I saved them"}
+                    </button>
                 </div>
             )}
 

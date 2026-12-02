@@ -38,7 +38,12 @@ export default [
             //   react-hooks/set-state-in-render  (1)  each needs a considered
             //   react-hooks/purity               (1)  refactor, not a sweep.
             //   react/no-unescaped-entities     (13)  cosmetic: apostrophes.
+            //   react-hooks/immutability        (11)  new as an error in
+            //     eslint-config-next 16.4: effects calling fetch functions
+            //     declared below them. Works at runtime (effects run after
+            //     render); move the declarations above the effects.
             'react-hooks/set-state-in-effect': 'warn',
+            'react-hooks/immutability': 'warn',
             'react-hooks/set-state-in-render': 'warn',
             'react-hooks/purity': 'warn',
             'react/no-unescaped-entities': 'warn',

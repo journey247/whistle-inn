@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { escapeHtml } from '@/lib/html';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin, AdminAuthError } from '@/lib/adminAuth';
 import { sendEmail } from '@/lib/email';
@@ -201,17 +202,17 @@ export async function POST(request: Request) {
                 bookingId: booking.id,
                 fallbackSubject: `Your ${property.name} booking is approved — complete your payment`,
                 fallbackHtml: `
-                    <p>Hi ${booking.guestName},</p>
-                    <p>Good news — your booking request at <strong>${property.name}</strong> has been approved.</p>
+                    <p>Hi ${escapeHtml(booking.guestName)},</p>
+                    <p>Good news — your booking request at <strong>${escapeHtml(property.name)}</strong> has been approved.</p>
                     <ul>
-                      <li><strong>Your booking:</strong> ${accommodation}</li>
+                      <li><strong>Your booking:</strong> ${escapeHtml(accommodation)}</li>
                       <li><strong>Check-in:</strong> ${checkIn}</li>
                       <li><strong>Check-out:</strong> ${checkOut}</li>
                       <li><strong>Total:</strong> $${booking.totalPrice.toFixed(2)}</li>
                     </ul>
                     <p><a href="${session.url}">Complete your payment here</a> to confirm your stay.</p>
                     <p>We're holding these dates for you for the next 23 hours. After that the link expires and the dates are released.</p>
-                    <p>See you soon!<br>${property.hostName} &amp; the ${property.name} team</p>
+                    <p>See you soon!<br>${escapeHtml(property.hostName)} &amp; the ${escapeHtml(property.name)} team</p>
                 `,
             });
             emailed = true;
