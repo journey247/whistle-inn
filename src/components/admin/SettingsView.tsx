@@ -9,6 +9,7 @@ import { UserManagement } from "./UserManagement";
 import { EmailPanel } from "./EmailPanel";
 import { EmailLogsPanel } from "./EmailLogsPanel";
 import { TaxSettingsCard } from "./TaxSettings";
+import { ADD_ON_SETTING_KEYS, DEFAULT_POOL_HEAT_SETTINGS } from "@/lib/add-ons";
 import { StripeConnectCard } from "./StripeConnectCard";
 import { GuestFollowupsCard } from "./GuestFollowupsCard";
 import { SecurityPanel } from "./SecurityPanel";
@@ -45,7 +46,13 @@ function PricingTab({ addToast }: { addToast: AddToast }) {
     const [rates, setRates]     = useState<SpecialRate[]>([]);
     const [loading, setLoading] = useState(false);
     const [saving, setSaving]   = useState(false);
-    const [base, setBase]       = useState({ weekday: "", weekend: "", cleaning: "", minNights: "" });
+    const [base, setBase]       = useState({ weekday: "", weekend: "", cleaning: "", roomCleaning: "", minNights: "" });
+    const [heat, setHeat]       = useState({
+        enabled: DEFAULT_POOL_HEAT_SETTINGS.enabled,
+        firstDay: String(DEFAULT_POOL_HEAT_SETTINGS.firstDayPrice),
+        extraDay: String(DEFAULT_POOL_HEAT_SETTINGS.extraDayPrice),
+    });
+    const [savingHeat, setSavingHeat] = useState(false);
     const [newRate, setNewRate] = useState({ start: "", end: "", price: "", label: "" });
     const [adding, setAdding]   = useState(false);
     const [showForm, setShowForm] = useState(false);
@@ -62,11 +69,19 @@ function PricingTab({ addToast }: { addToast: AddToast }) {
             if (Array.isArray(rates)) setRates(rates);
             if (Array.isArray(content)) {
                 const get = (key: string) => content.find((c: any) => c.key === key)?.value ?? "";
+                const has = (key: string) => content.some((c: any) => c.key === key);
                 setBase({
                     weekday:   get("base_weekday_price"),
                     weekend:   get("base_weekend_price"),
                     cleaning:  get("cleaning_fee"),
+                    // Until a room fee is saved, rooms pay the one fee all bookings used to pay.
+                    roomCleaning: has(ADD_ON_SETTING_KEYS.roomCleaningFee) ? get(ADD_ON_SETTING_KEYS.roomCleaningFee) : get("cleaning_fee"),
                     minNights: get("minimum_nights"),
+                });
+                setHeat({
+                    enabled:  has(ADD_ON_SETTING_KEYS.poolHeatEnabled) ? get(ADD_ON_SETTING_KEYS.poolHeatEnabled) !== "false" : DEFAULT_POOL_HEAT_SETTINGS.enabled,
+                    firstDay: has(ADD_ON_SETTING_KEYS.poolHeatFirstDay) ? get(ADD_ON_SETTING_KEYS.poolHeatFirstDay) : String(DEFAULT_POOL_HEAT_SETTINGS.firstDayPrice),
+                    extraDay: has(ADD_ON_SETTING_KEYS.poolHeatExtraDay) ? get(ADD_ON_SETTING_KEYS.poolHeatExtraDay) : String(DEFAULT_POOL_HEAT_SETTINGS.extraDayPrice),
                 });
             }
         }).catch(() => addToast("Failed to load pricing", "error"))
@@ -79,17 +94,47 @@ function PricingTab({ addToast }: { addToast: AddToast }) {
             const fields = [
                 { key: "base_weekday_price", value: base.weekday,   label: "Weekday Rate",    type: "text", section: "pricing", category: "base" },
                 { key: "base_weekend_price", value: base.weekend,   label: "Weekend Rate",    type: "text", section: "pricing", category: "base" },
-                { key: "cleaning_fee",       value: base.cleaning,  label: "Cleaning Fee",    type: "text", section: "pricing", category: "base" },
+                { key: "cleaning_fee",       value: base.cleaning,  label: "Cleaning Fee (whole house)", type: "text", section: "pricing", category: "base" },
+                { key: ADD_ON_SETTING_KEYS.roomCleaningFee, value: base.roomCleaning, label: "Cleaning Fee (one room)", type: "text", section: "pricing", category: "base" },
                 { key: "minimum_nights",     value: base.minNights, label: "Minimum Nights",  type: "text", section: "pricing", category: "base" },
             ];
-            await Promise.all(fields.map(f =>
+            const results = await Promise.all(fields.map(f =>
                 fetch("/api/admin/content", { method: "PUT", headers: h(), body: JSON.stringify(f) })
             ));
+            if (results.some(r => !r.ok)) throw new Error("save failed");
             addToast("Base rates saved", "success");
         } catch {
             addToast("Failed to save rates", "error");
         } finally {
             setSaving(false);
+        }
+    };
+
+    const saveHeat = async () => {
+        const first = Number(heat.firstDay), extra = Number(heat.extraDay);
+        if (heat.firstDay.trim() === "" || heat.extraDay.trim() === "" || !(first >= 0) || !(extra >= 0)) {
+            addToast("Enter both pool heating prices (use 0 for free)", "error");
+            return;
+        }
+        setSavingHeat(true);
+        try {
+            const fields = [
+                { key: ADD_ON_SETTING_KEYS.poolHeatEnabled,  value: String(heat.enabled), label: "Offer pool heating" },
+                { key: ADD_ON_SETTING_KEYS.poolHeatFirstDay, value: heat.firstDay,        label: "Pool heating - first day" },
+                { key: ADD_ON_SETTING_KEYS.poolHeatExtraDay, value: heat.extraDay,        label: "Pool heating - each extra day" },
+            ];
+            const results = await Promise.all(fields.map(f =>
+                fetch("/api/admin/content", {
+                    method: "PUT", headers: h(),
+                    body: JSON.stringify({ ...f, type: "text", section: "pricing", category: "add-ons" }),
+                })
+            ));
+            if (results.some(r => !r.ok)) throw new Error("save failed");
+            addToast(heat.enabled ? "Pool heating saved. Guests can add it when booking." : "Pool heating saved. Guests can't add it right now.", "success");
+        } catch {
+            addToast("Failed to save pool heating", "error");
+        } finally {
+            setSavingHeat(false);
         }
     };
 
@@ -132,7 +177,8 @@ function PricingTab({ addToast }: { addToast: AddToast }) {
                     {[
                         { label: "Weekday / night", key: "weekday" as const },
                         { label: "Weekend / night", key: "weekend" as const },
-                        { label: "Cleaning fee",    key: "cleaning" as const },
+                        { label: "Cleaning fee, whole house", key: "cleaning" as const },
+                        { label: "Cleaning fee, one room",    key: "roomCleaning" as const },
                         { label: "Min. nights",     key: "minNights" as const },
                     ].map(({ label, key }) => (
                         <div key={key}>
@@ -151,6 +197,46 @@ function PricingTab({ addToast }: { addToast: AddToast }) {
                 <button onClick={saveBase} disabled={saving}
                     className="w-full flex items-center justify-center gap-2 bg-brand-gold text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 transition disabled:opacity-50">
                     {saving ? <><RefreshCw className="w-3.5 h-3.5 animate-spin" /> Saving…</> : <><Save className="w-3.5 h-3.5" /> Save Base Rates</>}
+                </button>
+            </div>
+
+            {/* Pool heating add-on */}
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-4">
+                <h3 className="font-semibold text-sm text-gray-900">Pool Heating</h3>
+                <p className="text-xs text-gray-500">
+                    Guests can pay to have the pool heated to 100°F. They pick how many days when they book.
+                    Turn it off when you can&apos;t offer it (for example in summer). Your prices are kept.
+                </p>
+                <label className="flex items-center gap-3 cursor-pointer">
+                    <input type="checkbox" checked={heat.enabled}
+                        onChange={e => setHeat(p => ({ ...p, enabled: e.target.checked }))}
+                        className="w-4 h-4 accent-brand-gold" />
+                    <span className="text-sm font-medium text-gray-800">Offer pool heating to guests</span>
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                    {[
+                        { label: "First day",       key: "firstDay" as const, id: "heat-first" },
+                        { label: "Each extra day",  key: "extraDay" as const, id: "heat-extra" },
+                    ].map(({ label, key, id }) => (
+                        <div key={key}>
+                            <label htmlFor={id} className="block text-xs text-gray-500 mb-1">{label}</label>
+                            <div className="relative">
+                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">$</span>
+                                <input id={id} type="number" min="0" value={heat[key]}
+                                    onChange={e => setHeat(p => ({ ...p, [key]: e.target.value }))}
+                                    className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold"
+                                    placeholder="0" />
+                            </div>
+                        </div>
+                    ))}
+                </div>
+                <p className="text-xs text-gray-500">
+                    Example: 3 days = ${(Number(heat.firstDay) || 0) + 2 * (Number(heat.extraDay) || 0)}.
+                    Whether it is taxed is set under Occupancy Tax below.
+                </p>
+                <button onClick={saveHeat} disabled={savingHeat}
+                    className="w-full flex items-center justify-center gap-2 bg-brand-gold text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 transition disabled:opacity-50">
+                    {savingHeat ? <><RefreshCw className="w-3.5 h-3.5 animate-spin" /> Saving…</> : <><Save className="w-3.5 h-3.5" /> Save Pool Heating</>}
                 </button>
             </div>
 

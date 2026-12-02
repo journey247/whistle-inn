@@ -42,6 +42,11 @@ function BookingCard({ booking, label }: { booking: Booking; label: string }) {
                 <div className="flex items-center gap-2 flex-wrap">
                     <p className="text-sm font-semibold text-gray-900 truncate">{booking.guestName}</p>
                     <StatusPill status={booking.status} />
+                    {(booking.poolHeatDays ?? 0) > 0 && (
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">
+                            Heat pool · {booking.poolHeatDays} day{booking.poolHeatDays !== 1 ? "s" : ""}
+                        </span>
+                    )}
                 </div>
                 <p className="text-xs text-gray-500 mt-0.5">
                     {label} · {nights} night{nights !== 1 ? "s" : ""} · ${booking.totalPrice.toFixed(0)}

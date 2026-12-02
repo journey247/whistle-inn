@@ -37,6 +37,9 @@ export type Booking = {
     notes?: string;
     guestCount?: number;
     discount?: number;
+    /** Pool heating add-on; included in totalPrice. 0 = not added. */
+    poolHeatDays?: number;
+    poolHeatFee?: number;
     /** null when the guest booked the whole property. */
     room?: { slug: string; name: string } | null;
     stripeSessionId?: string;

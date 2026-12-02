@@ -39,6 +39,14 @@ interface Quote {
     roomName: string | null;
     accommodationTotal: number;
     cleaningFee: number;
+    poolHeatDays: number;
+    poolHeatFee: number;
+    poolHeat?: {
+        available: boolean;
+        maxDays: number;
+        firstDayPrice: number;
+        extraDayPrice: number;
+    };
     discountAmount: number;
     nights: number;
     error?: string;
@@ -102,6 +110,8 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
     const [couponCode, setCouponCode] = useState("");
     const [couponError, setCouponError] = useState("");
     const [appliedCoupon, setAppliedCoupon] = useState("");
+    // Days of pool heating the guest wants (0 = none). Priced by the server.
+    const [poolHeatDays, setPoolHeatDays] = useState(0);
 
     // Fetch settings and the room list when the modal opens
     useEffect(() => {
@@ -134,7 +144,9 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
         if (range?.from && range?.to) {
             setAppliedCoupon(""); // Reset coupon on date change
             setCouponCode("");
-            fetchQuote();
+            // New dates may be shorter than the heated days picked before.
+            setPoolHeatDays(0);
+            fetchQuote(undefined, 0);
         } else {
             setQuote(null);
         }
@@ -197,7 +209,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
         }
     };
 
-    const fetchQuote = async (codeToApply?: string) => {
+    const fetchQuote = async (codeToApply?: string, heatDays: number = poolHeatDays) => {
         if (!range?.from || !range?.to) return;
 
         setQuoteLoading(true);
@@ -212,6 +224,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                     endDate: toStayDay(range.to),
                     couponCode: codeToApply,
                     roomSlug: selectedRoom,
+                    poolHeatDays: heatDays,
                 })
             });
 
@@ -222,7 +235,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                     setCouponError(data.error || "Invalid coupon");
                     // Refetch without coupon to restore base price
                     if (data.error === "Invalid or expired coupon") {
-                        fetchQuote(undefined);
+                        fetchQuote(undefined, heatDays);
                         return;
                     }
                 }
@@ -238,6 +251,18 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
         } finally {
             setQuoteLoading(false);
         }
+    };
+
+    const handlePoolHeatChange = (days: number) => {
+        setPoolHeatDays(days);
+        fetchQuote(appliedCoupon || undefined, days);
+    };
+
+    /** Price of heating the pool for `days` days, using the owner's current prices. */
+    const poolHeatPrice = (days: number) => {
+        const p = quote?.poolHeat;
+        if (!p || days <= 0) return 0;
+        return p.firstDayPrice + p.extraDayPrice * (days - 1);
     };
 
     const handleApplyCoupon = () => {
@@ -288,6 +313,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                     guestEmail: trimmedEmail,
                     couponCode: appliedCoupon || undefined,
                     roomSlug: selectedRoom,
+                    poolHeatDays,
                     agreedToHouseRules: hasHouseRules ? agreedToRules : undefined,
                 }),
             });
@@ -645,6 +671,13 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                                         <span className="font-semibold">${quote.cleaningFee}</span>
                                                                     </div>
 
+                                                                    {quote.poolHeatFee > 0 && (
+                                                                        <div className="flex justify-between items-center text-slate-700">
+                                                                            <span className="font-medium">Pool heating ({quote.poolHeatDays} day{quote.poolHeatDays !== 1 ? "s" : ""})</span>
+                                                                            <span className="font-semibold">${money(quote.poolHeatFee)}</span>
+                                                                        </div>
+                                                                    )}
+
                                                                     {quote.discountAmount > 0 && (
                                                                         <div className="flex justify-between items-center text-green-700 bg-green-50 p-2 rounded">
                                                                             <span className="font-medium flex items-center gap-1"><Tag className="w-3 h-3" /> Discount ({appliedCoupon})</span>
@@ -668,6 +701,30 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                                 </>
                                                             ) : null}
                                                         </div>
+
+                                                        {/* Pool heating add-on */}
+                                                        {quote.poolHeat?.available && (
+                                                            <div className="mt-4 pt-4 border-t border-slate-200">
+                                                                <label htmlFor="pool-heat-days" className="text-xs font-semibold uppercase text-slate-500 block mb-1">Heated pool</label>
+                                                                <p className="text-xs text-slate-600 mb-2">
+                                                                    We can heat the pool to 100°F: ${money(quote.poolHeat.firstDayPrice)} for the first day, ${money(quote.poolHeat.extraDayPrice)} for each extra day.
+                                                                </p>
+                                                                <select
+                                                                    id="pool-heat-days"
+                                                                    value={poolHeatDays}
+                                                                    onChange={(e) => handlePoolHeatChange(Number(e.target.value))}
+                                                                    disabled={quoteLoading}
+                                                                    className="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 bg-white focus:border-brand-gold focus:ring-1 focus:ring-brand-gold outline-none disabled:opacity-50"
+                                                                >
+                                                                    <option value={0}>No pool heating</option>
+                                                                    {Array.from({ length: quote.poolHeat.maxDays }, (_, i) => i + 1).map(d => (
+                                                                        <option key={d} value={d}>
+                                                                            Heat for {d} day{d !== 1 ? "s" : ""} — ${money(poolHeatPrice(d))}
+                                                                        </option>
+                                                                    ))}
+                                                                </select>
+                                                            </div>
+                                                        )}
 
                                                         {/* Coupon Input */}
                                                         <div className="mt-4 pt-4 border-t border-slate-200">

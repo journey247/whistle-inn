@@ -3,6 +3,7 @@ import Stripe from 'stripe';
 import { randomBytes } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { sendEmail } from '@/lib/email';
+import { poolHeatSummary } from '@/lib/add-ons';
 import { notifyAdminOfPayment, NotificationType } from '@/lib/notifications';
 import { SITE_URL } from '@/config/property';
 import { getProperty } from '@/lib/property';
@@ -349,6 +350,7 @@ export async function POST(request: Request) {
                             const accommodation = existingBooking.room
                                 ? existingBooking.room.name
                                 : 'The whole house';
+                            const poolHeating = poolHeatSummary(existingBooking.poolHeatDays, existingBooking.poolHeatFee);
 
                             await sendEmail({
                                 to: recipientEmail,
@@ -360,6 +362,7 @@ export async function POST(request: Request) {
                                     endDate: checkOut,
                                     amount,
                                     accommodation,
+                                    poolHeating,
                                     cancelUrl,
                                 },
                                 bookingId,
@@ -371,6 +374,7 @@ export async function POST(request: Request) {
                                       <li><strong>Your booking:</strong> ${escapeHtml(accommodation)}</li>
                                       <li><strong>Check-in:</strong> ${checkIn}</li>
                                       <li><strong>Check-out:</strong> ${checkOut}</li>
+                                      ${poolHeating ? `<li><strong>Add-on:</strong> ${escapeHtml(poolHeating)}</li>` : ''}
                                       <li><strong>Total paid:</strong> $${amount}</li>
                                       <li><strong>Booking ID:</strong> ${bookingId}</li>
                                     </ul>

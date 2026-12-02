@@ -19,7 +19,7 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
         }
 
-        const { startDate, endDate, couponCode, roomSlug } = body;
+        const { startDate, endDate, couponCode, roomSlug, poolHeatDays } = body;
 
         if (!startDate || !endDate) {
             return NextResponse.json({ error: 'Missing dates' }, { status: 400 });
@@ -78,6 +78,7 @@ export async function POST(request: Request) {
             const quote = await calculateQuote(start, end, {
                 couponCode: sanitizedCoupon,
                 roomSlug: roomSlug || null,
+                poolHeatDays,
             });
             return NextResponse.json(quote);
         } catch (error: any) {

@@ -121,12 +121,13 @@ export async function POST(request: Request) {
             quote = await calculateQuote(start, end, {
                 couponCode: body.couponCode,
                 roomSlug: requestedRoomSlug,
+                poolHeatDays: body.poolHeatDays,
             });
         } catch (quoteErr: any) {
             return NextResponse.json({ error: quoteErr.message }, { status: 400 });
         }
 
-        const { nights, accommodationTotal, cleaningFee, total, discountAmount, couponId, tax } = quote;
+        const { nights, accommodationTotal, cleaningFee, poolHeatDays, poolHeatFee, total, discountAmount, couponId, tax } = quote;
 
         // Where the guest came from — set by AttributionCapture on an ad click.
         const attribution = attributionFromCookieHeader(request.headers.get('cookie'));
@@ -202,6 +203,8 @@ export async function POST(request: Request) {
                     roomId: quote.roomId,
                     totalPrice: total,
                     discount: discountAmount,
+                    poolHeatDays,
+                    poolHeatFee,
                     taxableAmount: tax.taxableAmount,
                     occupancyTax: tax.totAmount,
                     occupancyTaxRate: tax.totRate,
@@ -321,6 +324,20 @@ export async function POST(request: Request) {
                     });
                 }
 
+                if (poolHeatFee > 0) {
+                    lineItems.push({
+                        price_data: {
+                            currency: 'usd',
+                            product_data: {
+                                name: 'Pool Heating (to 100°F)',
+                                description: `${poolHeatDays} day${poolHeatDays !== 1 ? 's' : ''}`,
+                            },
+                            unit_amount: Math.round(poolHeatFee * 100),
+                        },
+                        quantity: 1,
+                    });
+                }
+
                 // Occupancy tax goes on its own lines so the receipt shows
                 // exactly what is remitted to the county, separate from rent.
                 if (tax.totAmount > 0) {
@@ -371,6 +388,7 @@ export async function POST(request: Request) {
                         checkIn: toStayDayUTC(start),
                         checkOut: toStayDayUTC(end),
                         nights: String(nights),
+                        poolHeatDays: String(poolHeatDays),
                     },
                 }, onAccount(chargeAccountId));
             } catch (err: any) {

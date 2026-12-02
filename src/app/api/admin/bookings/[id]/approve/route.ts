@@ -3,6 +3,7 @@ import { escapeHtml } from '@/lib/html';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin, AdminAuthError } from '@/lib/adminAuth';
 import { sendEmail } from '@/lib/email';
+import { poolHeatSummary } from '@/lib/add-ons';
 import { conflictingBookingWhere, conflictingExternalWhere } from '@/lib/availability';
 import { SITE_URL } from '@/config/property';
 import { getProperty } from '@/lib/property';
@@ -114,6 +115,7 @@ export async function POST(request: Request) {
 
         const nights = Math.round((booking.endDate.getTime() - booking.startDate.getTime()) / 86400000);
         const accommodation = booking.room ? booking.room.name : 'The whole house';
+        const poolHeating = poolHeatSummary(booking.poolHeatDays, booking.poolHeatFee);
         const baseUrl = request.headers.get('origin') || SITE_URL;
 
         let session: { id: string; url: string | null };
@@ -135,7 +137,10 @@ export async function POST(request: Request) {
                 // (cleaning fee, any coupon and occupancy tax already included),
                 // so approving a request never changes the price the guest was shown.
                 const taxTotal = booking.occupancyTax + booking.assessmentTax;
-                const includes = taxTotal > 0 ? 'includes cleaning fee and occupancy tax' : 'includes cleaning fee';
+                const included = ['cleaning fee'];
+                if (poolHeating) included.push(`pool heating (${booking.poolHeatDays} day${booking.poolHeatDays !== 1 ? 's' : ''})`);
+                if (taxTotal > 0) included.push('occupancy tax');
+                const includes = `includes ${included.join(', ')}`;
                 session = await stripe.checkout.sessions.create({
                     payment_method_types: ['card'],
                     mode: 'payment',
@@ -196,6 +201,7 @@ export async function POST(request: Request) {
                     startDate: checkIn,
                     endDate: checkOut,
                     amount: booking.totalPrice.toFixed(2),
+                    poolHeating,
                     paymentUrl: session.url ?? '',
                     bookingId: booking.id,
                 },
@@ -208,6 +214,7 @@ export async function POST(request: Request) {
                       <li><strong>Your booking:</strong> ${escapeHtml(accommodation)}</li>
                       <li><strong>Check-in:</strong> ${checkIn}</li>
                       <li><strong>Check-out:</strong> ${checkOut}</li>
+                      ${poolHeating ? `<li><strong>Add-on:</strong> ${escapeHtml(poolHeating)}</li>` : ''}
                       <li><strong>Total:</strong> $${booking.totalPrice.toFixed(2)}</li>
                     </ul>
                     <p><a href="${session.url}">Complete your payment here</a> to confirm your stay.</p>

@@ -58,6 +58,10 @@ model Booking {
   roomId     String?
   room       Room?         @relation(fields: [roomId], references: [id])
   discount   Float         @default(0)
+  /// Pool heating add-on: days the guest picked and what they cost (dollars),
+  /// already included in totalPrice. 0 = not added.
+  poolHeatDays Int   @default(0)
+  poolHeatFee  Float @default(0)
   // Occupancy tax charged on this booking, already included in totalPrice.
   // Stored per booking so the tax report reflects what the guest actually
   // paid, even after the owner changes rates.

@@ -4,6 +4,16 @@ import { normalizeStayDate, stayNights } from './stay-dates';
 import { getBookableRoomBySlug } from './property';
 import { calculateTax, parseTaxSettings, TAX_SETTING_KEYS, DEFAULT_TAX_SETTINGS, type TaxBreakdown, type TaxSettings } from './tax';
 import { PROPERTY_DEFAULTS } from '@/config/property';
+import {
+    ADD_ON_SETTING_KEYS,
+    DEFAULT_POOL_HEAT_SETTINGS,
+    cleaningFeeFor,
+    maxPoolHeatDays,
+    parsePoolHeatDays,
+    parsePoolHeatSettings,
+    poolHeatFee,
+    type PoolHeatSettings,
+} from './add-ons';
 
 // Cache for pricing data to enable real-time invalidation
 interface PricingCache {
@@ -85,11 +95,18 @@ async function getBasePricing() {
         const roomMinNightsBlock = await prisma.contentBlock.findUnique({
             where: { key: 'room_minimum_nights' }
         });
+        const roomCleaningBlock = await prisma.contentBlock.findUnique({
+            where: { key: ADD_ON_SETTING_KEYS.roomCleaningFee }
+        });
+        const cleaningFee = cleaningBlock ? parseFloat(cleaningBlock.value) : PRICING.CLEANING_FEE;
 
         return {
             WEEKDAY_NIGHT: weekdayBlock ? parseFloat(weekdayBlock.value) : PRICING.WEEKDAY_NIGHT,
             WEEKEND_NIGHT: weekendBlock ? parseFloat(weekendBlock.value) : PRICING.WEEKEND_NIGHT,
-            CLEANING_FEE: cleaningBlock ? parseFloat(cleaningBlock.value) : PRICING.CLEANING_FEE,
+            CLEANING_FEE: cleaningFee,
+            // Until the owner sets a single-room fee, rooms keep paying the
+            // one cleaning fee every booking paid before the two were split.
+            ROOM_CLEANING_FEE: roomCleaningBlock ? parseFloat(roomCleaningBlock.value) : cleaningFee,
             MINIMUM_NIGHTS: minNightsBlock ? parseInt(minNightsBlock.value) : PRICING.MINIMUM_NIGHTS,
             ROOM_MINIMUM_NIGHTS: roomMinNightsBlock ? parseInt(roomMinNightsBlock.value) : PRICING.ROOM_MINIMUM_NIGHTS,
         };
@@ -104,9 +121,28 @@ export const PRICING = {
     WEEKDAY_NIGHT: PROPERTY_DEFAULTS.pricingDefaults.weekdayNight, // Mon-Thu
     WEEKEND_NIGHT: PROPERTY_DEFAULTS.pricingDefaults.weekendNight, // Fri-Sun
     CLEANING_FEE: PROPERTY_DEFAULTS.pricingDefaults.cleaningFee,
+    ROOM_CLEANING_FEE: PROPERTY_DEFAULTS.pricingDefaults.cleaningFee,
     MINIMUM_NIGHTS: PROPERTY_DEFAULTS.pricingDefaults.minimumNights,
     ROOM_MINIMUM_NIGHTS: PROPERTY_DEFAULTS.pricingDefaults.roomMinimumNights, // single-room stays
 };
+
+/** Pool heating settings. Fails closed: if they can't be read, the add-on is not offered. */
+export async function getPoolHeatSettings(): Promise<PoolHeatSettings> {
+    try {
+        const blocks = await prisma.contentBlock.findMany({
+            where: { key: { in: [
+                ADD_ON_SETTING_KEYS.poolHeatEnabled,
+                ADD_ON_SETTING_KEYS.poolHeatFirstDay,
+                ADD_ON_SETTING_KEYS.poolHeatExtraDay,
+            ] } },
+            select: { key: true, value: true },
+        });
+        return parsePoolHeatSettings(Object.fromEntries(blocks.map(b => [b.key, b.value])));
+    } catch (error) {
+        console.error('Failed to load pool heating settings — not offering it:', error);
+        return { ...DEFAULT_POOL_HEAT_SETTINGS, enabled: false };
+    }
+}
 
 /** Booking constraints that go with a quote, so callers need not re-read them. */
 export interface QuoteConstraints {
@@ -118,11 +154,22 @@ export interface QuoteConstraints {
 export interface PriceBreakdown {
     /** Everything the guest pays, occupancy tax included. */
     total: number;
-    /** Rent + cleaning − discount, before tax. */
+    /** Rent + cleaning + pool heating − discount, before tax. */
     subtotal: number;
     tax: TaxBreakdown;
     accommodationTotal: number;
     cleaningFee: number;
+    /** Days of pool heating the guest chose (0 = none). */
+    poolHeatDays: number;
+    /** What those days cost, dollars. */
+    poolHeatFee: number;
+    /** What the booking form needs to offer pool heating for this stay. */
+    poolHeat: {
+        available: boolean;
+        maxDays: number;
+        firstDayPrice: number;
+        extraDayPrice: number;
+    };
     nights: number;
     weekdayNights: number;
     weekendNights: number;
@@ -140,6 +187,8 @@ export interface QuoteOptions {
     couponCode?: string;
     /** Omit (or pass null) to quote the whole property, as before. */
     roomSlug?: string | null;
+    /** Days of pool heating the guest picked, 0 to the number of nights. */
+    poolHeatDays?: number | string | null;
 }
 
 /**
@@ -185,17 +234,24 @@ export async function calculateQuote(
     const endDate = normalizeStayDate(rawEndDate);
     // This used to take `couponCode` as a third positional argument.
     const opts: QuoteOptions = typeof options === 'string' ? { couponCode: options } : options;
-    const { couponCode, roomSlug } = opts;
+    const { couponCode, roomSlug, poolHeatDays: rawPoolHeatDays } = opts;
 
     const days = stayNights(startDate, endDate);
     const nights = days.length;
 
     // Get cached pricing data and base pricing
-    const [pricingData, basePricing, taxSettings] = await Promise.all([
+    const [pricingData, basePricing, taxSettings, poolHeatSettings] = await Promise.all([
         getPricingData(),
         getBasePricing(),
         getTaxSettings(),
+        getPoolHeatSettings(),
     ]);
+
+    const heat = parsePoolHeatDays(rawPoolHeatDays, nights, poolHeatSettings);
+    if (!heat.ok) {
+        throw new Error(heat.error);
+    }
+    const heatFee = poolHeatFee(heat.days, poolHeatSettings);
 
     const room = roomSlug ? await resolveRoomPricing(roomSlug) : null;
 
@@ -284,11 +340,15 @@ export async function calculateQuote(
     // Cap discount at accommodation total
     discountAmount = Math.min(discountAmount, accommodationTotal);
 
-    // The cleaning fee is charged once per booking, whether the guest takes one
-    // room or the whole house — it is the same turnover either way.
-    const subtotal = accommodationTotal + basePricing.CLEANING_FEE - discountAmount;
+    // One cleaning fee per booking: the whole-house fee for a buyout, the
+    // single-room fee for a room. Coupons discount rent only, never fees.
+    const cleaningFee = cleaningFeeFor(!!room, {
+        wholeHouse: basePricing.CLEANING_FEE,
+        room: basePricing.ROOM_CLEANING_FEE,
+    });
+    const subtotal = accommodationTotal + cleaningFee + heatFee - discountAmount;
     const tax = calculateTax(
-        { accommodationTotal, discountAmount, cleaningFee: basePricing.CLEANING_FEE, nights },
+        { accommodationTotal, discountAmount, cleaningFee, poolHeatFee: heatFee, nights },
         taxSettings
     );
     const total = Math.round((subtotal + tax.totalTax) * 100) / 100;
@@ -298,7 +358,15 @@ export async function calculateQuote(
         subtotal,
         tax,
         accommodationTotal,
-        cleaningFee: basePricing.CLEANING_FEE,
+        cleaningFee,
+        poolHeatDays: heat.days,
+        poolHeatFee: heatFee,
+        poolHeat: {
+            available: poolHeatSettings.enabled && maxPoolHeatDays(nights, poolHeatSettings) > 0,
+            maxDays: maxPoolHeatDays(nights, poolHeatSettings),
+            firstDayPrice: poolHeatSettings.firstDayPrice,
+            extraDayPrice: poolHeatSettings.extraDayPrice,
+        },
         nights,
         weekdayNights,
         weekendNights,

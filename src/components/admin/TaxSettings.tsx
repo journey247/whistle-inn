@@ -72,6 +72,7 @@ export function TaxSettingsCard({ addToast }: { addToast: AddToast }) {
                 [TAX_SETTING_KEYS.assessmentRate, String(next.assessmentRate), "Tourism assessment rate (%)"],
                 [TAX_SETTING_KEYS.assessmentLabel, next.assessmentLabel, "Tourism assessment name"],
                 [TAX_SETTING_KEYS.cleaningFeeTaxable, String(next.cleaningFeeTaxable), "Cleaning fee is taxable"],
+                [TAX_SETTING_KEYS.poolHeatTaxable, String(next.poolHeatTaxable), "Pool heating is taxable"],
                 [TAX_SETTING_KEYS.exemptNights, String(next.exemptNights), "Tax-exempt stay length (nights)"],
             ];
             const results = await Promise.all(fields.map(([key, value, label]) =>
@@ -148,6 +149,13 @@ export function TaxSettingsCard({ addToast }: { addToast: AddToast }) {
                     onChange={e => setSettings(s => ({ ...s, cleaningFeeTaxable: e.target.checked }))}
                     className="w-4 h-4 accent-brand-gold" />
                 <span className="text-sm text-gray-700">Cleaning fee is taxable</span>
+            </label>
+
+            <label className="flex items-center gap-3 cursor-pointer">
+                <input type="checkbox" checked={settings.poolHeatTaxable}
+                    onChange={e => setSettings(s => ({ ...s, poolHeatTaxable: e.target.checked }))}
+                    className="w-4 h-4 accent-brand-gold" />
+                <span className="text-sm text-gray-700">Pool heating is taxable <span className="text-gray-400">(ask your tax preparer)</span></span>
             </label>
 
             <button onClick={onSave} disabled={saving}

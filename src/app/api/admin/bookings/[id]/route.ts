@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { notifyAdminOfBooking, NotificationType } from '@/lib/notifications';
 import { requireAdmin } from '@/lib/adminAuth';
 import { sendEmail } from '@/lib/email';
+import { poolHeatSummary } from '@/lib/add-ons';
 import { SITE_URL } from '@/config/property';
 import { getProperty } from '@/lib/property';
 import { getStripe, onAccount } from '@/lib/stripe';
@@ -168,6 +169,7 @@ export async function PATCH(request: Request) {
                         endDate: checkOut,
                         bookingId: updated.id,
                         amount: String(updated.totalPrice),
+                        poolHeating: poolHeatSummary(updated.poolHeatDays, updated.poolHeatFee),
                         cancelUrl,
                     },
                     bookingId: updated.id,
@@ -178,6 +180,7 @@ export async function PATCH(request: Request) {
                         <ul>
                           <li><strong>Check-in:</strong> ${checkIn}</li>
                           <li><strong>Check-out:</strong> ${checkOut}</li>
+                          ${updated.poolHeatDays > 0 ? `<li><strong>Add-on:</strong> ${escapeHtml(poolHeatSummary(updated.poolHeatDays, updated.poolHeatFee))}</li>` : ''}
                           <li><strong>Total paid:</strong> $${updated.totalPrice}</li>
                           <li><strong>Booking ID:</strong> ${updated.id}</li>
                         </ul>
