@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/html';
 import { prisma } from './prisma';
 import { sendEmail } from './email';
 import { sendSMS } from './sms';
@@ -187,15 +188,15 @@ function generateEmailContent(
         subject: `New Booking Confirmation - ${data.checkInDate} to ${data.checkOutDate}`,
         html: `
           <h2>New Booking Received!</h2>
-          <p>Dear ${recipient.name || 'Property Owner'},</p>
-          <p>You have received a new booking for ${propertyName}:</p>
+          <p>Dear ${escapeHtml(recipient.name || 'Property Owner')},</p>
+          <p>You have received a new booking for ${escapeHtml(propertyName)}:</p>
           <ul>
-            <li><strong>Guest:</strong> ${data.customerName}</li>
-            <li><strong>Email:</strong> ${data.customerEmail}</li>
-            <li><strong>Check-in:</strong> ${data.checkInDate}</li>
-            <li><strong>Check-out:</strong> ${data.checkOutDate}</li>
-            <li><strong>Guests:</strong> ${data.guestCount}</li>
-            <li><strong>Total:</strong> $${data.amount}</li>
+            <li><strong>Guest:</strong> ${escapeHtml(data.customerName)}</li>
+            <li><strong>Email:</strong> ${escapeHtml(data.customerEmail)}</li>
+            <li><strong>Check-in:</strong> ${escapeHtml(data.checkInDate)}</li>
+            <li><strong>Check-out:</strong> ${escapeHtml(data.checkOutDate)}</li>
+            <li><strong>Guests:</strong> ${escapeHtml(data.guestCount)}</li>
+            <li><strong>Total:</strong> $${escapeHtml(data.amount)}</li>
           </ul>
           <p><a href="${baseUrl}/admin">View in Admin Dashboard</a></p>
           <p>Please confirm availability and contact the guest if needed.</p>
@@ -208,15 +209,15 @@ function generateEmailContent(
         subject: `Booking request to approve - ${data.checkInDate} to ${data.checkOutDate}`,
         html: `
           <h2>New Booking Request</h2>
-          <p>Dear ${recipient.name || 'Property Owner'},</p>
+          <p>Dear ${escapeHtml(recipient.name || 'Property Owner')},</p>
           <p>Online checkout is paused, so this guest was asked to call you. Their request has been saved:</p>
           <ul>
-            <li><strong>Guest:</strong> ${data.customerName}</li>
-            <li><strong>Email:</strong> ${data.customerEmail}</li>
-            <li><strong>Check-in:</strong> ${data.checkInDate}</li>
-            <li><strong>Check-out:</strong> ${data.checkOutDate}</li>
-            <li><strong>Guests:</strong> ${data.guestCount}</li>
-            <li><strong>Quoted total:</strong> $${data.amount}</li>
+            <li><strong>Guest:</strong> ${escapeHtml(data.customerName)}</li>
+            <li><strong>Email:</strong> ${escapeHtml(data.customerEmail)}</li>
+            <li><strong>Check-in:</strong> ${escapeHtml(data.checkInDate)}</li>
+            <li><strong>Check-out:</strong> ${escapeHtml(data.checkOutDate)}</li>
+            <li><strong>Guests:</strong> ${escapeHtml(data.guestCount)}</li>
+            <li><strong>Quoted total:</strong> $${escapeHtml(data.amount)}</li>
           </ul>
           <p>These dates are <strong>not held</strong> until you approve the request.</p>
           <p><a href="${baseUrl}/admin">Review it in the Admin Dashboard</a></p>
@@ -229,12 +230,12 @@ function generateEmailContent(
         subject: `Booking Cancelled - ${data.checkInDate} to ${data.checkOutDate}`,
         html: `
           <h2>Booking Cancelled</h2>
-          <p>Dear ${recipient.name || 'Property Owner'},</p>
+          <p>Dear ${escapeHtml(recipient.name || 'Property Owner')},</p>
           <p>A booking has been cancelled:</p>
           <ul>
-            <li><strong>Guest:</strong> ${data.customerName}</li>
-            <li><strong>Check-in:</strong> ${data.checkInDate}</li>
-            <li><strong>Check-out:</strong> ${data.checkOutDate}</li>
+            <li><strong>Guest:</strong> ${escapeHtml(data.customerName)}</li>
+            <li><strong>Check-in:</strong> ${escapeHtml(data.checkInDate)}</li>
+            <li><strong>Check-out:</strong> ${escapeHtml(data.checkOutDate)}</li>
           </ul>
           <p>The dates are now available for new bookings.</p>
           <p><a href="${baseUrl}/admin">View in Admin Dashboard</a></p>
@@ -247,12 +248,12 @@ function generateEmailContent(
         subject: `Payment Confirmed - $${data.amount}`,
         html: `
           <h2>Payment Successful!</h2>
-          <p>Dear ${recipient.name || 'Property Owner'},</p>
+          <p>Dear ${escapeHtml(recipient.name || 'Property Owner')},</p>
           <p>A payment has been successfully processed:</p>
           <ul>
-            <li><strong>Amount:</strong> $${data.amount}</li>
-            <li><strong>Guest:</strong> ${data.customerName}</li>
-            <li><strong>Booking:</strong> ${data.checkInDate} to ${data.checkOutDate}</li>
+            <li><strong>Amount:</strong> $${escapeHtml(data.amount)}</li>
+            <li><strong>Guest:</strong> ${escapeHtml(data.customerName)}</li>
+            <li><strong>Booking:</strong> ${escapeHtml(data.checkInDate)} to ${escapeHtml(data.checkOutDate)}</li>
           </ul>
           <p>The booking is now confirmed and paid.</p>
           <p><a href="${baseUrl}/admin">View in Admin Dashboard</a></p>
@@ -265,12 +266,12 @@ function generateEmailContent(
         subject: `Payment Failed - Action Required`,
         html: `
           <h2>Payment Failed</h2>
-          <p>Dear ${recipient.name || 'Property Owner'},</p>
+          <p>Dear ${escapeHtml(recipient.name || 'Property Owner')},</p>
           <p>A payment attempt has failed:</p>
           <ul>
-            <li><strong>Amount:</strong> $${data.amount}</li>
-            <li><strong>Guest:</strong> ${data.customerName}</li>
-            <li><strong>Booking:</strong> ${data.checkInDate} to ${data.checkOutDate}</li>
+            <li><strong>Amount:</strong> $${escapeHtml(data.amount)}</li>
+            <li><strong>Guest:</strong> ${escapeHtml(data.customerName)}</li>
+            <li><strong>Booking:</strong> ${escapeHtml(data.checkInDate)} to ${escapeHtml(data.checkOutDate)}</li>
           </ul>
           <p>Please contact the guest to resolve the payment issue.</p>
           <p><a href="${baseUrl}/admin">View in Admin Dashboard</a></p>
@@ -283,12 +284,12 @@ function generateEmailContent(
         subject: `Pricing Updated`,
         html: `
           <h2>Pricing Configuration Changed</h2>
-          <p>Dear ${recipient.name || 'Admin'},</p>
+          <p>Dear ${escapeHtml(recipient.name || 'Admin')},</p>
           <p>The pricing has been updated:</p>
           <ul>
-            <li><strong>Changed by:</strong> ${data.adminUser || 'System'}</li>
-            <li><strong>Old value:</strong> ${data.oldValue}</li>
-            <li><strong>New value:</strong> ${data.newValue}</li>
+            <li><strong>Changed by:</strong> ${escapeHtml(data.adminUser || 'System')}</li>
+            <li><strong>Old value:</strong> ${escapeHtml(data.oldValue)}</li>
+            <li><strong>New value:</strong> ${escapeHtml(data.newValue)}</li>
           </ul>
           <p>All new quotes will reflect this change.</p>
         `,
@@ -298,7 +299,7 @@ function generateEmailContent(
     default:
       return {
         subject: `${propertyName} Notification`,
-        html: `<p>${data.message || 'You have a new notification.'}</p>`,
+        html: `<p>${escapeHtml(data.message || 'You have a new notification.')}</p>`,
         text: data.message || 'You have a new notification.'
       };
   }

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { escapeHtml } from '@/lib/html';
 import { randomBytes } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { notifyAdminOfBooking, NotificationType } from '@/lib/notifications';
@@ -100,8 +101,8 @@ export async function PATCH(request: Request) {
                     // Fallback subject + body used when the DB template doesn't exist
                     fallbackSubject: `Your ${property.name} booking has been cancelled`,
                     fallbackHtml: `
-                        <p>Hi ${existing.guestName},</p>
-                        <p>Your booking at <strong>${property.name}</strong> has been cancelled.</p>
+                        <p>Hi ${escapeHtml(existing.guestName)},</p>
+                        <p>Your booking at <strong>${escapeHtml(property.name)}</strong> has been cancelled.</p>
                         <ul>
                           <li>Check-in: ${checkIn}</li>
                           <li>Check-out: ${checkOut}</li>
@@ -172,8 +173,8 @@ export async function PATCH(request: Request) {
                     bookingId: updated.id,
                     fallbackSubject: `Your ${property.name} booking is confirmed! 🎉`,
                     fallbackHtml: `
-                        <p>Hi ${updated.guestName},</p>
-                        <p>Your stay at <strong>${property.name}</strong> is confirmed!</p>
+                        <p>Hi ${escapeHtml(updated.guestName)},</p>
+                        <p>Your stay at <strong>${escapeHtml(property.name)}</strong> is confirmed!</p>
                         <ul>
                           <li><strong>Check-in:</strong> ${checkIn}</li>
                           <li><strong>Check-out:</strong> ${checkOut}</li>

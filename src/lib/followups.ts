@@ -137,7 +137,7 @@ export async function sendDueFollowups(now = new Date()): Promise<FollowupRun> {
             });
             if (claimed.count === 0) continue;
 
-            const firstName = escapeHtml(booking.guestName.split(' ')[0] || 'there');
+            const firstName = booking.guestName.split(' ')[0] || 'there';
             const coupon = settings.couponPercent > 0 ? await createReturnCoupon(settings.couponPercent) : null;
 
             await sendEmail({
@@ -154,7 +154,7 @@ export async function sendDueFollowups(now = new Date()): Promise<FollowupRun> {
                 },
                 fallbackSubject: `Thank you for staying at ${property.name}`,
                 fallbackHtml: `
-                    <p>Hi ${firstName},</p>
+                    <p>Hi ${escapeHtml(firstName)},</p>
                     <p>Thank you for staying with us at <strong>${escapeHtml(property.name)}</strong>. We hope you had a wonderful time.</p>
                     ${settings.reviewUrl ? `<p>If you have a minute, a short review helps other guests find us: <a href="${escapeHtml(settings.reviewUrl)}">leave a review</a>.</p>` : ''}
                     ${coupon ? `<p>Come back any time — book direct at <a href="${SITE_URL}">${SITE_URL.replace(/^https?:\/\//, '')}</a> with code <strong>${coupon}</strong> for ${settings.couponPercent}% off your next stay. It's good for one booking in the next 12 months.</p>` : `<p>We'd love to host you again — book direct at <a href="${SITE_URL}">${SITE_URL.replace(/^https?:\/\//, '')}</a>.</p>`}

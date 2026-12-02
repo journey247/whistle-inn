@@ -5,6 +5,7 @@ import { audit } from '@/lib/audit';
 import { writeFile } from 'fs/promises';
 import { join } from 'path';
 import { existsSync, mkdirSync } from 'fs';
+import { UPLOAD_IMAGE_TYPES, UPLOAD_MAX_BYTES, safeUploadName } from '@/lib/uploads';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,16 +15,11 @@ export const dynamic = 'force-dynamic';
  * In production the photo goes to Vercel Blob (BLOB_READ_WRITE_TOKEN): the
  * deployed filesystem is read-only, so writing to public/ there loses the file.
  * Locally, without a token, it is written to public/uploads as before.
+ *
+ * The admin uploader sends photos straight to Blob when it is configured
+ * (see ./blob/route.ts), because a file sent through a function is capped at
+ * Vercel's ~4.5 MB request limit. This route remains the local fallback.
  */
-
-const MAX_BYTES = 10 * 1024 * 1024;
-const IMAGE_TYPES: Record<string, string> = {
-    'image/jpeg': 'jpg',
-    'image/png': 'png',
-    'image/webp': 'webp',
-    'image/avif': 'avif',
-    'image/gif': 'gif',
-};
 
 export async function POST(request: Request) {
     try {
@@ -35,17 +31,15 @@ export async function POST(request: Request) {
         if (!(file instanceof File)) {
             return NextResponse.json({ error: 'No file uploaded' }, { status: 400 });
         }
-        const ext = IMAGE_TYPES[file.type];
+        const ext = UPLOAD_IMAGE_TYPES[file.type];
         if (!ext) {
             return NextResponse.json({ error: 'Upload a JPEG, PNG, WebP, AVIF or GIF image' }, { status: 400 });
         }
-        if (file.size > MAX_BYTES) {
+        if (file.size > UPLOAD_MAX_BYTES) {
             return NextResponse.json({ error: 'Photos must be 10 MB or smaller' }, { status: 400 });
         }
 
-        // Never trust the client's filename beyond a short, safe stem.
-        const stem = file.name.replace(/\.[^.]*$/, '').replace(/[^a-zA-Z0-9-]/g, '').slice(0, 40) || 'photo';
-        const filename = `${Date.now()}-${stem}.${ext}`;
+        const filename = safeUploadName(file.name, file.type);
 
         let url: string;
         if (process.env.BLOB_READ_WRITE_TOKEN) {

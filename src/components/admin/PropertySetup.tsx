@@ -12,6 +12,8 @@ import {
 } from "@/lib/property-schema";
 import { policySentence } from "@/lib/cancellationPolicy";
 import { HOUSE_RULES_MAX } from "@/lib/house-rules";
+import { upload as uploadToBlob } from "@vercel/blob/client";
+import { UPLOAD_IMAGE_TYPES, UPLOAD_MAX_BYTES, safeUploadName } from "@/lib/uploads";
 
 type AddToast = (msg: string, type?: "success" | "error" | "info") => void;
 
@@ -129,6 +131,22 @@ function PhotoField({ label, value, onChange, error, addToast }: {
     const upload = async (file: File) => {
         setUploading(true);
         try {
+            if (!UPLOAD_IMAGE_TYPES[file.type]) throw new Error("Upload a JPEG, PNG, WebP, AVIF or GIF image");
+            if (file.size > UPLOAD_MAX_BYTES) throw new Error("Photos must be 10 MB or smaller");
+
+            // Straight to Vercel Blob when it is set up: a file sent through
+            // our server is capped at Vercel's ~4.5 MB request limit.
+            const mode = await fetch("/api/admin/upload/blob").then(r => r.ok ? r.json() : null).catch(() => null);
+            if (mode?.enabled) {
+                const blob = await uploadToBlob(`uploads/${safeUploadName(file.name, file.type)}`, file, {
+                    access: "public",
+                    handleUploadUrl: "/api/admin/upload/blob",
+                    contentType: file.type,
+                });
+                onChange(blob.url);
+                return;
+            }
+
             const body = new FormData();
             body.append("file", file);
             const res = await fetch("/api/admin/upload", { method: "POST", body });

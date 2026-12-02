@@ -9,8 +9,11 @@ import { getProperty } from '@/lib/property';
 import { getStripe, getConnectState, saveChargesEnabled, onAccount } from '@/lib/stripe';
 import { CARD_ON_FILE_NOTICE } from '@/lib/damage-charge';
 import { policySentence } from '@/lib/cancellationPolicy';
-import { reportFailure } from '@/lib/alerts';
+import { reportFailure, alertOnce, escapeHtml } from '@/lib/alerts';
 import { formatStayDate } from '@/lib/stay-dates';
+import { conflictingBookingWhere, conflictingExternalWhere } from '@/lib/availability';
+import { holdHadLapsed, lapsedRefundIdempotencyKey } from '@/lib/checkout-hold';
+import type { Booking } from '@prisma/client';
 
 /** Generate a cryptographically secure, URL-safe cancellation token */
 function generateCancellationToken(): string {
@@ -33,6 +36,81 @@ async function hasConfirmationBeenSent(bookingId: string): Promise<boolean> {
         },
     });
     return !!existing;
+}
+
+/**
+ * Refund a guest whose payment landed after their hold lapsed and whose dates
+ * were taken in the meantime, and tell the guest and the owner.
+ *
+ * Throws if Stripe cannot refund, so the webhook answers 500 and Stripe
+ * redelivers; the idempotency key keeps that to one refund.
+ */
+async function refundLateCheckout(
+    stripeClient: Stripe,
+    booking: Booking,
+    session: Stripe.Checkout.Session,
+    paymentIntentId: string | undefined,
+    account: string | null,
+) {
+    const guestEmail = session.customer_details?.email || booking.email;
+    const guestName = session.customer_details?.name || booking.guestName;
+    const dates = `${formatStayDate(booking.startDate, 'full')} to ${formatStayDate(booking.endDate, 'full')}`;
+
+    if (!paymentIntentId) {
+        await alertOnce({
+            key: `late-payment-no-intent:${booking.id}`,
+            type: 'booking_conflict',
+            title: 'A late payment needs a manual refund',
+            message: `${guestName} (${guestEmail}) paid for ${dates} after the booking hold expired, and those dates were already taken. ` +
+                `The payment could not be refunded automatically (Stripe session ${session.id}). Refund it from the Stripe dashboard.`,
+            audience: ['owner', 'ops'],
+        });
+        return;
+    }
+
+    await stripeClient.refunds.create({
+        payment_intent: paymentIntentId,
+        ...(booking.platformFee > 0 && { refund_application_fee: true }),
+        metadata: { bookingId: booking.id, reason: 'paid_after_hold_lapsed' },
+    }, { ...(onAccount(account) ?? {}), idempotencyKey: lapsedRefundIdempotencyKey(booking.id) });
+
+    await prisma.booking.update({
+        where: { id: booking.id },
+        data: {
+            status: 'cancelled',
+            expiresAt: null,
+            stripePaymentIntentId: paymentIntentId,
+            notes: [booking.notes, `Paid after the checkout hold expired; the dates had been booked by someone else. Refunded in full automatically on ${new Date().toISOString().slice(0, 10)}.`]
+                .filter(Boolean).join('\n'),
+        },
+    });
+
+    await alertOnce({
+        key: `late-payment-refunded:${booking.id}`,
+        type: 'booking_conflict',
+        title: 'A late payment was refunded',
+        message: `${guestName} (${guestEmail}) paid for ${dates} after their checkout hold expired. Those dates had already been booked, ` +
+            `so the payment was refunded in full and no booking was made. You may want to reach out and offer other dates.`,
+        audience: ['owner'],
+    });
+
+    try {
+        const property = await getProperty();
+        await sendEmail({
+            to: guestEmail,
+            subject: `Your ${property.name} payment has been refunded`,
+            body: `
+                <p>Hi ${escapeHtml(guestName)},</p>
+                <p>We're sorry — your payment for <strong>${escapeHtml(dates)}</strong> arrived after your booking hold expired,
+                and those dates were reserved by another guest in the meantime.</p>
+                <p>We have refunded the full amount. It should appear on your statement within 5–10 business days.</p>
+                <p>We'd love to host you on other dates: <a href="${SITE_URL}">${SITE_URL}</a></p>
+                <p>${escapeHtml(property.hostName)} &amp; the ${escapeHtml(property.name)} team</p>`,
+            bookingId: booking.id,
+        });
+    } catch (emailErr) {
+        console.error(`Failed to send late-payment refund email for booking ${booking.id}:`, emailErr);
+    }
 }
 
 export async function POST(request: Request) {
@@ -151,6 +229,56 @@ export async function POST(request: Request) {
                         break;
                     }
 
+                    if (session.payment_status !== 'paid') {
+                        // Card-only checkout is paid on completion; anything
+                        // else must not be confirmed as a paid booking.
+                        console.warn(`Session ${session.id} completed with payment_status=${session.payment_status} — not confirming booking ${bookingId}`);
+                        break;
+                    }
+
+                    // Already refunded by the lapsed-hold branch below (a redelivery).
+                    if (existingBooking.status === 'cancelled' && paymentIntentId
+                        && existingBooking.stripePaymentIntentId === paymentIntentId) {
+                        console.log(`Booking ${bookingId}: late payment already refunded`);
+                        break;
+                    }
+
+                    // Paid after the hold lapsed: the dates may have been sold
+                    // since. Re-hold them only if still free, in one serializable
+                    // transaction so a concurrent checkout cannot slip between
+                    // the check and the hold.
+                    const paidAt = new Date(event.created * 1000);
+                    if (holdHadLapsed(existingBooking, paidAt)) {
+                        const now = new Date();
+                        const stillFree = await prisma.$transaction(async (tx) => {
+                            const clash = await tx.booking.findFirst({
+                                where: {
+                                    AND: [
+                                        conflictingBookingWhere(existingBooking.startDate, existingBooking.endDate, existingBooking.roomId, now),
+                                        { id: { not: bookingId } },
+                                    ],
+                                },
+                                select: { id: true },
+                            });
+                            const external = await tx.externalBooking.findFirst({
+                                where: conflictingExternalWhere(existingBooking.startDate, existingBooking.endDate),
+                                select: { id: true },
+                            });
+                            if (clash || external) return false;
+                            await tx.booking.update({
+                                where: { id: bookingId },
+                                data: { status: 'pending', expiresAt: new Date(now.getTime() + 10 * 60 * 1000) },
+                            });
+                            return true;
+                        }, { isolationLevel: 'Serializable' });
+
+                        if (!stillFree) {
+                            await refundLateCheckout(stripe!, existingBooking, session, paymentIntentId, event.account ?? null);
+                            break;
+                        }
+                        console.log(`Booking ${bookingId}: paid after its hold lapsed, dates still free — confirming`);
+                    }
+
                     // Generate a secure cancellation token (one-time, stored on booking)
                     const cancellationToken = generateCancellationToken();
 
@@ -237,10 +365,10 @@ export async function POST(request: Request) {
                                 bookingId,
                                 fallbackSubject: `Your ${property.name} booking is confirmed! 🎉`,
                                 fallbackHtml: `
-                                    <p>Hi ${guestName},</p>
-                                    <p>Your stay at <strong>${property.name}</strong> is confirmed!</p>
+                                    <p>Hi ${escapeHtml(guestName)},</p>
+                                    <p>Your stay at <strong>${escapeHtml(property.name)}</strong> is confirmed!</p>
                                     <ul>
-                                      <li><strong>Your booking:</strong> ${accommodation}</li>
+                                      <li><strong>Your booking:</strong> ${escapeHtml(accommodation)}</li>
                                       <li><strong>Check-in:</strong> ${checkIn}</li>
                                       <li><strong>Check-out:</strong> ${checkOut}</li>
                                       <li><strong>Total paid:</strong> $${amount}</li>
@@ -249,8 +377,8 @@ export async function POST(request: Request) {
                                     <p>We look forward to hosting you. If you need to cancel, you can do so here:<br>
                                     <a href="${cancelUrl}">${cancelUrl}</a></p>
                                     <p><em>Cancellation policy: ${policySentence(property.cancellation)}</em></p>
-                                    <p><em>${CARD_ON_FILE_NOTICE}</em> <a href="${property.siteUrl}/house-rules">Read the house rules</a>.</p>
-                                    <p>See you soon!<br>${property.hostName} &amp; the ${property.name} team</p>
+                                    <p><em>${CARD_ON_FILE_NOTICE}</em> <a href="${escapeHtml(`${property.siteUrl}/house-rules`)}">Read the house rules</a>.</p>
+                                    <p>See you soon!<br>${escapeHtml(property.hostName)} &amp; the ${escapeHtml(property.name)} team</p>
                                 `,
                             });
                             console.log(`Confirmation email sent to ${recipientEmail} for booking ${bookingId}`);
@@ -273,6 +401,22 @@ export async function POST(request: Request) {
                     // dates. A redelivery is safe: the paid check above makes
                     // the confirmation run once.
                     throw dbErr;
+                }
+                break;
+            }
+
+            case 'checkout.session.expired': {
+                // The guest left Stripe's page without paying: release the
+                // dates now rather than when the hold runs out. Only the
+                // booking's current session may release it.
+                const session = event.data.object as Stripe.Checkout.Session;
+                const bookingId = session.metadata?.bookingId;
+                if (bookingId) {
+                    const released = await prisma.booking.updateMany({
+                        where: { id: bookingId, status: 'pending', stripeSessionId: session.id },
+                        data: { status: 'cancelled', expiresAt: null },
+                    });
+                    if (released.count) console.log(`Booking ${bookingId}: checkout expired, dates released`);
                 }
                 break;
             }
