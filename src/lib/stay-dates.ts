@@ -51,6 +51,14 @@ export function toStayDay(date: Date): string {
     return `${y}-${m}-${d}`;
 }
 
+/**
+ * Browser side: whether two picker dates make a stay of at least one night.
+ * The calendar's first click sets both ends to the same day, which is not one.
+ */
+export function isStay(from: Date | undefined, to: Date | undefined): boolean {
+    return !!from && !!to && toStayDay(from) < toStayDay(to);
+}
+
 /** Server side: a stored stay date as `yyyy-MM-dd` (its UTC calendar day). */
 export function toStayDayUTC(date: Date): string {
     return normalizeStayDate(date).toISOString().slice(0, 10);
