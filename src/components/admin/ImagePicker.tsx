@@ -11,14 +11,14 @@ interface ImagePickerProps {
 }
 
 const SAMPLE_IMAGES = [
-    "/Exterior.avif",
+    "/Exterior.webp",
     "/pool.webp",
     "/LivingRoom.webp",
     "/DiningArea.webp",
-    "/Bedroom2.avif",
-    "/Bedroom3.avif",
-    "/fullkitchen.avif",
-    "/halfbath.avif",
+    "/Bedroom2.webp",
+    "/Bedroom3.webp",
+    "/fullkitchen.webp",
+    "/halfbath.webp",
     "/1650.jpg",
     "/1663.jpg",
     "/1673.jpg",

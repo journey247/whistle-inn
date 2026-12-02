@@ -80,7 +80,8 @@ export default function GalleryPage() {
                     layout
                     className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"
                 >
-                    <AnimatePresence>
+                    {/* initial={false}: the first photos show with the HTML instead of waiting for JavaScript. */}
+                    <AnimatePresence initial={false}>
                         {filtered.map((img, index) => (
                             <motion.button
                                 key={img.src}

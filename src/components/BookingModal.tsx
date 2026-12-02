@@ -5,14 +5,24 @@ import { motion, AnimatePresence } from "framer-motion";
 import { isStay, stayDayToPickerDate, stayNights, toStayDay } from "@/lib/stay-dates";
 import { DayPicker, DateRange } from "react-day-picker";
 import "react-day-picker/dist/style.css";
-import { loadStripe } from "@stripe/stripe-js";
+import { loadStripe } from "@stripe/stripe-js/pure";
 import { X, Calendar, Loader2, Users, Info, Tag, User, Home, BedDouble, Phone, Wrench } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/components/ui/toast-context";
 import { useProperty } from '@/components/PropertyProvider';
 
-// Initialize Stripe (replace with your publishable key)
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "pk_test_placeholder");
+// Payment happens on Stripe's own page, so Stripe.js is only here for Radar's
+// fraud signals. "pure" keeps it off the page until this is called.
+let stripeRequested = false;
+function loadFraudSignals() {
+    const key = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+    if (stripeRequested || !key) return;
+    stripeRequested = true;
+    loadStripe(key).catch(() => {
+        // Blocked or offline: checkout still works without it.
+        stripeRequested = false;
+    });
+}
 
 interface BookingModalProps {
     isOpen: boolean;
@@ -120,6 +130,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
     useEffect(() => {
         if (isOpen) {
             setRequestSent(false);
+            loadFraudSignals();
             fetchBookingSettings();
             fetchRooms();
         }
@@ -349,18 +360,8 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                 return;
             }
 
-            // Handle Mock URL (or explicit redirect URL)
-            if (data.url) {
-                window.location.href = data.url;
-                return;
-            }
-
-            const { sessionId } = data;
-            const stripe = await stripePromise;
-            if (stripe) {
-                const { error: stripeError } = await (stripe as any).redirectToCheckout({ sessionId });
-                if (stripeError) console.error(stripeError);
-            }
+            if (!data.url) throw new Error("Something went wrong starting checkout. Please try again.");
+            window.location.href = data.url;
         } catch (err: any) {
             console.error(err);
             addToast(err?.message || "Something went wrong starting checkout. Please try again.", "error");

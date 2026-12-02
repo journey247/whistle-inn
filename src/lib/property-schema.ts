@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { PropertyConfig } from '@/config/property';
 import type { BookableRoom, Room as ConfigRoom } from '@/lib/rooms';
 import { HOUSE_RULES_MAX } from '@/lib/house-rules';
+import { photoSrc } from '@/lib/photos';
 
 /**
  * The property as the owner edits it, and how it becomes what the site shows.
@@ -292,10 +293,13 @@ export function buildProperty(
         fromEmail: config.fromEmail,
         pricingDefaults: config.pricingDefaults,
         phoneE164: toE164(profile.phone) ?? config.phoneE164,
+        heroImages: profile.heroImages.map(img => ({ ...img, src: photoSrc(img.src) })),
+        galleryImages: profile.galleryImages.map(img => ({ ...img, src: photoSrc(img.src) })),
         rooms: profile.rooms.map(room => {
             const seed = room.bookable ? seedRooms.get(room.slug) : undefined;
             return {
                 ...room,
+                image: photoSrc(room.image),
                 description: room.description || room.summary,
                 hasLongDescription: Boolean(room.description),
                 ogImage: room.ogImage || DEFAULT_OG_IMAGE,
