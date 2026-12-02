@@ -23,9 +23,14 @@ import { HOUSE_RULES_MAX } from '@/lib/house-rules';
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const ROOM_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-const text = (max: number) => z.string().trim().min(1, 'Required').max(max);
-const optionalText = (max: number) => z.string().trim().max(max).default('');
-const count = (min: number, max: number) => z.number().int().min(min).max(max);
+// Messages are shown to the owner as they are, so they are written for the
+// owner rather than left to Zod's defaults ("expected string to have <=80").
+const tooLong = (max: number) => `Keep this to ${max} characters or fewer`;
+const text = (max: number) => z.string('Required').trim().min(1, 'Required').max(max, tooLong(max));
+const optionalText = (max: number) => z.string().trim().max(max, tooLong(max)).default('');
+const amount = (min: number, max: number) =>
+    z.number('Enter a number').min(min, `Must be ${min} or more`).max(max, `Must be ${max} or less`);
+const count = (min: number, max: number) => amount(min, max).int('Enter a whole number');
 
 /**
  * Hosts next.config.js lets next/image load from. Any other host would break
@@ -139,7 +144,7 @@ export const profileSchema = z.object({
     checkoutTime: z.string().regex(TIME_RE, 'Use 24-hour HH:MM'),
     bedrooms: count(0, 100),
     maxGuests: count(1, 500),
-    amenities: z.array(text(60)).max(50),
+    amenities: z.array(text(60)).max(50, 'List 50 amenities or fewer'),
     cancellation: cancellationSchema,
     /** Shown on /house-rules; guests agree to it before booking. Empty until the owner writes it. */
     houseRules: optionalText(HOUSE_RULES_MAX),
@@ -158,7 +163,7 @@ export const profileSchema = z.object({
             const seen = new Set<string>();
             rooms.forEach((room, i) => {
                 if (seen.has(room.slug)) {
-                    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Two rooms share this link', path: [i, 'slug'] });
+                    ctx.addIssue({ code: 'custom', message: 'Two rooms share this link', path: [i, 'slug'] });
                 }
                 seen.add(room.slug);
             });
@@ -173,8 +178,8 @@ export type CancellationPolicy = z.infer<typeof cancellationSchema>;
 
 /** Price, capacity and sale state of a bookable room — kept in the Room table. */
 export const roomRateSchema = z.object({
-    weekdayPrice: z.number().min(0).max(100000),
-    weekendPrice: z.number().min(0).max(100000),
+    weekdayPrice: amount(0, 100000),
+    weekendPrice: amount(0, 100000),
     maxGuests: count(1, 50),
     isActive: z.boolean(),
 });

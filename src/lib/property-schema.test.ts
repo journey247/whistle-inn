@@ -111,6 +111,23 @@ describe('profileSchema', () => {
     it('accepts a property with no rooms of its own', () => {
         expect(profileSchema.safeParse(withRooms([])).success).toBe(true);
     });
+
+    it('explains problems in plain words, not in schema terms', () => {
+        const messages = (patch: Record<string, unknown>) => {
+            const r = profileSchema.safeParse({ ...base(), ...patch });
+            return r.success ? [] : r.error.issues.map(i => i.message);
+        };
+        expect(messages({ name: 'x'.repeat(81) })).toEqual(['Keep this to 80 characters or fewer']);
+        expect(messages({ name: undefined })).toEqual(['Required']);
+        expect(messages({ maxGuests: '' })).toEqual(['Enter a number']);
+        expect(messages({ maxGuests: 2.5 })).toEqual(['Enter a whole number']);
+        expect(messages({ maxGuests: 501 })).toEqual(['Must be 500 or less']);
+    });
+
+    it('still accepts an email with spaces around it, trimmed', () => {
+        const r = profileSchema.safeParse({ ...base(), email: '  nora@example.com ' });
+        expect(r.success && r.data.email).toBe('nora@example.com');
+    });
 });
 
 describe('savePropertySchema', () => {
