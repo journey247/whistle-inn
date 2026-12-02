@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requireAdmin, adminErrorResponse } from '@/lib/adminAuth';
 import { sendSMS } from '@/lib/sms';
 
 export const dynamic = 'force-dynamic';
@@ -26,6 +26,6 @@ export async function POST(request: Request) {
         return NextResponse.json({ success: true });
     } catch (err: any) {
         console.error('SMS send error:', err);
-        return NextResponse.json({ error: err.message || 'Failed to send SMS' }, { status: 500 });
+        return adminErrorResponse(err, 'Failed to send SMS');
     }
 }

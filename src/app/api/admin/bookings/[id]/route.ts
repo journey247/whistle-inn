@@ -3,7 +3,7 @@ import { escapeHtml } from '@/lib/html';
 import { randomBytes } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { notifyAdminOfBooking, NotificationType } from '@/lib/notifications';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requireAdmin, adminErrorResponse } from '@/lib/adminAuth';
 import { sendEmail } from '@/lib/email';
 import { poolHeatSummary } from '@/lib/add-ons';
 import { SITE_URL } from '@/config/property';
@@ -27,7 +27,7 @@ export async function GET(request: Request) {
         return NextResponse.json(booking);
     } catch (err: any) {
         console.error(err);
-        return NextResponse.json({ error: err.message || 'Failed to fetch booking' }, { status: 401 });
+        return adminErrorResponse(err, 'Failed to fetch booking');
     }
 }
 
@@ -196,7 +196,7 @@ export async function PATCH(request: Request) {
         return NextResponse.json(updated);
     } catch (err: any) {
         console.error(err);
-        return NextResponse.json({ error: err.message || 'Failed to update booking' }, { status: 401 });
+        return adminErrorResponse(err, 'Failed to update booking');
     }
 }
 
@@ -228,6 +228,6 @@ export async function DELETE(request: Request) {
         return NextResponse.json({ success: true, id });
     } catch (err: any) {
         console.error(err);
-        return NextResponse.json({ error: err.message || 'Failed to delete booking' }, { status: 401 });
+        return adminErrorResponse(err, 'Failed to delete booking');
     }
 }

@@ -27,6 +27,18 @@ let pricingCache: PricingCache | null = null;
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
 // Cache invalidation function - call this when admin makes changes
+/**
+ * A quote problem the guest can act on (unknown room, bad coupon, pool
+ * heating not offered). Its message is safe to show; any other error from
+ * calculateQuote is internal and must not reach the browser.
+ */
+export class QuoteError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = 'QuoteError';
+    }
+}
+
 export function invalidatePricingCache() {
     pricingCache = null;
 }
@@ -203,14 +215,14 @@ export interface QuoteOptions {
 async function resolveRoomPricing(roomSlug: string) {
     const room = await getBookableRoomBySlug(roomSlug);
     if (!room) {
-        throw new Error('Unknown room');
+        throw new QuoteError('Unknown room');
     }
 
     const { rooms } = await getPricingData();
     const dbRoom = rooms.find(r => r.slug === roomSlug);
 
     if (dbRoom ? !dbRoom.isActive : !room.seedRate) {
-        throw new Error('That room is not currently available to book');
+        throw new QuoteError('That room is not currently available to book');
     }
 
     return {
@@ -249,7 +261,7 @@ export async function calculateQuote(
 
     const heat = parsePoolHeatDays(rawPoolHeatDays, nights, poolHeatSettings);
     if (!heat.ok) {
-        throw new Error(heat.error);
+        throw new QuoteError(heat.error);
     }
     const heatFee = poolHeatFee(heat.days, poolHeatSettings);
 
@@ -330,10 +342,10 @@ export async function calculateQuote(
                 }
                 validCouponId = coupon.id;
             } else {
-                throw new Error("Invalid or expired coupon");
+                throw new QuoteError("Invalid or expired coupon");
             }
         } else {
-            throw new Error("Invalid or expired coupon");
+            throw new QuoteError("Invalid or expired coupon");
         }
     }
 

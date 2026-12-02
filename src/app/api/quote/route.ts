@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { parseStayDate, stayNightCount } from '@/lib/stay-dates';
-import { calculateQuote } from '@/lib/pricing-server';
+import { calculateQuote, QuoteError } from '@/lib/pricing-server';
 import { getBookableRoomBySlug } from '@/lib/property';
 
 export const dynamic = 'force-dynamic';
@@ -81,8 +81,12 @@ export async function POST(request: Request) {
                 poolHeatDays,
             });
             return NextResponse.json(quote);
-        } catch (error: any) {
-            return NextResponse.json({ error: error.message }, { status: 400 });
+        } catch (error) {
+            if (error instanceof QuoteError) {
+                return NextResponse.json({ error: error.message }, { status: 400 });
+            }
+            console.error('Quote error:', error);
+            return NextResponse.json({ error: 'Could not calculate a price right now. Please try again.' }, { status: 500 });
         }
     } catch (error) {
         return NextResponse.json({ error: 'Server error' }, { status: 500 });

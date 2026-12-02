@@ -11,7 +11,7 @@ vi.mock('./prisma', () => ({
 }));
 vi.mock('./property', () => ({ getBookableRoomBySlug: async () => null }));
 
-import { calculateQuote, invalidatePricingCache } from './pricing-server';
+import { calculateQuote, invalidatePricingCache, QuoteError } from './pricing-server';
 import { parseStayDate } from './stay-dates';
 
 function inZone<T>(tz: string, fn: () => Promise<T>): Promise<T> {
@@ -45,5 +45,19 @@ describe('calculateQuote nights and weekend split', () => {
         const q = await inZone('America/Los_Angeles', () =>
             calculateQuote(parseStayDate('2027-03-12')!, parseStayDate('2027-03-16')!));
         expect(q.nights).toBe(4);
+    });
+});
+
+describe('guest-facing quote errors', () => {
+    beforeEach(() => invalidatePricingCache());
+
+    it('throws QuoteError (shown to the guest) for an unknown room', async () => {
+        await expect(calculateQuote(parseStayDate('2027-02-04')!, parseStayDate('2027-02-08')!, { roomSlug: 'no-such-room' }))
+            .rejects.toBeInstanceOf(QuoteError);
+    });
+
+    it('throws QuoteError for a coupon that does not exist', async () => {
+        await expect(calculateQuote(parseStayDate('2027-02-04')!, parseStayDate('2027-02-08')!, { couponCode: 'NOPE' }))
+            .rejects.toBeInstanceOf(QuoteError);
     });
 });

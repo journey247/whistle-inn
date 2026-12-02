@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requireAdmin, adminErrorResponse } from '@/lib/adminAuth';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +14,6 @@ export async function DELETE(request: Request) {
         return NextResponse.json({ success: true });
     } catch (err: any) {
         console.error('Delete template error:', err);
-        return NextResponse.json({ error: err.message || 'Failed to delete' }, { status: 500 });
+        return adminErrorResponse(err, 'Failed to delete');
     }
 }

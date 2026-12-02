@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { escapeHtml } from '@/lib/html';
+import { publicOrigin } from '@/lib/request-helpers';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin, AdminAuthError } from '@/lib/adminAuth';
+import { requireAdmin, AdminAuthError, adminErrorResponse } from '@/lib/adminAuth';
 import { sendEmail } from '@/lib/email';
 import { poolHeatSummary } from '@/lib/add-ons';
 import { conflictingBookingWhere, conflictingExternalWhere } from '@/lib/availability';
-import { SITE_URL } from '@/config/property';
 import { getProperty } from '@/lib/property';
 import { getStripe, getChargeAccountId, onAccount, adFeePercent, feeParams } from '@/lib/stripe';
 import { adFeeFor } from '@/lib/attribution';
@@ -116,7 +116,7 @@ export async function POST(request: Request) {
         const nights = Math.round((booking.endDate.getTime() - booking.startDate.getTime()) / 86400000);
         const accommodation = booking.room ? booking.room.name : 'The whole house';
         const poolHeating = poolHeatSummary(booking.poolHeatDays, booking.poolHeatFee);
-        const baseUrl = request.headers.get('origin') || SITE_URL;
+        const baseUrl = publicOrigin(request);
 
         let session: { id: string; url: string | null };
         const chargeAccountId = stripe ? await getChargeAccountId() : null;
@@ -241,6 +241,6 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
         console.error('Booking approval error:', err);
-        return NextResponse.json({ error: err.message || 'Failed to approve booking' }, { status: 500 });
+        return adminErrorResponse(err, 'Failed to approve booking');
     }
 }

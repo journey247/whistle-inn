@@ -3,7 +3,8 @@ import { getClientIp } from '@/lib/adminAuth';
 import { rateLimit } from '@/lib/rateLimit';
 import Stripe from 'stripe';
 import { prisma } from '@/lib/prisma';
-import { calculateQuote } from '@/lib/pricing-server';
+import { calculateQuote, QuoteError } from '@/lib/pricing-server';
+import { publicOrigin, isSerializationFailure } from '@/lib/request-helpers';
 import { notifyAdminOfBooking, NotificationType } from '@/lib/notifications';
 import { getBookableRoomBySlug } from '@/lib/property';
 import { conflictingBookingWhere, conflictingExternalWhere } from '@/lib/availability';
@@ -123,8 +124,11 @@ export async function POST(request: Request) {
                 roomSlug: requestedRoomSlug,
                 poolHeatDays: body.poolHeatDays,
             });
-        } catch (quoteErr: any) {
-            return NextResponse.json({ error: quoteErr.message }, { status: 400 });
+        } catch (quoteErr) {
+            if (quoteErr instanceof QuoteError) {
+                return NextResponse.json({ error: quoteErr.message }, { status: 400 });
+            }
+            throw quoteErr;
         }
 
         const { nights, accommodationTotal, cleaningFee, poolHeatDays, poolHeatFee, total, discountAmount, couponId, tax } = quote;
@@ -280,8 +284,8 @@ export async function POST(request: Request) {
         const chargeAccountId = isMock ? null : await getChargeAccountId();
         const platformFee = chargeAccountId ? adFeeFor(attribution.source, quote.subtotal, adFeePercent()) : 0;
 
-        // Determine base URL safely
-        const origin = request.headers.get('origin') || process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+        // Where Stripe sends the guest back: never the caller-chosen Origin header.
+        const origin = publicOrigin(request);
 
         if (isMock) {
             console.log('Using mock Stripe session');
@@ -428,7 +432,13 @@ export async function POST(request: Request) {
         if (err.code === 'CONFLICT') {
             return NextResponse.json({ error: 'These dates are already booked' }, { status: 409 });
         }
-        console.error('Stripe error:', err);
-        return NextResponse.json({ error: err.message }, { status: 500 });
+        // Two guests booking the same dates at the same moment: Postgres
+        // aborts one serializable transaction. To that guest it is the same
+        // as the dates being taken, not a server failure.
+        if (isSerializationFailure(err)) {
+            return NextResponse.json({ error: 'Those dates were just booked by someone else. Please choose different dates.' }, { status: 409 });
+        }
+        console.error('Checkout error:', err);
+        return NextResponse.json({ error: 'Something went wrong starting your booking. Please try again, or call us to book.' }, { status: 500 });
     }
 }

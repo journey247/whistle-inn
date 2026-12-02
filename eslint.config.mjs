@@ -17,6 +17,8 @@ export default [
             'backups/**',
             'whistle-inn-vercel/**',
             'next-env.d.ts',
+            // Other sessions' git worktrees: full copies of the repo.
+            '.claude/**',
         ],
     },
 

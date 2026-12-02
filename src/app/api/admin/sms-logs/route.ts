@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requireAdmin, adminErrorResponse } from '@/lib/adminAuth';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +11,6 @@ export async function GET(request: Request) {
         return NextResponse.json(logs);
     } catch (err: any) {
         console.error('SMS logs error:', err);
-        return NextResponse.json({ error: err.message || 'Failed to fetch sms logs' }, { status: 401 });
+        return adminErrorResponse(err, 'Failed to fetch sms logs');
     }
 }

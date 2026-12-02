@@ -220,3 +220,19 @@ export function validateEmail(email: string): boolean {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email) && email.length <= 254;
 }
+
+/**
+ * The response for an error caught in an admin route.
+ *
+ * Auth failures are 401 with their (safe) message. Anything else is logged and
+ * answered with a plain 500. Several routes used to return `err.message` with
+ * a 401 for every error, so a database outage looked like being logged out
+ * and its internals reached the browser.
+ */
+export function adminErrorResponse(err: unknown, fallback: string): Response {
+    if (err instanceof AdminAuthError) {
+        return Response.json({ error: err.message }, { status: 401 });
+    }
+    console.error(`[admin] ${fallback}:`, err);
+    return Response.json({ error: fallback }, { status: 500 });
+}
