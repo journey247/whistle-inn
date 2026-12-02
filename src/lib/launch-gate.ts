@@ -4,7 +4,8 @@
  * Online checkout stays paused, whatever the owner's switch says, until the
  * property is set up, its short-term rental permit and occupancy-tax
  * certificate are entered, occupancy tax is switched on (so it is collected),
- * and a Stripe account that belongs to the owner can take charges. Without
+ * a Stripe account that belongs to the owner can take charges, and house rules
+ * are written (guests agree to them, and damage charges rely on them). Without
  * that last one, payments would land in the platform's own Stripe account.
  *
  * While the gate is closed the site keeps working as it does with checkout
@@ -20,10 +21,12 @@ export type LaunchGateInputs = {
     totCertificate: string;
     taxEnabled: boolean;
     stripeChargesEnabled: boolean;
+    /** Guests are told their card may be charged "as set out in the house rules", so they must exist. */
+    houseRules: string;
 };
 
 export type LaunchGateItem = {
-    id: 'setup' | 'strPermit' | 'totCertificate' | 'tax' | 'stripe';
+    id: 'setup' | 'strPermit' | 'totCertificate' | 'tax' | 'stripe' | 'houseRules';
     label: string;
     ok: boolean;
     /** Where in the admin panel the owner fixes it. */
@@ -39,6 +42,7 @@ export function evaluateLaunchGate(i: LaunchGateInputs): LaunchGate {
         { id: 'totCertificate', label: 'Occupancy tax (TOT) certificate entered', ok: Boolean(i.totCertificate.trim()), fix: 'Settings → Property → Permits' },
         { id: 'tax', label: 'Occupancy tax collection turned on', ok: i.taxEnabled, fix: 'Settings → Pricing → Occupancy Tax' },
         { id: 'stripe', label: 'Stripe account connected and able to take payments', ok: i.stripeChargesEnabled, fix: 'Settings → Pricing → Payments' },
+        { id: 'houseRules', label: 'House rules written', ok: Boolean(i.houseRules.trim()), fix: 'Settings → Property → Stay rules' },
     ];
     return { ready: items.every(item => item.ok), items };
 }

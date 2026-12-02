@@ -37,6 +37,9 @@ model Booking {
   // NULL on bookings paid before cards were saved or outside online checkout.
   stripeCustomerId      String?
   stripePaymentMethodId String?
+  /// When the guest ticked "I agree to the house rules", and the exact rules they agreed to.
+  houseRulesAcceptedAt DateTime?
+  houseRulesText       String?
   damageCharges DamageCharge[]
   // Where the guest came from (see src/lib/attribution.ts): direct,
   // google_ads, meta_ads, paid_other or campaign, plus the raw UTM tags.

@@ -7,6 +7,7 @@ const ready: LaunchGateInputs = {
     totCertificate: 'TOT-88123',
     taxEnabled: true,
     stripeChargesEnabled: true,
+    houseRules: 'No smoking inside.',
 };
 
 describe('evaluateLaunchGate', () => {
@@ -22,6 +23,7 @@ describe('evaluateLaunchGate', () => {
         ['totCertificate', { totCertificate: '' }],
         ['tax', { taxEnabled: false }],
         ['stripe', { stripeChargesEnabled: false }],
+        ['houseRules', { houseRules: '  ' }],
     ] as const)('stays shut without %s', (id, change) => {
         const gate = evaluateLaunchGate({ ...ready, ...change });
         expect(gate.ready).toBe(false);
@@ -34,9 +36,9 @@ describe('evaluateLaunchGate', () => {
 
     it('lists every missing step, each with where to fix it', () => {
         const gate = evaluateLaunchGate({
-            onboardingComplete: false, strPermit: '', totCertificate: '', taxEnabled: false, stripeChargesEnabled: false,
+            onboardingComplete: false, strPermit: '', totCertificate: '', taxEnabled: false, stripeChargesEnabled: false, houseRules: '',
         });
-        expect(gate.items).toHaveLength(5);
+        expect(gate.items).toHaveLength(6);
         expect(gate.items.every(i => !i.ok && i.fix.startsWith('Settings'))).toBe(true);
     });
 });

@@ -377,7 +377,7 @@ export async function POST(request: Request) {
                                     <p>We look forward to hosting you. If you need to cancel, you can do so here:<br>
                                     <a href="${cancelUrl}">${cancelUrl}</a></p>
                                     <p><em>Cancellation policy: ${policySentence(property.cancellation)}</em></p>
-                                    <p><em>${CARD_ON_FILE_NOTICE}</em></p>
+                                    <p><em>${CARD_ON_FILE_NOTICE}</em> <a href="${escapeHtml(`${property.siteUrl}/house-rules`)}">Read the house rules</a>.</p>
                                     <p>See you soon!<br>${escapeHtml(property.hostName)} &amp; the ${escapeHtml(property.name)} team</p>
                                 `,
                             });

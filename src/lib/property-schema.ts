@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { PropertyConfig } from '@/config/property';
 import type { BookableRoom, Room as ConfigRoom } from '@/lib/rooms';
+import { HOUSE_RULES_MAX } from '@/lib/house-rules';
 
 /**
  * The property as the owner edits it, and how it becomes what the site shows.
@@ -140,6 +141,8 @@ export const profileSchema = z.object({
     maxGuests: count(1, 500),
     amenities: z.array(text(60)).max(50),
     cancellation: cancellationSchema,
+    /** Shown on /house-rules; guests agree to it before booking. Empty until the owner writes it. */
+    houseRules: optionalText(HOUSE_RULES_MAX),
     /** Required by the county before taking bookings; shown to guests once set. */
     permits: z.object({
         strPermit: optionalText(80),
@@ -241,6 +244,7 @@ export function profileFromConfig(config: PropertyConfig, content: Record<string
         maxGuests: config.maxGuests,
         amenities: [...config.amenities],
         cancellation: { ...config.cancellation },
+        houseRules: '',
         permits: { strPermit: '', totCertificate: '', businessLicense: '' },
         heroImages: config.heroImages.map(img => ({ ...img })),
         galleryImages: config.galleryImages.map(img => ({ ...img })),

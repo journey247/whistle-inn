@@ -71,6 +71,8 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
     const [guestCount, setGuestCount] = useState(2);
     const [guestName, setGuestName] = useState("");
     const [guestEmail, setGuestEmail] = useState("");
+    const [agreedToRules, setAgreedToRules] = useState(false);
+    const hasHouseRules = Boolean(property.houseRules?.trim());
     const [guestInfoError, setGuestInfoError] = useState("");
     // Booking constraints come from /api/settings/public; these are only the
     // fallbacks used before that request resolves (or if it fails).
@@ -266,6 +268,11 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
             return;
         }
 
+        if (hasHouseRules && !agreedToRules) {
+            setGuestInfoError("Please read and agree to the house rules.");
+            return;
+        }
+
         setGuestInfoError("");
         setLoading(true);
 
@@ -281,6 +288,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                     guestEmail: trimmedEmail,
                     couponCode: appliedCoupon || undefined,
                     roomSlug: selectedRoom,
+                    agreedToHouseRules: hasHouseRules ? agreedToRules : undefined,
                 }),
             });
 
@@ -727,9 +735,27 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                     </div>
                                                 )}
 
+                                                {hasHouseRules && (
+                                                    <label className="flex items-start gap-3 p-3 bg-white border border-slate-200 rounded-lg cursor-pointer">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={agreedToRules}
+                                                            onChange={e => setAgreedToRules(e.target.checked)}
+                                                            className="mt-0.5 h-5 w-5 shrink-0 accent-brand-gold"
+                                                        />
+                                                        <span className="text-sm text-slate-700">
+                                                            I agree to the{" "}
+                                                            <a href="/house-rules" target="_blank" rel="noopener" className="font-semibold underline text-slate-900">
+                                                                house rules
+                                                            </a>
+                                                            , including that my card may be charged for damage or missing items.
+                                                        </span>
+                                                    </label>
+                                                )}
+
                                                 <button
                                                     onClick={handleCheckout}
-                                                    disabled={loading || !range?.from || !range?.to || !meetsMinimum || hasDateConflict || !!quote?.error || !guestName.trim() || !guestEmail.trim()}
+                                                    disabled={loading || !range?.from || !range?.to || !meetsMinimum || hasDateConflict || !!quote?.error || !guestName.trim() || !guestEmail.trim() || (hasHouseRules && !agreedToRules)}
                                                     className="w-full bg-brand-gold hover:bg-yellow-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-white py-4 px-6 rounded-xl font-bold text-base transition-all transform active:scale-95 shadow-lg shadow-brand-gold/30 hover:shadow-xl hover:shadow-brand-gold/40 flex items-center justify-center gap-2"
                                                 >
                                                     {loading ? (
@@ -747,6 +773,11 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                 {range?.from && range?.to && meetsMinimum && (!guestName.trim() || !guestEmail.trim()) && (
                                                     <p className="text-center text-xs text-amber-600 font-medium">
                                                         ↑ Please fill in your name and email to continue
+                                                    </p>
+                                                )}
+                                                {range?.from && range?.to && meetsMinimum && guestName.trim() && guestEmail.trim() && hasHouseRules && !agreedToRules && (
+                                                    <p className="text-center text-xs text-amber-800 font-medium">
+                                                        ↑ Tick the box to agree to the house rules
                                                     </p>
                                                 )}
                                                 {!range?.from && (
