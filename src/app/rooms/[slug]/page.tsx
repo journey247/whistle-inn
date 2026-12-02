@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { jsonLdString } from '@/lib/request-helpers';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -115,7 +116,7 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
         <main className="min-h-screen bg-slate-50">
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }}
             />
 
             {/* Hero */}

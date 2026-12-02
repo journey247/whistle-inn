@@ -1,5 +1,6 @@
 // src/app/page.tsx - Server Component
 import { prisma } from "@/lib/prisma";
+import { jsonLdString } from '@/lib/request-helpers';
 import PageClient from "@/components/PageClient";
 import { SITE_URL } from '@/config/property';
 import { getProperty } from '@/lib/property';
@@ -68,7 +69,7 @@ export default async function Page() {
         <>
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(lodgingJsonLd(property)) }}
+                dangerouslySetInnerHTML={{ __html: jsonLdString(lodgingJsonLd(property)) }}
             />
             <PageClient content={content} />
         </>

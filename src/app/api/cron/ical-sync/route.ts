@@ -89,6 +89,6 @@ Check the link under ` +
         });
     } catch (error: any) {
         await reportFailure('iCal sync cron', error);
-        return NextResponse.json({ error: 'Sync failed', details: error.message }, { status: 500 });
+        return NextResponse.json({ error: 'Sync failed' }, { status: 500 });
     }
 }

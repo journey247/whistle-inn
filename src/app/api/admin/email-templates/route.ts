@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requireAdmin, adminErrorResponse } from '@/lib/adminAuth';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +11,7 @@ export async function GET(request: Request) {
         return NextResponse.json(templates);
     } catch (err: any) {
         console.error('Email templates error:', err);
-        return NextResponse.json({ error: err.message || 'Failed to fetch templates' }, { status: 401 });
+        return adminErrorResponse(err, 'Failed to fetch templates');
     }
 }
 
@@ -25,6 +25,6 @@ export async function POST(request: Request) {
         return NextResponse.json(template);
     } catch (err: any) {
         console.error('Create template error:', err);
-        return NextResponse.json({ error: err.message || 'Failed to create template' }, { status: 500 });
+        return adminErrorResponse(err, 'Failed to create template');
     }
 }
