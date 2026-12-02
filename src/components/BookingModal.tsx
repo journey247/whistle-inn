@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { stayDayToPickerDate, stayNights, toStayDay } from "@/lib/stay-dates";
 import { DayPicker, DateRange } from "react-day-picker";
@@ -112,6 +112,9 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
     const [appliedCoupon, setAppliedCoupon] = useState("");
     // Days of pool heating the guest wants (0 = none). Priced by the server.
     const [poolHeatDays, setPoolHeatDays] = useState(0);
+    // Only the latest quote request may update the summary: replies can arrive
+    // out of order (e.g. the first calendar click's "Invalid date range").
+    const quoteRequestId = useRef(0);
 
     // Fetch settings and the room list when the modal opens
     useEffect(() => {
@@ -212,6 +215,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
     const fetchQuote = async (codeToApply?: string, heatDays: number = poolHeatDays) => {
         if (!range?.from || !range?.to) return;
 
+        const requestId = ++quoteRequestId.current;
         setQuoteLoading(true);
         setCouponError("");
 
@@ -229,6 +233,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
             });
 
             const data = await response.json();
+            if (requestId !== quoteRequestId.current) return; // superseded
 
             if (!response.ok) {
                 if (codeToApply) {
@@ -249,7 +254,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
         } catch (error) {
             console.error(error);
         } finally {
-            setQuoteLoading(false);
+            if (requestId === quoteRequestId.current) setQuoteLoading(false);
         }
     };
 
