@@ -4,6 +4,7 @@ import { jsonLdString } from '@/lib/request-helpers';
 import PageClient from "@/components/PageClient";
 import { SITE_URL } from '@/config/property';
 import { getProperty } from '@/lib/property';
+import { photoSrc } from '@/lib/photos';
 import type { Property } from '@/lib/property-schema';
 
 // ISR: rebuild the page at most once a minute so admin content edits appear
@@ -17,7 +18,7 @@ async function getContent() {
         const blocks = await prisma.contentBlock.findMany();
         const contentMap: Record<string, string> = {};
         blocks.forEach(b => {
-            contentMap[b.key] = b.value;
+            contentMap[b.key] = photoSrc(b.value);
         });
         return contentMap;
     } catch (error) {

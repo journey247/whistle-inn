@@ -97,12 +97,10 @@ export default function Home() {
                     <HeroImageSlider images={images} />
                 </motion.div>
 
+                {/* No entrance animation: it kept the headline invisible until JavaScript loaded. */}
                 <motion.div
                     className="relative z-10 text-center max-w-5xl px-4 sm:px-6"
                     style={{ opacity: opacityHero }}
-                    initial={{ opacity: 0, y: 50 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 1, delay: 0.2 }}
                 >
                     <div className="mb-4 inline-block px-4 py-1.5 rounded-full border border-white/30 bg-white/10 backdrop-blur-md text-white/90 text-sm font-medium tracking-wider uppercase">
                         <EditableText id="hero_pill" fallback="The Ultimate Freedom" />
@@ -205,13 +203,13 @@ export default function Home() {
 
                         {[
                             { src: "/pool.webp", title: "Saltwater Pool", sub: "Heated & Private", imgKey: "highlight_img_0" },
-                            { src: "/fullkitchen.avif", title: "Chef's Kitchen", sub: "Gather & Feast", imgKey: "highlight_img_1" },
+                            { src: "/fullkitchen.webp", title: "Chef's Kitchen", sub: "Gather & Feast", imgKey: "highlight_img_1" },
                             { src: "/DiningArea.webp", title: "Dining Area", sub: "Gather Together", imgKey: "highlight_img_2" },
                             { src: "/balcony.webp", title: "Scenic Views", sub: "Sierra Mountains", imgKey: "highlight_img_3" }
                         ].map((item, idx) => (
                             <motion.div
                                 key={idx}
-                                className="relative h-full rounded-xl overflow-hidden group cursor-pointer"
+                                className="relative h-64 sm:h-full rounded-xl overflow-hidden group cursor-pointer"
                                 initial={{ opacity: 0, y: 20 }}
                                 whileInView={{ opacity: 1, y: 0 }}
                                 transition={{ delay: idx * 0.1 }}
@@ -221,6 +219,8 @@ export default function Home() {
                                     src={content[item.imgKey] || item.src}
                                     alt={item.title}
                                     fill
+                                    // Wider than the tile: a 3:2 photo has to cover its height.
+                                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 60vw, 576px"
                                     className="object-cover transition-transform duration-700 ease-in-out group-hover:scale-110"
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
@@ -277,6 +277,7 @@ export default function Home() {
                                         src={content[`adventure_img_${idx}`] || image.src}
                                         alt={image.alt}
                                         fill
+                                        sizes="(max-width: 640px) 100vw, 512px"
                                         className="object-cover transition-transform duration-500 group-hover:scale-110"
                                     />
                                 </div>
@@ -292,6 +293,7 @@ export default function Home() {
                                     src={content['resort_img'] || "/Poolrock.webp"}
                                     alt="Skiing in the Sierra Nevada"
                                     fill
+                                    sizes="(min-width: 600px) and (max-width: 768px) 100vw, 600px"
                                     className="object-cover"
                                 />
                             </div>
@@ -344,6 +346,7 @@ export default function Home() {
                                     src={content['fishing_img'] || "/Poolrock.webp"}
                                     alt="Fly Fishing on American River"
                                     fill
+                                    sizes="(min-width: 600px) and (max-width: 768px) 100vw, 600px"
                                     className="object-cover"
                                 />
                             </div>
@@ -420,6 +423,7 @@ export default function Home() {
                                                 src={room.image}
                                                 alt={room.title}
                                                 fill
+                                                sizes="(max-width: 384px) 384px, (max-width: 768px) 100vw, (max-width: 1024px) 50vw, 400px"
                                                 className="object-cover transition-transform duration-700 group-hover:scale-105"
                                             />
                                             <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors" />
