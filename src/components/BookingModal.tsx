@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { stayDayToPickerDate, stayNights, toStayDay } from "@/lib/stay-dates";
+import { isStay, stayDayToPickerDate, stayNights, toStayDay } from "@/lib/stay-dates";
 import { DayPicker, DateRange } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import { loadStripe } from "@stripe/stripe-js";
@@ -113,7 +113,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
     // Days of pool heating the guest wants (0 = none). Priced by the server.
     const [poolHeatDays, setPoolHeatDays] = useState(0);
     // Only the latest quote request may update the summary: replies can arrive
-    // out of order (e.g. the first calendar click's "Invalid date range").
+    // out of order when dates, room or coupon change quickly.
     const quoteRequestId = useRef(0);
 
     // Fetch settings and the room list when the modal opens
@@ -144,13 +144,17 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
 
     // Update quote when dates or the selected room change (resetting coupon)
     useEffect(() => {
-        if (range?.from && range?.to) {
+        if (isStay(range?.from, range?.to)) {
             setAppliedCoupon(""); // Reset coupon on date change
             setCouponCode("");
             // New dates may be shorter than the heated days picked before.
             setPoolHeatDays(0);
             fetchQuote(undefined, 0);
         } else {
+            // No stay picked yet: nothing to price, and a reply still on its
+            // way for the previous dates must not bring their price back.
+            quoteRequestId.current++;
+            setQuoteLoading(false);
             setQuote(null);
         }
     }, [range?.from, range?.to, selectedRoom]);
@@ -213,7 +217,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
     };
 
     const fetchQuote = async (codeToApply?: string, heatDays: number = poolHeatDays) => {
-        if (!range?.from || !range?.to) return;
+        if (!range?.from || !range?.to || !isStay(range.from, range.to)) return;
 
         const requestId = ++quoteRequestId.current;
         setQuoteLoading(true);

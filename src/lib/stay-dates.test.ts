@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatStayDate, normalizeStayDate, parseStayDate, stayDayToPickerDate, stayNights, toStayDay } from './stay-dates';
+import { formatStayDate, isStay, normalizeStayDate, parseStayDate, stayDayToPickerDate, stayNights, toStayDay } from './stay-dates';
 
 // The bug: Jan 12 stored as 2027-01-12T00:00Z rendered as "Jan 11" in Pacific.
 describe('formatStayDate', () => {
@@ -143,5 +143,23 @@ describe('round trip: picked → sent → stored → shown → blocked', () => {
             const blocked = stayNights(start, end).map(n => stayDayToPickerDate(n).getDate());
             expect(blocked).toEqual([2, 3, 4]);
         });
+    });
+});
+
+describe('isStay', () => {
+    it('is false for the calendar’s first click, which sets both ends to the same day', () => {
+        const day = new Date(2026, 11, 14);
+        expect(isStay(day, day)).toBe(false);
+        expect(isStay(new Date(2026, 11, 14, 0), new Date(2026, 11, 14, 12))).toBe(false);
+    });
+
+    it('is true once check-out is a later day', () => {
+        expect(isStay(new Date(2026, 11, 14), new Date(2026, 11, 15))).toBe(true);
+    });
+
+    it('is false while either end is missing or reversed', () => {
+        expect(isStay(new Date(2026, 11, 14), undefined)).toBe(false);
+        expect(isStay(undefined, undefined)).toBe(false);
+        expect(isStay(new Date(2026, 11, 15), new Date(2026, 11, 14))).toBe(false);
     });
 });
