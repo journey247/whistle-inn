@@ -103,6 +103,8 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
     const [onlineCheckoutEnabled, setOnlineCheckoutEnabled] = useState(false);
     const [contact, setContact] = useState({ name: property.hostName, phone: property.phone });
     const [requestSent, setRequestSent] = useState(false);
+    // Whole-house nightly rates; hidden until /api/settings/public answers.
+    const [wholeHouseRates, setWholeHouseRates] = useState<{ weekday: number; weekend: number } | null>(null);
 
     // Which product the guest is buying: a room slug, or null for the whole house.
     const [selectedRoom, setSelectedRoom] = useState<string | null>(roomSlug);
@@ -206,6 +208,8 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                 if (settings.minimumNights) setMinimumNights(settings.minimumNights);
                 if (settings.maxGuests) setMaxGuests(settings.maxGuests);
                 if (settings.roomMinimumNights) setRoomMinimumNights(settings.roomMinimumNights);
+                const rates = settings.wholeHouseRates;
+                if (rates && Number.isFinite(rates.weekday) && Number.isFinite(rates.weekend)) setWholeHouseRates(rates);
                 setOnlineCheckoutEnabled(settings.onlineCheckoutEnabled === true);
                 if (settings.contactPhone) {
                     setContact({ name: settings.contactName || property.hostName, phone: settings.contactPhone });
@@ -480,7 +484,16 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                             <span className="flex-1 min-w-0">
                                                                 <span className="block font-medium text-slate-900 text-sm">The whole house</span>
                                                                 <span className="block text-xs text-slate-500">Every room, up to {maxGuests} guests</span>
+                                                                {wholeHouseRates && wholeHouseRates.weekend !== wholeHouseRates.weekday && (
+                                                                    <span className="block text-xs text-slate-500">${wholeHouseRates.weekend} Fri, Sat &amp; Sun nights</span>
+                                                                )}
                                                             </span>
+                                                            {wholeHouseRates && (
+                                                                <span className="text-right shrink-0">
+                                                                    <span className="block font-bold text-slate-900 text-sm">${wholeHouseRates.weekday}</span>
+                                                                    <span className="block text-[10px] text-slate-500 uppercase tracking-wide">per night</span>
+                                                                </span>
+                                                            )}
                                                         </button>
 
                                                         {rooms.map(room => (

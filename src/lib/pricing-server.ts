@@ -128,6 +128,12 @@ async function getBasePricing() {
     }
 }
 
+/** Whole-house nightly rates, for showing guests before they pick dates. */
+export async function getWholeHouseRates(): Promise<{ weekday: number; weekend: number }> {
+    const base = await getBasePricing();
+    return { weekday: base.WEEKDAY_NIGHT, weekend: base.WEEKEND_NIGHT };
+}
+
 /** The property's defaults; content blocks edited in the admin panel override them. */
 export const PRICING = {
     WEEKDAY_NIGHT: PROPERTY_DEFAULTS.pricingDefaults.weekdayNight, // Mon-Thu
