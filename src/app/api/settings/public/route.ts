@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { getCheckoutSettings } from '@/lib/checkout-settings';
 import { PROPERTY_DEFAULTS } from '@/config/property';
 import { getProperty } from '@/lib/property';
+import { getWholeHouseRates } from '@/lib/pricing-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,12 +27,13 @@ const DEFAULT_ROOM_MINIMUM_NIGHTS = PROPERTY_DEFAULTS.pricingDefaults.roomMinimu
 
 export async function GET() {
     try {
-        const [blocks, property] = await Promise.all([
+        const [blocks, property, wholeHouseRates] = await Promise.all([
             prisma.contentBlock.findMany({
                 where: { key: { in: ['minimum_nights', 'room_minimum_nights'] } },
                 select: { key: true, value: true },
             }),
             getProperty(),
+            getWholeHouseRates(),
         ]);
 
         const byKey = Object.fromEntries(blocks.map(b => [b.key, b.value]));
@@ -51,6 +53,8 @@ export async function GET() {
             roomMinimumNights: Number.isFinite(roomMinimumNights) && roomMinimumNights > 0
                 ? roomMinimumNights
                 : DEFAULT_ROOM_MINIMUM_NIGHTS,
+            // Shown on the whole-house option before dates are picked.
+            wholeHouseRates,
             ...checkout,
         });
     } catch (error) {
