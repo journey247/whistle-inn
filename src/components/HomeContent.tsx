@@ -12,6 +12,7 @@ import { HeroImageSlider, useHeroSlider } from "@/components/HeroImageSlider";
 import { useContent } from "@/components/content/ContentProvider";
 import { useProperty } from "@/components/PropertyProvider";
 import { BookingContactBanner } from "@/components/BookingContactBanner";
+import { AmenityList } from "@/components/AmenityList";
 import { formatAddress } from "@/lib/property-schema";
 
 // Helper to render editable content
@@ -168,6 +169,9 @@ export default function Home() {
                             </div>
                         ))}
                     </div>
+                </FadeIn>
+                <FadeIn delay={0.5}>
+                    <AmenityList amenities={property.amenities} className="mt-6" />
                 </FadeIn>
             </div>
 
