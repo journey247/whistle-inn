@@ -14,6 +14,7 @@ import { useProperty } from "@/components/PropertyProvider";
 import { BookingContactBanner } from "@/components/BookingContactBanner";
 import { AmenityList } from "@/components/AmenityList";
 import { formatAddress } from "@/lib/property-schema";
+import { GUIDES } from "@/content/guides";
 
 // Helper to render editable content
 const EditableText = ({ id, fallback, className = "" }: { id: string, fallback: string, className?: string }) => {
@@ -501,9 +502,18 @@ export default function Home() {
                                 </a>
                             </p>
                         </address>
-                        <p className="mt-4 text-sm">
-                            <a href="/house-rules" className="underline hover:text-brand-gold transition-colors">House rules</a>
-                        </p>
+                        <nav aria-label="Plan your stay" className="mt-6">
+                            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-slate-300">
+                                {GUIDES.map(guide => (
+                                    <li key={guide.slug}>
+                                        <Link href={`/stay/${guide.slug}`} className="underline hover:text-brand-gold transition-colors">{guide.label}</Link>
+                                    </li>
+                                ))}
+                                <li>
+                                    <Link href="/house-rules" className="underline hover:text-brand-gold transition-colors">House rules</Link>
+                                </li>
+                            </ul>
+                        </nav>
                         <p className="mt-4 text-slate-500 text-sm">Hosted by {property.hostName} • &copy; {new Date().getFullYear()} {property.brandLine}</p>
                         {property.permits.strPermit && (
                             <p className="mt-1 text-slate-500 text-xs">Short-term rental permit {property.permits.strPermit}</p>

@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { GUIDES, getGuide } from './guides';
+
+describe('landing page guides', () => {
+    it('have unique, URL-safe slugs', () => {
+        const slugs = GUIDES.map(g => g.slug);
+        expect(new Set(slugs).size).toBe(slugs.length);
+        for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    });
+
+    it('keep titles and descriptions short enough for Google to show in full', () => {
+        for (const g of GUIDES) {
+            expect(g.metaTitle.length, g.slug).toBeLessThanOrEqual(70);
+            expect(g.metaDescription.length, g.slug).toBeLessThanOrEqual(165);
+        }
+    });
+
+    it('cover the searches the owner asked for', () => {
+        for (const slug of ['i-80-road-closure-lodging', 'ski-resorts-near-alta-ca', 'train-watching', 'events', 'gold-prospecting']) {
+            expect(getGuide(slug), slug).toBeDefined();
+        }
+        expect(getGuide('nope')).toBeUndefined();
+    });
+});

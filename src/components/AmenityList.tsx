@@ -1,4 +1,4 @@
-import { Check, ChefHat, Flame, Mountain, Snowflake, Tv, Waves, WashingMachine, Wifi, Car, type LucideIcon } from 'lucide-react';
+import { Check, ChefHat, Flame, Mountain, Snowflake, Tv, Waves, WashingMachine, Wifi, Car, Martini, ShowerHead, Fence, TrainFront, type LucideIcon } from 'lucide-react';
 
 /**
  * The owner's amenity list (Admin → Settings → Property → Stay rules), shown to
@@ -11,12 +11,16 @@ const ICONS: [RegExp, LucideIcon][] = [
     [/wi-?fi|internet/i, Wifi],
     [/pool|hot ?tub|spa/i, Waves],
     [/kitchen|chef|cook/i, ChefHat],
+    [/train|rail/i, TrainFront],
     [/balcony|view|deck|patio/i, Mountain],
     [/fire ?place|fire ?pit|bbq|grill/i, Flame],
     [/air ?con|a\/?c\b/i, Snowflake],
     [/tv|television|stream/i, Tv],
     [/wash|dryer|laundry/i, WashingMachine],
     [/parking|garage/i, Car],
+    [/\bbar\b/i, Martini],
+    [/shower|restroom|bathroom/i, ShowerHead],
+    [/fence|yard|garden/i, Fence],
 ];
 
 export function amenityIcon(name: string): LucideIcon {
