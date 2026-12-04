@@ -101,3 +101,15 @@ export function poolHeatSummary(days: number, fee: number): string {
     if (!days || days <= 0) return '';
     return `Pool heating to 100°F — ${days} day${days === 1 ? '' : 's'} ($${fee.toFixed(2)})`;
 }
+
+/**
+ * What the one-line Stripe charge already covers, e.g. "includes cleaning fee,
+ * occupancy tax". Lists only fees this booking actually pays; empty when none.
+ */
+export function chargeIncludesText(parts: { cleaningFee: number; poolHeatDays: number; taxTotal: number }): string {
+    const included: string[] = [];
+    if (parts.cleaningFee > 0) included.push('cleaning fee');
+    if (parts.poolHeatDays > 0) included.push(`pool heating (${parts.poolHeatDays} day${parts.poolHeatDays !== 1 ? 's' : ''})`);
+    if (parts.taxTotal > 0) included.push('occupancy tax');
+    return included.length > 0 ? `includes ${included.join(', ')}` : '';
+}

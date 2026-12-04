@@ -4,7 +4,8 @@ import { publicOrigin } from '@/lib/request-helpers';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin, AdminAuthError, adminErrorResponse } from '@/lib/adminAuth';
 import { sendEmail } from '@/lib/email';
-import { poolHeatSummary } from '@/lib/add-ons';
+import { poolHeatSummary, chargeIncludesText } from '@/lib/add-ons';
+import { getCleaningFee } from '@/lib/pricing-server';
 import { conflictingBookingWhere, conflictingExternalWhere } from '@/lib/availability';
 import { getProperty } from '@/lib/property';
 import { getStripe, getChargeAccountId, onAccount, adFeePercent, feeParams } from '@/lib/stripe';
@@ -136,11 +137,13 @@ export async function POST(request: Request) {
                 // Charged at the total quoted when the guest made the request
                 // (cleaning fee, any coupon and occupancy tax already included),
                 // so approving a request never changes the price the guest was shown.
-                const taxTotal = booking.occupancyTax + booking.assessmentTax;
-                const included = ['cleaning fee'];
-                if (poolHeating) included.push(`pool heating (${booking.poolHeatDays} day${booking.poolHeatDays !== 1 ? 's' : ''})`);
-                if (taxTotal > 0) included.push('occupancy tax');
-                const includes = `includes ${included.join(', ')}`;
+                // The cleaning fee isn't stored per booking; today's setting
+                // decides whether to mention it (rooms are $0 for now).
+                const includes = chargeIncludesText({
+                    cleaningFee: await getCleaningFee(!!booking.room),
+                    poolHeatDays: booking.poolHeatDays,
+                    taxTotal: booking.occupancyTax + booking.assessmentTax,
+                });
                 session = await stripe.checkout.sessions.create({
                     payment_method_types: ['card'],
                     mode: 'payment',
@@ -152,7 +155,7 @@ export async function POST(request: Request) {
                             currency: 'usd',
                             product_data: {
                                 name: `${property.name} — ${booking.room ? booking.room.name : 'Whole House'}`,
-                                description: `${nights} night${nights !== 1 ? 's' : ''} · ${checkIn} to ${checkOut} · ${includes}`,
+                                description: [`${nights} night${nights !== 1 ? 's' : ''}`, `${checkIn} to ${checkOut}`, includes].filter(Boolean).join(' · '),
                             },
                             unit_amount: Math.round(booking.totalPrice * 100),
                         },
