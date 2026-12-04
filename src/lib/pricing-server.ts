@@ -128,6 +128,12 @@ async function getBasePricing() {
     }
 }
 
+/** The cleaning fee a room or whole-house booking pays at today's settings. */
+export async function getCleaningFee(isRoomBooking: boolean): Promise<number> {
+    const base = await getBasePricing();
+    return cleaningFeeFor(isRoomBooking, { wholeHouse: base.CLEANING_FEE, room: base.ROOM_CLEANING_FEE });
+}
+
 /** Whole-house nightly rates, for showing guests before they pick dates. */
 export async function getWholeHouseRates(): Promise<{ weekday: number; weekend: number }> {
     const base = await getBasePricing();

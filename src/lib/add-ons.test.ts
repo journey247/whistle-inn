@@ -8,6 +8,7 @@ import {
     poolHeatFee,
     poolHeatSummary,
     cleaningFeeFor,
+    chargeIncludesText,
 } from './add-ons';
 import { calculateTax, DEFAULT_TAX_SETTINGS, parseTaxSettings, TAX_SETTING_KEYS } from './tax';
 
@@ -106,5 +107,20 @@ describe('calculateTax with pool heating', () => {
     it('reads the setting, defaulting to taxable', () => {
         expect(parseTaxSettings({}).poolHeatTaxable).toBe(true);
         expect(parseTaxSettings({ [TAX_SETTING_KEYS.poolHeatTaxable]: 'false' }).poolHeatTaxable).toBe(false);
+    });
+});
+
+describe('chargeIncludesText', () => {
+    it('leaves out the cleaning fee when the booking pays none', () => {
+        expect(chargeIncludesText({ cleaningFee: 0, poolHeatDays: 0, taxTotal: 17.6 })).toBe('includes occupancy tax');
+    });
+    it('lists every fee the booking pays', () => {
+        expect(chargeIncludesText({ cleaningFee: 300, poolHeatDays: 2, taxTotal: 192 }))
+            .toBe('includes cleaning fee, pool heating (2 days), occupancy tax');
+        expect(chargeIncludesText({ cleaningFee: 50, poolHeatDays: 1, taxTotal: 0 }))
+            .toBe('includes cleaning fee, pool heating (1 day)');
+    });
+    it('is empty when nothing extra is included', () => {
+        expect(chargeIncludesText({ cleaningFee: 0, poolHeatDays: 0, taxTotal: 0 })).toBe('');
     });
 });
