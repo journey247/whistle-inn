@@ -86,7 +86,7 @@ async function main() {
         },
         { key: "highlight_1_image", label: "Highlight 1 Image (Pool)", value: "/pool.webp", type: "image_url", category: "Home", section: "Highlights" },
         { key: "highlight_1_title", label: "Highlight 1 Title", value: "Saltwater Pool", type: "text", category: "Home", section: "Highlights" },
-        { key: "highlight_1_sub", label: "Highlight 1 Subtitle", value: "Heated & Private", type: "text", category: "Home", section: "Highlights" },
+        { key: "highlight_1_sub", label: "Highlight 1 Subtitle", value: "Private · Heating Available", type: "text", category: "Home", section: "Highlights" },
 
         { key: "highlight_2_image", label: "Highlight 2 Image (Kitchen)", value: "/fullkitchen.avif", type: "image_url", category: "Home", section: "Highlights" },
         { key: "highlight_2_title", label: "Highlight 2 Title", value: "Chef's Kitchen", type: "text", category: "Home", section: "Highlights" },

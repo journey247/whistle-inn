@@ -202,7 +202,7 @@ export default function Home() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 h-auto sm:h-[600px] md:h-96">
 
                         {[
-                            { src: "/pool.webp", title: "Saltwater Pool", sub: "Heated & Private", imgKey: "highlight_img_0" },
+                            { src: "/pool.webp", title: "Saltwater Pool", sub: "Private · Heating Available", imgKey: "highlight_img_0" },
                             { src: "/fullkitchen.webp", title: "Chef's Kitchen", sub: "Gather & Feast", imgKey: "highlight_img_1" },
                             { src: "/DiningArea.webp", title: "Dining Area", sub: "Gather Together", imgKey: "highlight_img_2" },
                             { src: "/balcony.webp", title: "Scenic Views", sub: "Sierra Mountains", imgKey: "highlight_img_3" }
