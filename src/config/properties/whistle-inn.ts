@@ -32,7 +32,7 @@ export const whistleInn: PropertyConfig = {
     checkoutTime: '11:00',
     bedrooms: 5,
     maxGuests: 14,
-    amenities: ['Pool', 'Full kitchen', 'Balcony'],
+    amenities: ['Pool', 'Full kitchen', 'Balcony', 'Wifi'],
 
     // Fallbacks only: the live values are edited in Admin → Settings → Pricing.
     pricingDefaults: {

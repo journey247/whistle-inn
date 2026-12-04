@@ -8,6 +8,7 @@ import { prisma } from '@/lib/prisma';
 import { getProperty } from '@/lib/property';
 import { absoluteImageUrl } from '@/lib/property-schema';
 import { RoomBookingCta } from '@/components/RoomBookingCta';
+import { AmenityList } from '@/components/AmenityList';
 import { SITE_URL } from '@/config/property';
 
 // Match the homepage: rebuild at most once a minute so edits made in the admin
@@ -175,6 +176,13 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
                         </p>
                     ))}
                 </div>
+
+                {property.amenities.length > 0 && (
+                    <div className="mt-10">
+                        <h2 className="font-serif text-xl font-bold text-slate-900 mb-4 text-center">At the house</h2>
+                        <AmenityList amenities={property.amenities} />
+                    </div>
+                )}
 
                 <div className="mt-10 pt-8 border-t border-slate-200 text-center">
                     <h2 className="font-serif text-2xl font-bold text-slate-900 mb-2">
