@@ -689,10 +689,13 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                                         <span className="font-semibold">${quote.accommodationTotal.toLocaleString()}</span>
                                                                     </div>
 
-                                                                    <div className="flex justify-between items-start text-slate-700">
-                                                                        <span className="flex items-center gap-1 font-medium">Cleaning Fee <Info className="w-3 h-3 text-slate-400" /></span>
-                                                                        <span className="font-semibold">${quote.cleaningFee}</span>
-                                                                    </div>
+                                                                    {/* Single rooms have cleaning built into the nightly rate. */}
+                                                                    {quote.cleaningFee > 0 && (
+                                                                        <div className="flex justify-between items-start text-slate-700">
+                                                                            <span className="flex items-center gap-1 font-medium">Cleaning Fee <Info className="w-3 h-3 text-slate-400" /></span>
+                                                                            <span className="font-semibold">${quote.cleaningFee}</span>
+                                                                        </div>
+                                                                    )}
 
                                                                     {quote.poolHeatFee > 0 && (
                                                                         <div className="flex justify-between items-center text-slate-700">
