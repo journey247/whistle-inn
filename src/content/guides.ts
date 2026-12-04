@@ -1,0 +1,204 @@
+/**
+ * Landing pages for the searches guests actually make: stranded by an I-80
+ * closure, heading up to ski, coming to watch trains, planning a party, or
+ * prospecting for gold. Each one renders at /stay/<slug>.
+ *
+ * Keep every claim checkable. No drive times, train schedules or claim rules
+ * are stated here on purpose: they change, and a wrong one costs trust.
+ */
+
+export type Guide = {
+    slug: string;
+    /** Short label for links. */
+    label: string;
+    /** <title>, ~60 characters. */
+    metaTitle: string;
+    /** Meta description, ~155 characters. */
+    metaDescription: string;
+    heading: string;
+    intro: string;
+    image: string;
+    imageAlt: string;
+    sections: { heading: string; paragraphs: string[]; bullets?: string[] }[];
+    ctaHeading: string;
+    ctaText: string;
+};
+
+export const GUIDES: Guide[] = [
+    {
+        slug: 'i-80-road-closure-lodging',
+        label: 'I-80 closed? Stay the night',
+        metaTitle: 'I-80 Closed? Lodging in Alta, CA | The Whistle Inn',
+        metaDescription:
+            'Stuck by an I-80 closure or chain controls over Donner Summit? The Whistle Inn in Alta, CA, right off I-80, has rooms and a whole house that sleeps 14.',
+        heading: 'I-80 closed over Donner Summit? Stay with us tonight',
+        intro:
+            'Winter storms close Interstate 80 over Donner Summit, and when they do, traffic backs up through the foothills. The Whistle Inn sits right off I-80 in Alta, California, so instead of waiting it out in the car you can have a warm bed, a full kitchen and Wifi while the road crews do their work.',
+        image: '/Exterior.webp',
+        imageAlt: 'The Whistle Inn, a Victorian farmhouse in Alta, California',
+        sections: [
+            {
+                heading: 'Need a room tonight?',
+                paragraphs: [
+                    'Call Nora. She can tell you right away what is open tonight, whether that is a single room for two or the whole house for a carload of skiers.',
+                ],
+            },
+            {
+                heading: 'Heading up to ski or ride',
+                paragraphs: [
+                    'I-80 is the road to the Donner Summit resorts, including Sugar Bowl, Boreal and Soda Springs, and on to Truckee and Lake Tahoe. Staying in Alta lets you wait out a storm closure close to the summit and drive up as soon as the road reopens.',
+                    'Groups and families can book the whole house: it sleeps up to 14, with a full kitchen for big breakfasts before an early start.',
+                ],
+            },
+            {
+                heading: 'Before you drive',
+                paragraphs: ['Conditions change fast in a Sierra storm. Check the road before you go:'],
+                bullets: [
+                    'Caltrans QuickMap: quickmap.dot.ca.gov',
+                    'Caltrans highway information line: 1-800-427-7623',
+                    'Carry chains in winter. Chain controls are common on I-80 over the summit.',
+                ],
+            },
+        ],
+        ctaHeading: 'Get off the road',
+        ctaText: 'Check open dates online, or call Nora about tonight.',
+    },
+    {
+        slug: 'ski-resorts-near-alta-ca',
+        label: 'Ski resorts near Alta',
+        metaTitle: 'Ski Resorts Near Alta, CA | Lodging on I-80 | The Whistle Inn',
+        metaDescription:
+            'Stay in Alta, CA on I-80 below Donner Summit, on the way to Sugar Bowl, Boreal, Soda Springs, Donner Ski Ranch, Royal Gorge and the Truckee and Tahoe resorts.',
+        heading: 'Ski resorts near Alta, California',
+        intro:
+            'The Whistle Inn is in Alta, on I-80 in the foothills below Donner Summit. Head east and you reach the Donner Summit ski areas, then Truckee and Lake Tahoe beyond. Stay with us for lower-elevation lodging, room for the whole group, and a place to wait out a storm closure.',
+        image: '/Exterior.webp',
+        imageAlt: 'The Whistle Inn in Alta, California, on the way to Donner Summit',
+        sections: [
+            {
+                heading: 'On Donner Summit, straight up I-80',
+                paragraphs: ['The nearest resorts sit right on or just off I-80 at the summit:'],
+                bullets: [
+                    'Sugar Bowl',
+                    'Boreal Mountain',
+                    'Soda Springs Mountain Resort, a favorite for beginners, kids and tubing',
+                    'Donner Ski Ranch',
+                    'Royal Gorge, for cross-country skiing',
+                ],
+            },
+            {
+                heading: 'Further on: Truckee and Lake Tahoe',
+                paragraphs: ['Keep going over the summit to reach the bigger Tahoe resorts:'],
+                bullets: ['Tahoe Donner', 'Northstar California', 'Palisades Tahoe'],
+            },
+            {
+                heading: 'Why stay in Alta',
+                paragraphs: [
+                    'The whole house sleeps up to 14, with a full kitchen for packing lunches and cooking big dinners after a day on the mountain. When a storm closes the summit, you are already off the road and close enough to drive up as soon as it reopens.',
+                    'Drive times change a lot with snow, chain controls and closures. Check Caltrans QuickMap (quickmap.dot.ca.gov) before you go, and carry chains.',
+                ],
+            },
+        ],
+        ctaHeading: 'Book your ski trip',
+        ctaText: 'Take the whole house for the crew, or a room for two.',
+    },
+    {
+        slug: 'train-watching',
+        label: 'Trackside train watching',
+        metaTitle: 'Trackside Lodging for Train Lovers | The Whistle Inn, Alta CA',
+        metaDescription:
+            'Stay beside the historic Donner Pass railroad in Alta, CA. The Whistle Inn has a trackside view of passing freight and passenger trains. Rooms or the whole house.',
+        heading: 'A trackside stay for train lovers',
+        intro:
+            'The Whistle Inn sits right alongside the railroad that climbs over Donner Pass, on the route of the first transcontinental railroad. From the property you have a front-row view of the trains rolling through the Sierra foothills.',
+        image: '/balcony.webp',
+        imageAlt: 'View from the balcony at The Whistle Inn',
+        sections: [
+            {
+                heading: 'What you will see',
+                paragraphs: [
+                    'This is a working main line. Freight trains pass regularly, and Amtrak’s California Zephyr uses the same route over the Sierra. Bring a camera: the house and yard make it easy to catch trains without leaving the property.',
+                ],
+            },
+            {
+                heading: 'A railroad name for a railroad house',
+                paragraphs: [
+                    'The inn is named for the whistles you will hear, and the rooms carry the theme: the Conductors Suite, the Brakeman and the Train Room among them.',
+                ],
+            },
+            {
+                heading: 'Good to know',
+                paragraphs: [
+                    'Trains run day and night, and you will hear them. Most guests love it. If you are a light sleeper, pack earplugs.',
+                ],
+            },
+        ],
+        ctaHeading: 'Book your trackside stay',
+        ctaText: 'Book a single room or take the whole house for your group.',
+    },
+    {
+        slug: 'events',
+        label: 'Parties & events',
+        metaTitle: 'Private Event Venue with Saltwater Pool | The Whistle Inn, Alta CA',
+        metaDescription:
+            'Host birthdays, reunions and celebrations at The Whistle Inn in Alta, CA: a fenced private backyard, saltwater pool, outdoor bar, and outdoor shower and restroom.',
+        heading: 'Host your celebration in a private backyard',
+        intro:
+            'Behind the house is a fenced, private backyard made for getting together: a saltwater pool, an outdoor bar, and an outdoor shower and restroom so swimmers never have to track through the house. Book the whole house and the space is yours.',
+        image: '/pool.webp',
+        imageAlt: 'The saltwater pool in the private backyard at The Whistle Inn',
+        sections: [
+            {
+                heading: 'Made for gatherings',
+                paragraphs: ['Guests have celebrated birthdays, family reunions and get-togethers here.'],
+                bullets: [
+                    'Fenced private backyard',
+                    'Saltwater pool, with optional heating',
+                    'Outdoor bar',
+                    'Outdoor shower and restroom',
+                    'Whole house sleeps up to 14, with a full kitchen',
+                ],
+            },
+            {
+                heading: 'Plan it with Nora',
+                paragraphs: [
+                    'Every event is arranged with Nora ahead of time, so call before you book to talk through your plans and guest count. Quiet hours are 10 pm to 10 am, as set out in the house rules.',
+                ],
+            },
+        ],
+        ctaHeading: 'Start planning',
+        ctaText: 'Check dates for the whole house, then call Nora to plan the details.',
+    },
+    {
+        slug: 'gold-prospecting',
+        label: 'Gold prospecting',
+        metaTitle: 'Gold Country Lodging for Prospectors | The Whistle Inn, Alta CA',
+        metaDescription:
+            'Prospect for gold in the historic Alta and Dutch Flat mining district. Stay at The Whistle Inn in Alta, CA, near the Bear River and North Fork American River.',
+        heading: 'Base camp for gold prospecting',
+        intro:
+            'Alta sits in the heart of California’s Gold Rush country. Neighboring Dutch Flat was one of the big hydraulic mining towns, and the Bear River and the North Fork of the American River both run through the hills nearby.',
+        image: '/fullbath4.webp',
+        imageAlt: 'Gold panning near The Whistle Inn',
+        sections: [
+            {
+                heading: 'After a day on the river',
+                paragraphs: [
+                    'Come back to a hot shower, a full kitchen and a real bed. The outdoor shower in the backyard rinses off the river before you head inside, and the saltwater pool is there when the day is hot.',
+                ],
+            },
+            {
+                heading: 'Know where you can dig',
+                paragraphs: [
+                    'Much of the land around here is private property or covered by active mining claims. Before you pan or dig, check who owns the land and whether a claim is active, and follow the rules for public land.',
+                ],
+            },
+        ],
+        ctaHeading: 'Book your prospecting trip',
+        ctaText: 'A single room for a solo trip, or the whole house for the crew.',
+    },
+];
+
+export function getGuide(slug: string): Guide | undefined {
+    return GUIDES.find(g => g.slug === slug);
+}

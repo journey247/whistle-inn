@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getRooms } from '@/lib/property';
 import { SITE_URL } from '@/config/property';
+import { GUIDES } from '@/content/guides';
 
 // Rooms come from the owner's profile, so a room added in Property setup must
 // reach the sitemap without a redeploy.
@@ -41,6 +42,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             lastModified,
             changeFrequency: 'monthly' as const,
             priority: 0.7,
+        })),
+        // Landing pages for what guests search: I-80 closures, trains, events, gold
+        ...GUIDES.map(guide => ({
+            url: `${SITE_URL}/stay/${guide.slug}`,
+            lastModified,
+            changeFrequency: 'monthly' as const,
+            priority: 0.8,
         })),
     ];
 }
