@@ -3,6 +3,7 @@ import { getProperty } from '@/lib/property';
 import { getTaxSettings } from '@/lib/pricing-server';
 import { getConnectState } from '@/lib/stripe';
 import { evaluateLaunchGate, type LaunchGate } from '@/lib/launch-gate';
+import { toBookingStatus, type BookingStatus } from '@/lib/booking-status';
 
 /**
  * Whether guests can pay online, and who to call when they can't.
@@ -72,4 +73,13 @@ export async function getCheckoutSettings(): Promise<CheckoutSettings> {
             contactPhone: DEFAULT_CONTACT_PHONE,
         };
     }
+}
+
+/**
+ * For server pages: the paused-booking banner's status at render time, so it
+ * arrives with the HTML instead of pushing the page down when it loads.
+ * getCheckoutSettings already fails closed (paused), so this never throws.
+ */
+export async function getBookingStatus(): Promise<BookingStatus> {
+    return toBookingStatus(await getCheckoutSettings());
 }

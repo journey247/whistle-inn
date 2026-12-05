@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Phone } from "lucide-react";
+import { toBookingStatus, type BookingStatus } from "@/lib/booking-status";
 
 /**
  * Tells guests to call before they press a booking button, while online
@@ -10,11 +11,16 @@ import { Phone } from "lucide-react";
  *
  * Reads the same public settings as the booking modal, so it disappears the
  * moment checkout goes live and always shows the booking contact the owner
- * set in the admin panel. Renders nothing until the settings load, and
- * nothing if they fail to — a missing banner is better than a wrong one.
+ * set in the admin panel.
+ *
+ * Server pages pass `initial` so the banner is in the HTML from the start;
+ * appearing after load pushed the hero text down (layout shift). The browser
+ * still re-checks, because cached pages can be a minute or more old. Without
+ * `initial` it renders nothing until the settings load, and nothing if they
+ * fail to — a missing banner is better than a wrong one.
  */
 
-type Status = { paused: boolean; name: string; phone: string };
+type Status = BookingStatus;
 
 // One request per page, however many buttons the page has.
 let pending: Promise<Status | null> | null = null;
@@ -22,17 +28,18 @@ let pending: Promise<Status | null> | null = null;
 function loadStatus(): Promise<Status | null> {
     pending ??= fetch("/api/settings/public")
         .then(r => (r.ok ? r.json() : null))
-        .then(s => (s ? { paused: s.onlineCheckoutEnabled !== true, name: s.contactName, phone: s.contactPhone } : null))
+        .then(s => (s ? toBookingStatus(s) : null))
         .catch(() => null);
     return pending;
 }
 
-export function BookingContactBanner({ tone = "light", className = "" }: { tone?: "light" | "dark"; className?: string }) {
-    const [status, setStatus] = useState<Status | null>(null);
+export function BookingContactBanner({ tone = "light", className = "", initial = null }: { tone?: "light" | "dark"; className?: string; initial?: Status | null }) {
+    const [status, setStatus] = useState<Status | null>(initial);
 
     useEffect(() => {
         let live = true;
-        loadStatus().then(s => { if (live) setStatus(s); });
+        // Keep the server's answer if the re-check fails.
+        loadStatus().then(s => { if (live && s) setStatus(s); });
         return () => { live = false; };
     }, []);
 

@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { ToastProvider } from "@/components/ui/toast-context";
-import { BookingModal } from "@/components/BookingModal";
+import { LazyBookingModal, preloadOnIntent } from "@/components/LazyBookingModal";
 import { BookingContactBanner } from "@/components/BookingContactBanner";
+import type { BookingStatus } from "@/lib/booking-status";
 
 /**
  * Booking button for the room pages.
@@ -18,24 +19,28 @@ import { BookingContactBanner } from "@/components/BookingContactBanner";
 export function RoomBookingCta({
     label = "Check availability",
     roomSlug = null,
+    bookingStatus = null,
 }: {
     label?: string;
     roomSlug?: string | null;
+    /** From getBookingStatus() on the server, so the banner is in the HTML. */
+    bookingStatus?: BookingStatus | null;
 }) {
     const [isOpen, setIsOpen] = useState(false);
 
     return (
         <ToastProvider>
             <div className="mb-4 flex justify-center">
-                <BookingContactBanner className="max-w-xl" />
+                <BookingContactBanner className="max-w-xl" initial={bookingStatus} />
             </div>
             <button
+                {...preloadOnIntent}
                 onClick={() => setIsOpen(true)}
                 className="inline-flex items-center justify-center bg-brand-gold text-slate-900 font-bold py-4 px-8 rounded-full text-base hover:bg-yellow-400 transition-all transform hover:scale-105 shadow-lg"
             >
                 {label}
             </button>
-            <BookingModal isOpen={isOpen} onClose={() => setIsOpen(false)} roomSlug={roomSlug} />
+            <LazyBookingModal isOpen={isOpen} onClose={() => setIsOpen(false)} roomSlug={roomSlug} />
         </ToastProvider>
     );
 }

@@ -7,7 +7,7 @@ import { Bed, Users, Bath, WifiOff, Tv, Coffee, Waves, ArrowRight, Mountain, Sno
 import { motion, useScroll, useTransform, useInView } from "framer-motion";
 import clsx from "clsx";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
-import { BookingModal } from "@/components/BookingModal";
+import { LazyBookingModal, preloadOnIntent } from "@/components/LazyBookingModal";
 import { HeroImageSlider, useHeroSlider } from "@/components/HeroImageSlider";
 import { useContent } from "@/components/content/ContentProvider";
 import { useProperty } from "@/components/PropertyProvider";
@@ -15,6 +15,8 @@ import { BookingContactBanner } from "@/components/BookingContactBanner";
 import { AmenityList } from "@/components/AmenityList";
 import { formatAddress } from "@/lib/property-schema";
 import { GUIDES } from "@/content/guides";
+import type { BookingStatus } from "@/lib/booking-status";
+import { tileSrc } from "@/lib/photos";
 
 // Helper to render editable content
 const EditableText = ({ id, fallback, className = "" }: { id: string, fallback: string, className?: string }) => {
@@ -75,7 +77,7 @@ const FadeIn = ({ children, delay = 0, className }: { children: React.ReactNode,
     );
 };
 
-export default function Home() {
+export default function Home({ bookingStatus = null }: { bookingStatus?: BookingStatus | null }) {
     const { scrollY } = useScroll();
     const y1 = useTransform(scrollY, [0, 500], [0, 150]);
     const opacityHero = useTransform(scrollY, [0, 400], [1, 0]);
@@ -87,7 +89,7 @@ export default function Home() {
 
     return (
         <main className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-brand-gold selection:text-white">
-            <BookingModal isOpen={isBookingOpen} onClose={() => setIsBookingOpen(false)} />
+            <LazyBookingModal isOpen={isBookingOpen} onClose={() => setIsBookingOpen(false)} />
             <AdminControls />
 
             {/* Hero Section */}
@@ -117,13 +119,14 @@ export default function Home() {
                         <EditableText id="hero_desc" fallback="A thrilling sanctuary nestled in the Alta mountains. Where gold rushes meet powder days, and pure luxury meets the rhythmic pulse of passing trains. Vibrant, private, picture-perfect." />
                     </p>
                     <div className="mb-5 flex justify-center">
-                        <BookingContactBanner tone="dark" className="max-w-xl" />
+                        <BookingContactBanner tone="dark" className="max-w-xl" initial={bookingStatus} />
                     </div>
                     <motion.div
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                     >
                         <button
+                            {...preloadOnIntent}
                             onClick={() => setIsBookingOpen(true)}
                             className="group relative inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-4 text-white font-semibold transition-all duration-300 ease-in-out bg-brand-gold rounded-full hover:bg-yellow-500 hover:shadow-[0_0_20px_rgba(218,165,32,0.5)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-gold active:scale-95 touch-manipulation min-h-[48px]"
                         >
@@ -279,7 +282,7 @@ export default function Home() {
                             <FadeIn key={idx} delay={idx * 0.1}>
                                 <div className="relative h-72 w-full rounded-xl overflow-hidden shadow-lg group">
                                     <Image
-                                        src={content[`adventure_img_${idx}`] || image.src}
+                                        src={tileSrc(content[`adventure_img_${idx}`] || image.src)}
                                         alt={image.alt}
                                         fill
                                         sizes="(max-width: 640px) 100vw, 512px"
@@ -470,9 +473,10 @@ export default function Home() {
                         </h2>
                         <NewsletterSignup />
                         <div className="mt-6 flex justify-center px-4">
-                            <BookingContactBanner tone="dark" className="max-w-xl" />
+                            <BookingContactBanner tone="dark" className="max-w-xl" initial={bookingStatus} />
                         </div>
                         <button
+                            {...preloadOnIntent}
                             onClick={() => setIsBookingOpen(true)}
                             className="inline-block bg-brand-gold text-slate-900 font-bold py-5 px-10 rounded-full text-lg hover:bg-white transition-all transform hover:scale-105 shadow-2xl mt-6"
                         >
