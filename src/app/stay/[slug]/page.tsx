@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Home, Phone } from 'lucide-react';
 import { getProperty } from '@/lib/property';
+import { getBookingStatus } from '@/lib/checkout-settings';
 import { jsonLdString } from '@/lib/request-helpers';
 import { RoomBookingCta } from '@/components/RoomBookingCta';
 import { AmenityList } from '@/components/AmenityList';
@@ -40,7 +41,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     const { slug } = await params;
     const guide = getGuide(slug);
     if (!guide) notFound();
-    const property = await getProperty();
+    const [property, bookingStatus] = await Promise.all([getProperty(), getBookingStatus()]);
     const others = GUIDES.filter(g => g.slug !== guide.slug);
 
     const breadcrumbs = {
@@ -112,7 +113,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
                 <div className="mt-12 pt-8 border-t border-slate-200 text-center">
                     <h2 className="font-serif text-2xl font-bold text-slate-900 mb-2">{guide.ctaHeading}</h2>
                     <p className="text-slate-600 mb-6">{guide.ctaText}</p>
-                    <RoomBookingCta />
+                    <RoomBookingCta bookingStatus={bookingStatus} />
                 </div>
 
                 <nav aria-label="More about staying here" className="mt-12">

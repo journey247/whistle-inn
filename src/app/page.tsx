@@ -4,6 +4,7 @@ import { jsonLdString } from '@/lib/request-helpers';
 import PageClient from "@/components/PageClient";
 import { SITE_URL } from '@/config/property';
 import { getProperty } from '@/lib/property';
+import { getBookingStatus } from '@/lib/checkout-settings';
 import { photoSrc } from '@/lib/photos';
 import type { Property } from '@/lib/property-schema';
 
@@ -64,7 +65,7 @@ function lodgingJsonLd(property: Property) {
 }
 
 export default async function Page() {
-    const [content, property] = await Promise.all([getContent(), getProperty()]);
+    const [content, property, bookingStatus] = await Promise.all([getContent(), getProperty(), getBookingStatus()]);
 
     return (
         <>
@@ -72,7 +73,7 @@ export default async function Page() {
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: jsonLdString(lodgingJsonLd(property)) }}
             />
-            <PageClient content={content} />
+            <PageClient content={content} bookingStatus={bookingStatus} />
         </>
     );
 }

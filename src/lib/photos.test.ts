@@ -2,7 +2,7 @@ import { existsSync } from 'fs';
 import path from 'path';
 import { describe, expect, it } from 'vitest';
 import { PROPERTY_DEFAULTS } from '@/config/property';
-import { photoSrc, RESIZABLE_PHOTOS } from './photos';
+import { photoSrc, RESIZABLE_PHOTOS, tileSrc, TILE_CROPS } from './photos';
 import { buildProperty, profileFromConfig } from './property-schema';
 
 describe('photoSrc', () => {
@@ -35,5 +35,18 @@ describe('buildProperty photos', () => {
         expect(property.heroImages[0].src).toBe('/Exterior.webp');
         expect(property.galleryImages[0].src).toBe('/halfbath.webp');
         expect(property.rooms[0].image).toBe('/Bedroom2.webp');
+    });
+});
+
+describe('tileSrc', () => {
+    it('uses the square copy for tall Adventures photos and leaves others alone', () => {
+        expect(tileSrc('/1665.jpg')).toBe('/1665-square.webp');
+        expect(tileSrc('/1650.jpg')).toBe('/1650.jpg');
+    });
+
+    it('only points at files that exist', () => {
+        for (const src of Object.values(TILE_CROPS)) {
+            expect(existsSync(path.join(process.cwd(), 'public', src)), src).toBe(true);
+        }
     });
 });

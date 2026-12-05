@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { Bed, ChevronLeft, ChevronRight, Home } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { getProperty } from '@/lib/property';
+import { getBookingStatus } from '@/lib/checkout-settings';
 import { absoluteImageUrl } from '@/lib/property-schema';
 import { RoomBookingCta } from '@/components/RoomBookingCta';
 import { AmenityList } from '@/components/AmenityList';
@@ -77,7 +78,10 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
     if (position === -1) notFound();
 
     const room = rooms[position];
-    const pricing = room.bookable ? await getRoomPricing(room.slug) : null;
+    const [pricing, bookingStatus] = await Promise.all([
+        room.bookable ? getRoomPricing(room.slug) : null,
+        getBookingStatus(),
+    ]);
 
     // Previous / next for walking through the rooms without going back to the index
     const prev = rooms[(position - 1 + rooms.length) % rooms.length];
@@ -193,7 +197,7 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
                             ? `Book this room on its own from $${pricing.weekdayPrice} a night, or take the whole house.`
                             : 'Rooms are booked together as the whole house — check which dates are open.'}
                     </p>
-                    <RoomBookingCta roomSlug={pricing ? room.slug : null} />
+                    <RoomBookingCta roomSlug={pricing ? room.slug : null} bookingStatus={bookingStatus} />
                 </div>
             </section>
 

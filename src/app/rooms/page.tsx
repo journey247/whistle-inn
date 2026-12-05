@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Bed, Home } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { getProperty } from '@/lib/property';
+import { getBookingStatus } from '@/lib/checkout-settings';
 import { RoomBookingCta } from '@/components/RoomBookingCta';
 
 export const revalidate = 60;
@@ -46,7 +47,7 @@ async function getRoomPrices(): Promise<Record<string, number>> {
 }
 
 export default async function RoomsIndexPage() {
-    const [property, prices] = await Promise.all([getProperty(), getRoomPrices()]);
+    const [property, prices, bookingStatus] = await Promise.all([getProperty(), getRoomPrices(), getBookingStatus()]);
     const rooms = property.rooms;
 
     return (
@@ -74,7 +75,7 @@ export default async function RoomsIndexPage() {
                 </div>
 
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {rooms.map(room => (
+                    {rooms.map((room, index) => (
                         <Link
                             key={room.slug}
                             href={`/rooms/${room.slug}`}
@@ -86,6 +87,11 @@ export default async function RoomsIndexPage() {
                                     alt={room.title}
                                     fill
                                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                    // The first photo is the largest thing on screen when the page
+                                    // opens (LCP); the top row is visible without scrolling on desktop.
+                                    // Eager images are preloaded in the HTML head by React.
+                                    loading={index < 3 ? "eager" : "lazy"}
+                                    fetchPriority={index === 0 ? "high" : undefined}
                                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                                 />
                             </div>
@@ -114,7 +120,7 @@ export default async function RoomsIndexPage() {
                 </div>
 
                 <div className="mt-14 text-center">
-                    <RoomBookingCta label="Check availability" />
+                    <RoomBookingCta label="Check availability" bookingStatus={bookingStatus} />
                 </div>
             </div>
         </main>
