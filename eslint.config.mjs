@@ -11,6 +11,7 @@ export default [
         ignores: [
             'node_modules/**',
             '.next/**',
+            'src/generated/**',
             'out/**',
             'build/**',
             'tests/**',

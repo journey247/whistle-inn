@@ -13,7 +13,7 @@
  *   npx tsx --env-file=<path to .env.local> scripts/normalize-stay-dates.ts
  *   npx tsx --env-file=<path to .env.local> scripts/normalize-stay-dates.ts --apply
  */
-import { PrismaClient } from '@prisma/client';
+import { createPrismaClient } from '../src/lib/prisma';
 import { normalizeStayDate } from '../src/lib/stay-dates';
 
 const apply = process.argv.includes('--apply');
@@ -35,7 +35,7 @@ async function main() {
     console.log(`Database host: ${dbHost()}`);
     console.log(apply ? 'Mode: APPLY (writing changes)' : 'Mode: dry run (no changes; add --apply to write)');
 
-    const prisma = new PrismaClient();
+    const prisma = createPrismaClient();
     const select = { id: true, startDate: true, endDate: true } as const;
     const tables: Table[] = [
         {
