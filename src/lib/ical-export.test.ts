@@ -60,7 +60,7 @@ describe('buildIcs', () => {
 
     it('round-trips through our own iCal parser as the same nights', async () => {
         vi.stubGlobal('fetch', async () => new Response(ics));
-        const parsed = await parseIcalFeed('https://example.test/feed.ics', 'Website');
+        const parsed = await parseIcalFeed('https://example.test/feed.ics');
         expect(parsed.map(p => [p.startDate, p.endDate])).toEqual([
             ['2027-02-02', '2027-02-05'],
             ['2027-01-10', '2027-01-12'],

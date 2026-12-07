@@ -56,8 +56,25 @@ class EmptyFeedError extends Error {
  * A feed that is genuinely empty because every stay is in the past still
  * clears, since only future-dated blocks count toward the guard.
  */
+/**
+ * The rows a feed owns: those it imported (feedId), plus rows imported before
+ * feedId existed, recognised by the note the sync has always written. Manual
+ * blocks and other feeds' blocks are never touched, even with the same source.
+ */
+export function feedRows(feed: { id: string; name: string; source: string }) {
+    return {
+        OR: [
+            { feedId: feed.id },
+            { feedId: null, source: feed.source, notes: importNote(feed.name) },
+        ],
+    };
+}
+
+const importNote = (feedName: string) => `Imported from ${feedName} iCal feed`;
+
 async function applyFeed(feed: { id: string; name: string; url: string; source: string }): Promise<number> {
-    const bookings = await parseIcalFeed(feed.url, feed.source);
+    const bookings = await parseIcalFeed(feed.url);
+    const owned = feedRows(feed);
 
     await prisma.$transaction(async (tx) => {
         if (bookings.length === 0) {
@@ -65,7 +82,7 @@ async function applyFeed(feed: { id: string; name: string; url: string; source: 
             today.setHours(0, 0, 0, 0);
 
             const heldFutureBlocks = await tx.externalBooking.count({
-                where: { source: feed.source, endDate: { gte: today } },
+                where: { AND: [owned, { endDate: { gte: today } }] },
             });
 
             if (heldFutureBlocks > 0) {
@@ -73,16 +90,17 @@ async function applyFeed(feed: { id: string; name: string; url: string; source: 
             }
         }
 
-        await tx.externalBooking.deleteMany({ where: { source: feed.source } });
+        await tx.externalBooking.deleteMany({ where: owned });
 
         if (bookings.length > 0) {
             await tx.externalBooking.createMany({
                 data: bookings.map((booking) => ({
                     source: feed.source,
+                    feedId: feed.id,
                     guestName: booking.guestName,
                     startDate: new Date(booking.startDate),
                     endDate: new Date(booking.endDate),
-                    notes: `Imported from ${feed.name} iCal feed`,
+                    notes: importNote(feed.name),
                 })),
             });
         }

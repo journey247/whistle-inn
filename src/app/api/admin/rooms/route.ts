@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin, AdminAuthError } from '@/lib/adminAuth';
-import { invalidatePricingCache } from '@/lib/pricing-server';
 import { getBookableRoomBySlug, getProperty, getRoomBySlug, updateRoomContent, PropertySaveError } from '@/lib/property';
 
 
@@ -88,7 +87,6 @@ export async function POST(request: Request) {
                     sortOrder: rooms.indexOf(room),
                 })),
             });
-            invalidatePricingCache();
         }
 
         return NextResponse.json({ created: missing.length });
@@ -174,9 +172,6 @@ export async function PUT(request: Request) {
             },
         });
 
-        // Quotes are served from a 5-minute cache; without this the owner would
-        // watch the site keep selling at the old price after saving.
-        invalidatePricingCache();
 
         console.log(`Room ${slug} updated by admin ${admin.email}`);
 

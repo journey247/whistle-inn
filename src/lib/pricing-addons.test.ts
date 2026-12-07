@@ -28,7 +28,7 @@ vi.mock('./property', () => ({
         slug === 'tree-house-room' ? { slug, title: 'Tree House Room', seedRate: null } : null,
 }));
 
-import { calculateQuote, invalidatePricingCache } from './pricing-server';
+import { calculateQuote } from './pricing-server';
 import { parseStayDate } from './stay-dates';
 
 // Mon Feb 1 → Thu Feb 4 2027: three weekday nights.
@@ -40,7 +40,6 @@ beforeEach(() => {
     blocks.set('base_weekday_price', '650');
     blocks.set('base_weekend_price', '700');
     blocks.set('cleaning_fee', '300');
-    invalidatePricingCache();
 });
 
 describe('cleaning fee: whole house vs one room', () => {

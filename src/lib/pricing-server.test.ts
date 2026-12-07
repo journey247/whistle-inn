@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 
 // No DB: every content block falls back to the property defaults, no special rates.
 vi.mock('./prisma', () => ({
@@ -11,7 +11,7 @@ vi.mock('./prisma', () => ({
 }));
 vi.mock('./property', () => ({ getBookableRoomBySlug: async () => null }));
 
-import { calculateQuote, invalidatePricingCache, QuoteError } from './pricing-server';
+import { calculateQuote, QuoteError } from './pricing-server';
 import { parseStayDate } from './stay-dates';
 
 function inZone<T>(tz: string, fn: () => Promise<T>): Promise<T> {
@@ -26,7 +26,6 @@ function inZone<T>(tz: string, fn: () => Promise<T>): Promise<T> {
 const ZONES = ['America/Los_Angeles', 'UTC', 'Europe/Berlin', 'Asia/Tokyo'];
 
 describe('calculateQuote nights and weekend split', () => {
-    beforeEach(() => invalidatePricingCache());
 
     // Thu Feb 4 → Mon Feb 8 2027: Thu (weekday), Fri, Sat, Sun (weekend).
     it.each(ZONES)('prices Thu–Mon as 1 weekday + 3 weekend nights on a server in %s', async (tz) => {
@@ -49,7 +48,6 @@ describe('calculateQuote nights and weekend split', () => {
 });
 
 describe('guest-facing quote errors', () => {
-    beforeEach(() => invalidatePricingCache());
 
     it('throws QuoteError (shown to the guest) for an unknown room', async () => {
         await expect(calculateQuote(parseStayDate('2027-02-04')!, parseStayDate('2027-02-08')!, { roomSlug: 'no-such-room' }))

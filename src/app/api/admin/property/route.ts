@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin, AdminAuthError } from '@/lib/adminAuth';
 import { audit } from '@/lib/audit';
-import { invalidatePricingCache } from '@/lib/pricing-server';
 import { getProperty, saveProperty, PropertySaveError } from '@/lib/property';
 import { DEFAULT_OG_IMAGE, savePropertySchema, type PropertyProfile, type RoomRate } from '@/lib/property-schema';
 
@@ -89,8 +88,6 @@ export async function PUT(request: Request) {
         const { profile, roomRates, completeOnboarding } = parsed.data;
         await saveProperty(profile, roomRates, { completeOnboarding });
 
-        // Quotes are served from a 5-minute cache; new prices must apply now.
-        invalidatePricingCache();
 
         await audit({
             actor: admin,
