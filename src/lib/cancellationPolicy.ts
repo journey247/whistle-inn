@@ -229,25 +229,30 @@ function shortDate(d: Date): string {
 /**
  * The policy as a timeline. With a check-in date the steps carry real dates
  * ("Before Dec 10"), as on Airbnb's checkout page; without one they say
- * "5+ days before check-in".
+ * "5+ days before check-in". Steps whose window has already closed by `now`
+ * are left out, and the step in force today reads "Until Dec 10" rather than
+ * a "From" date in the past.
  */
-export function policyTimeline(policy: Policy, checkIn?: Date): PolicyStep[] {
+export function policyTimeline(policy: Policy, checkIn?: Date, now: Date = new Date()): PolicyStep[] {
   const r = TIERS[policy.tier];
+  const at = (n: number) => (checkIn ? new Date(checkIn.getTime() - n * MS_PER_DAY) : undefined);
   const before = (n: number) =>
-    checkIn ? `Before ${shortDate(new Date(checkIn.getTime() - n * MS_PER_DAY))}` : n === 1 ? '24+ hours before check-in' : `${n}+ days before check-in`;
+    checkIn ? `Before ${shortDate(at(n)!)}` : n === 1 ? '24+ hours before check-in' : `${n}+ days before check-in`;
   const after = (n: number) =>
-    checkIn ? `From ${shortDate(new Date(checkIn.getTime() - n * MS_PER_DAY))}` : `Less than ${days(n)} before check-in`;
+    checkIn ? `From ${shortDate(at(n)!)}` : `Less than ${days(n)} before check-in`;
 
-  const steps: PolicyStep[] = [
+  // Each step with the day it starts (undefined = already open at booking).
+  const steps: (PolicyStep & { starts?: Date })[] = [
     { when: before(r.fullRefundDays), title: 'Full refund', detail: 'Get back everything you paid.' },
   ];
   switch (policy.tier) {
     case 'flexible':
-      steps.push({ when: after(1), title: 'Partial refund', detail: 'Get back everything except the first night.' });
+      steps.push({ when: after(1), starts: at(1), title: 'Partial refund', detail: 'Get back everything except the first night.' });
       break;
     case 'moderate':
       steps.push({
         when: after(5),
+        starts: at(5),
         title: 'Partial refund',
         detail: 'Get back 50% of every night after the first one, plus the cleaning fee and tax on refunded nights.',
       });
@@ -255,26 +260,41 @@ export function policyTimeline(policy: Policy, checkIn?: Date): PolicyStep[] {
     case 'limited':
     case 'firm':
       steps.push(
-        { when: after(r.fullRefundDays), title: 'Partial refund', detail: 'Get back 50% of the nightly rate, plus the cleaning fee.' },
-        { when: after(7), title: 'No refund of nights', detail: 'The cleaning fee is still refunded if you cancel before check-in.' },
+        { when: after(r.fullRefundDays), starts: at(r.fullRefundDays), title: 'Partial refund', detail: 'Get back 50% of the nightly rate, plus the cleaning fee.' },
+        { when: after(7), starts: at(7), title: 'No refund of nights', detail: 'The cleaning fee is still refunded if you cancel before check-in.' },
       );
       break;
   }
-  return steps;
+  if (!checkIn) return steps.map(({ when, title, detail }) => ({ when, title, detail }));
+
+  // Drop every step that a later, already-started step has replaced.
+  let current = 0;
+  steps.forEach((step, i) => { if (step.starts && now >= step.starts) current = i; });
+  return steps.slice(current).map(({ when, title, detail }, i) => {
+    if (i > 0 || current === 0) return { when, title, detail };
+    const next = steps[current + 1]?.starts;
+    return { when: next ? `Until ${shortDate(next)}` : `Until check-in (${shortDate(checkIn)})`, title, detail };
+  });
 }
 
 /** "Free cancellation before Dec 10 · Partial refund before Dec 15" — or without dates. */
-export function policyHeadline(policy: Policy, checkIn?: Date): string {
+export function policyHeadline(policy: Policy, checkIn?: Date, now: Date = new Date()): string {
   const r = TIERS[policy.tier];
   if (!checkIn) {
     return `Free cancellation until ${days(r.fullRefundDays)} before check-in`;
   }
-  const free = shortDate(new Date(checkIn.getTime() - r.fullRefundDays * MS_PER_DAY));
-  const partialEnd =
-    policy.tier === 'limited' || policy.tier === 'firm'
-      ? shortDate(new Date(checkIn.getTime() - 7 * MS_PER_DAY))
-      : shortDate(checkIn);
-  return `Free cancellation before ${free} · Partial refund before ${partialEnd}`;
+  const freeUntil = new Date(checkIn.getTime() - r.fullRefundDays * MS_PER_DAY);
+  const strict = policy.tier === 'limited' || policy.tier === 'firm';
+  const partialUntil = strict ? new Date(checkIn.getTime() - 7 * MS_PER_DAY) : checkIn;
+  if (now < freeUntil) {
+    return `Free cancellation before ${shortDate(freeUntil)} · Partial refund before ${shortDate(partialUntil)}`;
+  }
+  if (now < partialUntil) {
+    return `Partial refund if cancelled before ${shortDate(partialUntil)}`;
+  }
+  return strict
+    ? 'Nights are non-refundable · Cleaning fee refunded if cancelled before check-in'
+    : `Partial refund if cancelled before ${shortDate(checkIn)}`;
 }
 
 /** The grace-period line every tier carries. */
@@ -306,8 +326,8 @@ export function nightsBetween(start: Date, end: Date): number {
  * The policy block for confirmation emails, with real dates. No guest input,
  * so nothing to escape; siteUrl comes from the code config.
  */
-export function policyEmailBlock(policy: Policy, checkIn: Date, siteUrl: string): string {
-  const rows = policyTimeline(policy, checkIn)
+export function policyEmailBlock(policy: Policy, checkIn: Date, siteUrl: string, now: Date = new Date()): string {
+  const rows = policyTimeline(policy, checkIn, now)
     .map(s => `<li style="margin:0 0 6px 0;"><strong>${s.when}:</strong> ${s.title}. ${s.detail}</li>`)
     .join('');
   return `<div style="max-width:600px;margin:0 auto;padding:20px 30px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#334155;font-size:14px;line-height:1.5;">` +
