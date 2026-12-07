@@ -194,7 +194,7 @@ function PricingTab({ addToast }: { addToast: AddToast }) {
                     ))}
                 </div>
                 <button onClick={saveBase} disabled={saving}
-                    className="w-full flex items-center justify-center gap-2 bg-brand-gold text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 transition disabled:opacity-50">
+                    className="w-full flex items-center justify-center gap-2 bg-brand-gold text-slate-900 py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 transition disabled:opacity-50">
                     {saving ? <><RefreshCw className="w-3.5 h-3.5 animate-spin" /> Saving…</> : <><Save className="w-3.5 h-3.5" /> Save Base Rates</>}
                 </button>
             </div>
@@ -234,7 +234,7 @@ function PricingTab({ addToast }: { addToast: AddToast }) {
                     Whether it is taxed is set under Occupancy Tax below.
                 </p>
                 <button onClick={saveHeat} disabled={savingHeat}
-                    className="w-full flex items-center justify-center gap-2 bg-brand-gold text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 transition disabled:opacity-50">
+                    className="w-full flex items-center justify-center gap-2 bg-brand-gold text-slate-900 py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 transition disabled:opacity-50">
                     {savingHeat ? <><RefreshCw className="w-3.5 h-3.5 animate-spin" /> Saving…</> : <><Save className="w-3.5 h-3.5" /> Save Pool Heating</>}
                 </button>
             </div>
@@ -244,7 +244,7 @@ function PricingTab({ addToast }: { addToast: AddToast }) {
                 <div className="flex items-center justify-between">
                     <h3 className="font-semibold text-sm text-gray-900">Special Rates</h3>
                     <button onClick={() => setShowForm(v => !v)}
-                        className="flex items-center gap-1 text-xs text-brand-gold font-semibold hover:text-yellow-600">
+                        className="flex items-center gap-1 text-xs text-brand-gold-dark font-semibold hover:text-yellow-800">
                         <Plus className="w-3.5 h-3.5" /> Add
                     </button>
                 </div>
@@ -273,7 +273,7 @@ function PricingTab({ addToast }: { addToast: AddToast }) {
                         </div>
                         <div className="flex gap-2">
                             <button onClick={addRate} disabled={adding}
-                                className="flex-1 bg-brand-gold text-white py-2 rounded-xl text-xs font-semibold hover:bg-yellow-500 disabled:opacity-50 transition">
+                                className="flex-1 bg-brand-gold text-slate-900 py-2 rounded-xl text-xs font-semibold hover:bg-yellow-500 disabled:opacity-50 transition">
                                 {adding ? "Adding…" : "Add Rate"}
                             </button>
                             <button onClick={() => setShowForm(false)}
@@ -419,7 +419,7 @@ function RoomsTab({ addToast }: { addToast: AddToast }) {
                             cannot be booked online. Prices shown are the defaults.
                         </p>
                         <button onClick={setUpRooms} disabled={seeding}
-                            className="shrink-0 bg-brand-gold text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-yellow-500 disabled:opacity-50 transition">
+                            className="shrink-0 bg-brand-gold text-slate-900 px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-yellow-500 disabled:opacity-50 transition">
                             {seeding ? "Setting up…" : "Set up rooms"}
                         </button>
                     </div>
@@ -436,7 +436,7 @@ function RoomsTab({ addToast }: { addToast: AddToast }) {
                         {room.bookable && <label className="flex items-center gap-2 text-xs text-gray-600 shrink-0">
                             <input type="checkbox" checked={room.isActive}
                                 onChange={e => patch(room.slug, { isActive: e.target.checked })}
-                                className="rounded border-gray-300 text-brand-gold focus:ring-brand-gold" />
+                                className="rounded border-gray-300 text-brand-gold-dark focus:ring-brand-gold" />
                             Bookable
                         </label>}
                     </div>
@@ -467,7 +467,7 @@ function RoomsTab({ addToast }: { addToast: AddToast }) {
                             className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm leading-relaxed outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold" />
                         <div className="flex justify-between items-center mt-1">
                             <a href={`/rooms/${room.slug}`} target="_blank" rel="noopener noreferrer"
-                                className="text-xs text-brand-gold hover:underline">View this page &rarr;</a>
+                                className="text-xs text-brand-gold-dark hover:underline">View this page &rarr;</a>
                             <span className="text-[11px] text-gray-400">
                                 {room.description ? `${room.description.length}/5000` : "Using the short line until you write one"}
                             </span>
@@ -493,7 +493,7 @@ function RoomsTab({ addToast }: { addToast: AddToast }) {
                     </div>}
 
                     <button onClick={() => save(room)} disabled={savingSlug === room.slug}
-                        className="w-full flex items-center justify-center gap-2 bg-brand-gold text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 transition disabled:opacity-50">
+                        className="w-full flex items-center justify-center gap-2 bg-brand-gold text-slate-900 py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 transition disabled:opacity-50">
                         {savingSlug === room.slug
                             ? <><RefreshCw className="w-3.5 h-3.5 animate-spin" /> Saving…</>
                             : <><Save className="w-3.5 h-3.5" /> Save {room.title || room.name}</>}
@@ -565,7 +565,7 @@ function CouponsTab({ addToast }: { addToast: AddToast }) {
             <div className="flex items-center justify-between">
                 <p className="text-xs text-gray-500">{coupons.length} coupon{coupons.length !== 1 ? "s" : ""}</p>
                 <button onClick={() => setShowForm(v => !v)}
-                    className="flex items-center gap-1 text-xs text-brand-gold font-semibold hover:text-yellow-600">
+                    className="flex items-center gap-1 text-xs text-brand-gold-dark font-semibold hover:text-yellow-800">
                     <Plus className="w-3.5 h-3.5" /> New Coupon
                 </button>
             </div>
@@ -606,7 +606,7 @@ function CouponsTab({ addToast }: { addToast: AddToast }) {
                     </div>
                     <div className="flex gap-2">
                         <button onClick={addCoupon} disabled={adding}
-                            className="flex-1 bg-brand-gold text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 disabled:opacity-50 transition">
+                            className="flex-1 bg-brand-gold text-slate-900 py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 disabled:opacity-50 transition">
                             {adding ? "Creating…" : "Create Coupon"}
                         </button>
                         <button onClick={() => setShowForm(false)}
@@ -718,7 +718,7 @@ function ContentTab({ addToast }: { addToast: AddToast }) {
                                     )}
                                     {changed && (
                                         <button onClick={() => save(block)} disabled={saving === block.key}
-                                            className="flex items-center gap-1.5 text-xs font-semibold text-brand-gold hover:text-yellow-600 transition">
+                                            className="flex items-center gap-1.5 text-xs font-semibold text-brand-gold-dark hover:text-yellow-800 transition">
                                             {saving === block.key
                                                 ? <><RefreshCw className="w-3 h-3 animate-spin" /> Saving…</>
                                                 : <><Check className="w-3 h-3" /> Save change</>}
@@ -888,7 +888,7 @@ function ChannelsTab({ addToast }: { addToast: AddToast }) {
                     )}
                     <button
                         onClick={() => setShowForm(v => !v)}
-                        className="flex items-center gap-1 text-xs text-brand-gold font-semibold hover:text-yellow-600"
+                        className="flex items-center gap-1 text-xs text-brand-gold-dark font-semibold hover:text-yellow-800"
                     >
                         <Plus className="w-3.5 h-3.5" /> Add Channel
                     </button>
@@ -938,7 +938,7 @@ function ChannelsTab({ addToast }: { addToast: AddToast }) {
                         <button
                             onClick={addFeed}
                             disabled={adding || !form.name.trim() || !form.url.trim()}
-                            className="flex-1 bg-brand-gold text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 disabled:opacity-50 transition"
+                            className="flex-1 bg-brand-gold text-slate-900 py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 disabled:opacity-50 transition"
                         >
                             {adding ? "Adding…" : "Add Channel"}
                         </button>
@@ -966,7 +966,7 @@ function ChannelsTab({ addToast }: { addToast: AddToast }) {
                     </div>
                     <button
                         onClick={() => setShowForm(true)}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-gold hover:text-yellow-600 transition"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-gold-dark hover:text-yellow-800 transition"
                     >
                         <Plus className="w-4 h-4" /> Connect Airbnb or VRBO
                     </button>
@@ -1042,7 +1042,7 @@ export function SettingsView({ addToast, initialTab = "pricing" }: { addToast: A
                 {TABS.map(({ id, label, Icon }) => (
                     <button key={id} onClick={() => setTab(id)}
                         className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
-                            tab === id ? "bg-brand-gold text-white shadow-sm" : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
+                            tab === id ? "bg-brand-gold text-slate-900 shadow-sm" : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
                         }`}>
                         <Icon className="w-3.5 h-3.5" />{label}
                     </button>

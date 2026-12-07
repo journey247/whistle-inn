@@ -67,7 +67,7 @@ function ResetPasswordContent() {
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-brand-green to-brand-gold p-4">
             <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-2xl w-full max-w-md">
                 <div className="text-center mb-6">
-                    <KeyRound className="w-12 h-12 mx-auto text-brand-gold mb-3" />
+                    <KeyRound className="w-12 h-12 mx-auto text-brand-gold-dark mb-3" />
                     <h1 className="text-2xl font-bold text-slate-900">
                         {mode === "request" ? "Forgot Password" : "Set New Password"}
                     </h1>
@@ -88,7 +88,7 @@ function ResetPasswordContent() {
                         </p>
                         <Link
                             href="/admin"
-                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-gold hover:bg-yellow-500 text-white font-semibold rounded-lg transition mt-2"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-gold hover:bg-yellow-500 text-slate-900 font-semibold rounded-lg transition mt-2"
                         >
                             <Home className="w-4 h-4" />
                             Back to Admin Login
@@ -118,7 +118,7 @@ function ResetPasswordContent() {
                                 <button
                                     onClick={handleRequest}
                                     disabled={loading}
-                                    className="w-full flex items-center justify-center gap-2 bg-brand-gold hover:bg-yellow-500 disabled:opacity-60 text-white font-semibold py-3 rounded-lg transition min-h-[48px]"
+                                    className="w-full flex items-center justify-center gap-2 bg-brand-gold hover:bg-yellow-500 disabled:opacity-60 text-slate-900 font-semibold py-3 rounded-lg transition min-h-[48px]"
                                 >
                                     {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Send Reset Link"}
                                 </button>
@@ -149,7 +149,7 @@ function ResetPasswordContent() {
                                 <button
                                     onClick={handleReset}
                                     disabled={loading}
-                                    className="w-full flex items-center justify-center gap-2 bg-brand-gold hover:bg-yellow-500 disabled:opacity-60 text-white font-semibold py-3 rounded-lg transition min-h-[48px]"
+                                    className="w-full flex items-center justify-center gap-2 bg-brand-gold hover:bg-yellow-500 disabled:opacity-60 text-slate-900 font-semibold py-3 rounded-lg transition min-h-[48px]"
                                 >
                                     {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Update Password"}
                                 </button>
@@ -174,7 +174,7 @@ export default function ResetPasswordPage() {
     return (
         <Suspense fallback={
             <div className="min-h-screen flex items-center justify-center">
-                <Loader2 className="w-8 h-8 animate-spin text-brand-gold" />
+                <Loader2 className="w-8 h-8 animate-spin text-brand-gold-dark" />
             </div>
         }>
             <ResetPasswordContent />

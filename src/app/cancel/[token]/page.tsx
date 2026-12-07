@@ -135,7 +135,7 @@ export default function CancelBookingPage() {
           <p className="mb-6 text-stone-600">{errorMsg}</p>
           <a
             href={`mailto:${property.email}`}
-            className="inline-block rounded-lg bg-amber-500 px-6 py-3 font-semibold text-white hover:bg-amber-600 transition-colors"
+            className="inline-block rounded-lg bg-amber-700 px-6 py-3 font-semibold text-white hover:bg-amber-800 transition-colors"
           >
             Email us at {property.email}
           </a>

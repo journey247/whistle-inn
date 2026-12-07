@@ -79,7 +79,7 @@ export function SmsPanel({ addToast }: { addToast: AddToast }) {
             {/* Compose */}
             <div className="bg-white rounded-2xl border border-gray-100 p-4 space-y-3">
                 <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-                    <MessageSquare className="w-4 h-4 text-brand-gold" /> Send a text
+                    <MessageSquare className="w-4 h-4 text-brand-gold-dark" /> Send a text
                 </h3>
 
                 <div>
@@ -109,7 +109,7 @@ export function SmsPanel({ addToast }: { addToast: AddToast }) {
                 <button
                     onClick={handleSend}
                     disabled={!to.trim() || !message.trim() || sending}
-                    className="w-full flex items-center justify-center gap-2 bg-brand-gold text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 transition disabled:opacity-50"
+                    className="w-full flex items-center justify-center gap-2 bg-brand-gold text-slate-900 py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 transition disabled:opacity-50"
                 >
                     {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                     {sending ? 'Sending…' : 'Send SMS'}
@@ -121,7 +121,7 @@ export function SmsPanel({ addToast }: { addToast: AddToast }) {
                 <h4 className="text-sm font-semibold text-gray-900 mb-3">Recent messages</h4>
                 {loading ? (
                     <div className="flex justify-center py-6">
-                        <Loader2 className="w-5 h-5 animate-spin text-brand-gold" />
+                        <Loader2 className="w-5 h-5 animate-spin text-brand-gold-dark" />
                     </div>
                 ) : logs.length === 0 ? (
                     <p className="text-sm text-gray-400 py-2">No SMS activity yet.</p>

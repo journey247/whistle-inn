@@ -65,7 +65,7 @@ export default function SuccessContent() {
                     animate={{ opacity: 1, scale: 1 }}
                     className="text-center"
                 >
-                    <Loader2 className="w-12 h-12 animate-spin text-brand-gold mx-auto mb-4" />
+                    <Loader2 className="w-12 h-12 animate-spin text-brand-gold-dark mx-auto mb-4" />
                     <p className="text-slate-600">Loading your booking details...</p>
                 </motion.div>
             </div>
@@ -87,7 +87,7 @@ export default function SuccessContent() {
                     </p>
                     <Link
                         href="/"
-                        className="inline-flex items-center px-6 py-3 bg-brand-gold text-white font-semibold rounded-full hover:bg-yellow-500 transition-colors"
+                        className="inline-flex items-center px-6 py-3 bg-brand-gold text-slate-900 font-semibold rounded-full hover:bg-yellow-500 transition-colors"
                     >
                         <Home className="w-4 h-4 mr-2" />
                         Return Home
@@ -161,7 +161,7 @@ export default function SuccessContent() {
                     <div className="mt-6 pt-6 border-t border-slate-200">
                         <div className="flex justify-between items-center">
                             <span className="text-lg font-medium text-slate-700">Total Amount</span>
-                            <span className="text-2xl font-bold text-brand-gold">
+                            <span className="text-2xl font-bold text-brand-gold-dark">
                                 ${booking.totalPrice.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(booking.totalPrice) ? 0 : 2, maximumFractionDigits: 2 })}
                             </span>
                         </div>
@@ -255,7 +255,7 @@ export default function SuccessContent() {
                     <div className="mt-8 text-center">
                         <Link
                             href="/"
-                            className="inline-flex items-center px-6 py-3 bg-brand-gold text-white font-semibold rounded-full hover:bg-yellow-500 transition-colors"
+                            className="inline-flex items-center px-6 py-3 bg-brand-gold text-slate-900 font-semibold rounded-full hover:bg-yellow-500 transition-colors"
                         >
                             <Home className="w-4 h-4 mr-2" />
                             Return to Home

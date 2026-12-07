@@ -60,7 +60,7 @@ export function EditableImage({
                 {/* Overlay */}
                 <div className="absolute inset-0 border-2 border-dashed border-brand-gold/50 bg-brand-gold/10 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center pointer-events-none z-10">
                     <div className="bg-white p-2 rounded-full shadow-lg">
-                        <Pencil className="w-5 h-5 text-brand-gold" />
+                        <Pencil className="w-5 h-5 text-brand-gold-dark" />
                     </div>
                 </div>
             </div>

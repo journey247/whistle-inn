@@ -6,6 +6,7 @@ import { SITE_URL } from '@/config/property';
 import { getProperty } from '@/lib/property';
 import { getBookingStatus } from '@/lib/checkout-settings';
 import { photoSrc } from '@/lib/photos';
+import type { Metadata } from 'next';
 import type { Property } from '@/lib/property-schema';
 
 // ISR: rebuild the page at most once a minute so admin content edits appear
@@ -13,6 +14,10 @@ import type { Property } from '@/lib/property-schema';
 // by a force-dynamic on the same file (and another in the root layout), which
 // opted the whole site out of static generation and CDN caching.
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+    alternates: { canonical: '/' },
+};
 
 async function getContent() {
     try {

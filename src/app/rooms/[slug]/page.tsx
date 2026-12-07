@@ -137,7 +137,7 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/25" />
 
-                <nav className="absolute top-0 inset-x-0 p-4 sm:p-6 flex items-center gap-2 text-sm">
+                <nav aria-label="Breadcrumb" className="absolute top-0 inset-x-0 p-4 sm:p-6 flex items-center gap-2 text-sm">
                     <Link
                         href="/"
                         className="inline-flex items-center gap-1.5 text-white/90 hover:text-white bg-black/30 backdrop-blur-sm rounded-full px-3 py-1.5 transition-colors"
@@ -202,14 +202,14 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
             </section>
 
             {/* Prev / next */}
-            <nav className="max-w-3xl mx-auto px-6 pb-16 grid grid-cols-2 gap-3">
+            <nav aria-label="Other rooms" className="max-w-3xl mx-auto px-6 pb-16 grid grid-cols-2 gap-3">
                 <Link
                     href={`/rooms/${prev.slug}`}
                     className="group flex items-center gap-3 bg-white rounded-xl border border-slate-200 p-4 hover:shadow-md transition-shadow"
                 >
-                    <ChevronLeft className="w-4 h-4 text-slate-400 shrink-0 group-hover:text-brand-gold transition-colors" />
+                    <ChevronLeft className="w-4 h-4 text-slate-400 shrink-0 group-hover:text-brand-gold-dark transition-colors" />
                     <span className="min-w-0">
-                        <span className="block text-[11px] uppercase tracking-wide text-slate-400">Previous</span>
+                        <span className="block text-[11px] uppercase tracking-wide text-slate-500">Previous</span>
                         <span className="block text-sm font-semibold text-slate-800 truncate">{prev.title}</span>
                     </span>
                 </Link>
@@ -218,10 +218,10 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
                     className="group flex items-center justify-end gap-3 bg-white rounded-xl border border-slate-200 p-4 hover:shadow-md transition-shadow text-right"
                 >
                     <span className="min-w-0">
-                        <span className="block text-[11px] uppercase tracking-wide text-slate-400">Next</span>
+                        <span className="block text-[11px] uppercase tracking-wide text-slate-500">Next</span>
                         <span className="block text-sm font-semibold text-slate-800 truncate">{next.title}</span>
                     </span>
-                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0 group-hover:text-brand-gold transition-colors" />
+                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0 group-hover:text-brand-gold-dark transition-colors" />
                 </Link>
             </nav>
         </main>

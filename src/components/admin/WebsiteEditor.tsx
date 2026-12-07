@@ -75,7 +75,7 @@ function ImageField({
                     />
                     {changed && (
                         <button onClick={onSave} disabled={saving}
-                            className="flex items-center gap-1.5 text-xs font-semibold text-brand-gold hover:text-yellow-600 transition">
+                            className="flex items-center gap-1.5 text-xs font-semibold text-brand-gold-dark hover:text-yellow-800 transition">
                             {saving ? <><RefreshCw className="w-3 h-3 animate-spin" /> Saving…</> : <><Check className="w-3 h-3" /> Save</>}
                         </button>
                     )}
@@ -116,7 +116,7 @@ function TextField({
             )}
             {changed && (
                 <button onClick={onSave} disabled={saving}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-brand-gold hover:text-yellow-600 transition">
+                    className="flex items-center gap-1.5 text-xs font-semibold text-brand-gold-dark hover:text-yellow-800 transition">
                     {saving ? <><RefreshCw className="w-3 h-3 animate-spin" /> Saving…</> : <><Check className="w-3 h-3" /> Save change</>}
                 </button>
             )}
@@ -244,7 +244,7 @@ export function WebsiteEditor({ addToast }: { addToast: AddToast }) {
 
     if (loading) return (
         <div className="flex items-center justify-center py-16">
-            <Loader2 className="w-6 h-6 animate-spin text-brand-gold" />
+            <Loader2 className="w-6 h-6 animate-spin text-brand-gold-dark" />
         </div>
     );
 
@@ -252,7 +252,7 @@ export function WebsiteEditor({ addToast }: { addToast: AddToast }) {
     if (blocks.length === 0) return (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center space-y-4">
             <div className="w-14 h-14 rounded-2xl bg-brand-gold/10 flex items-center justify-center mx-auto">
-                <Globe className="w-7 h-7 text-brand-gold" />
+                <Globe className="w-7 h-7 text-brand-gold-dark" />
             </div>
             <div>
                 <h3 className="font-bold text-gray-900 text-base">No content blocks yet</h3>
@@ -263,7 +263,7 @@ export function WebsiteEditor({ addToast }: { addToast: AddToast }) {
             <button
                 onClick={seedContent}
                 disabled={seeding}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-gold text-white font-semibold hover:bg-yellow-600 transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-gold text-slate-900 font-semibold hover:bg-yellow-600 transition disabled:opacity-50"
             >
                 {seeding ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
                 {seeding ? "Loading defaults…" : "Load default content"}
@@ -312,13 +312,13 @@ export function WebsiteEditor({ addToast }: { addToast: AddToast }) {
                                 key={key}
                                 onClick={() => setActive(key)}
                                 className={`w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-2 transition group ${
-                                    active ? "bg-brand-gold text-white shadow-sm" : "hover:bg-gray-100 text-gray-700"
+                                    active ? "bg-brand-gold text-slate-900 shadow-sm" : "hover:bg-gray-100 text-gray-700"
                                 }`}
                             >
                                 <span className="text-base leading-none">{meta?.icon ?? "📄"}</span>
                                 <span className="flex-1 text-xs font-semibold truncate">{key.replace(" Section", "")}</span>
                                 {pending > 0 && (
-                                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${active ? "bg-white/30 text-white" : "bg-brand-gold text-white"}`}>
+                                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${active ? "bg-white/30 text-slate-900" : "bg-brand-gold text-slate-900"}`}>
                                         {pending}
                                     </span>
                                 )}
@@ -386,7 +386,7 @@ export function WebsiteEditor({ addToast }: { addToast: AddToast }) {
                                     <button
                                         onClick={seedContent}
                                         disabled={seeding}
-                                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-gold text-white text-sm font-semibold hover:bg-yellow-600 transition disabled:opacity-50"
+                                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-gold text-slate-900 text-sm font-semibold hover:bg-yellow-600 transition disabled:opacity-50"
                                     >
                                         {seeding ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
                                         {seeding ? "Loading defaults…" : "Load default content"}
@@ -413,7 +413,7 @@ export function WebsiteEditor({ addToast }: { addToast: AddToast }) {
                                 href="/"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center justify-center gap-1.5 text-xs text-brand-gold hover:text-yellow-600 font-medium py-2 border border-brand-gold/30 rounded-xl hover:bg-brand-gold/5 transition"
+                                className="flex items-center justify-center gap-1.5 text-xs text-brand-gold-dark hover:text-yellow-800 font-medium py-2 border border-brand-gold/30 rounded-xl hover:bg-brand-gold/5 transition"
                             >
                                 <Eye className="w-3 h-3" /> Open live site
                             </a>

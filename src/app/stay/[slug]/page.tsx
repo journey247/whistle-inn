@@ -60,7 +60,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             <section className="relative h-[40vh] min-h-[300px] md:h-[50vh]">
                 <Image src={guide.image} alt={guide.imageAlt} fill priority sizes="100vw" quality={80} className="object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/25" />
-                <nav className="absolute top-0 inset-x-0 p-4 sm:p-6 text-sm">
+                <nav aria-label="Breadcrumb" className="absolute top-0 inset-x-0 p-4 sm:p-6 text-sm">
                     <Link
                         href="/"
                         className="inline-flex items-center gap-1.5 text-white/90 hover:text-white bg-black/30 backdrop-blur-sm rounded-full px-3 py-1.5 transition-colors"

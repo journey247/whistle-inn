@@ -55,7 +55,7 @@ export function NewsletterSignup() {
             <button
                 type="submit"
                 disabled={loading || !email.trim()}
-                className="w-full sm:w-auto bg-brand-gold hover:bg-yellow-500 disabled:bg-gray-300 text-white font-semibold px-6 py-3 rounded-xl transition-all active:scale-95 touch-manipulation min-h-[48px] flex items-center justify-center gap-2"
+                className="w-full sm:w-auto bg-brand-gold hover:bg-yellow-500 disabled:bg-gray-300 text-slate-900 font-semibold px-6 py-3 rounded-xl transition-all active:scale-95 touch-manipulation min-h-[48px] flex items-center justify-center gap-2"
             >
                 {loading ? (
                     <>

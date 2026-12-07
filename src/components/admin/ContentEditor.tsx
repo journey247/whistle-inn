@@ -153,7 +153,7 @@ export const ContentEditor = () => {
                                     key={section}
                                     onClick={() => setActiveSection(section)}
                                     className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors ${activeSection === section
-                                        ? 'bg-brand-gold text-white shadow-sm'
+                                        ? 'bg-brand-gold text-slate-900 shadow-sm'
                                         : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                                         }`}
                                 >
@@ -173,7 +173,7 @@ export const ContentEditor = () => {
                             <div className="flex justify-center gap-3">
                                 <button
                                     onClick={() => { setLoading(true); fetchContent(); }}
-                                    className="px-4 py-2 bg-brand-gold text-white rounded-lg"
+                                    className="px-4 py-2 bg-brand-gold text-slate-900 rounded-lg"
                                 >
                                     Retry
                                 </button>
@@ -202,7 +202,7 @@ export const ContentEditor = () => {
                                             </label>
                                             <button
                                                 onClick={() => setEditingMeta(editingMeta === block.key ? null : block.key)}
-                                                className={`p-1.5 rounded transition-colors ${editingMeta === block.key ? 'bg-slate-200' : 'text-slate-400 hover:text-brand-gold'}`}
+                                                className={`p-1.5 rounded transition-colors ${editingMeta === block.key ? 'bg-slate-200' : 'text-slate-400 hover:text-brand-gold-dark'}`}
                                             >
                                                 {editingMeta === block.key ? <X size={16} /> : <Edit2 size={16} />}
                                             </button>
@@ -259,7 +259,7 @@ export const ContentEditor = () => {
                                             <button
                                                 onClick={() => handleSave(block.key, block.value, block.label, block.section)}
                                                 disabled={saving === block.key}
-                                                className="bg-brand-gold text-white p-3 rounded-lg hover:bg-yellow-600 disabled:opacity-50"
+                                                className="bg-brand-gold text-slate-900 p-3 rounded-lg hover:bg-yellow-600 disabled:opacity-50"
                                             >
                                                 {saving === block.key ? <Loader2 className="animate-spin" /> : <Save size={20} />}
                                             </button>

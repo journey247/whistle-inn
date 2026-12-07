@@ -52,7 +52,7 @@ const AdminControls = () => {
     return (
         <button
             onClick={toggleEditMode}
-            className={`fixed bottom-4 right-4 z-50 p-3 rounded-full shadow-lg transition-all ${isEditMode ? 'bg-brand-gold text-white' : 'bg-white text-slate-800 border border-slate-200'}`}
+            className={`fixed bottom-4 right-4 z-50 p-3 rounded-full shadow-lg transition-all ${isEditMode ? 'bg-brand-gold text-slate-900' : 'bg-white text-slate-800 border border-slate-200'}`}
             title="Toggle Edit Mode"
         >
             <Edit2 size={24} />
@@ -88,7 +88,7 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
     const { currentImage } = useHeroSlider(images);
 
     return (
-        <main className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-brand-gold selection:text-white">
+        <main className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-brand-gold selection:text-slate-900">
             <LazyBookingModal isOpen={isBookingOpen} onClose={() => setIsBookingOpen(false)} />
             <AdminControls />
 
@@ -128,7 +128,7 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
                         <button
                             {...preloadOnIntent}
                             onClick={() => setIsBookingOpen(true)}
-                            className="group relative inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-4 text-white font-semibold transition-all duration-300 ease-in-out bg-brand-gold rounded-full hover:bg-yellow-500 hover:shadow-[0_0_20px_rgba(218,165,32,0.5)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-gold active:scale-95 touch-manipulation min-h-[48px]"
+                            className="group relative inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-4 text-slate-900 font-semibold transition-all duration-300 ease-in-out bg-brand-gold rounded-full hover:bg-yellow-500 hover:shadow-[0_0_20px_rgba(218,165,32,0.5)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-gold active:scale-95 touch-manipulation min-h-[48px]"
                         >
                             <EditableText id="hero_button" fallback="Book Your Stay" />
                             <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -187,7 +187,7 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
                             <EditableText id="intro_small" fallback="A Train Lover's Paradise" />
                         </h2>
                         <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 mb-6 sm:mb-8 leading-tight px-2">
-                            <EditableText id="intro_title" fallback="Embrace the Rhythm." /> <span className="text-brand-gold italic"><EditableText id="intro_title_accent" fallback="Live Your Adventure." /></span>
+                            <EditableText id="intro_title" fallback="Embrace the Rhythm." /> <span className="text-brand-gold-dark italic"><EditableText id="intro_title_accent" fallback="Live Your Adventure." /></span>
                         </h3>
                     </FadeIn>
                     <FadeIn delay={0.2}>
@@ -233,7 +233,7 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
                                 <div className="absolute bottom-6 left-6 text-white translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                                    <h4 className="font-serif text-2xl font-bold">{item.title}</h4>
+                                    <h3 className="font-serif text-2xl font-bold">{item.title}</h3>
                                     <p className="text-white/80 text-sm mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100">{item.sub}</p>
                                 </div>
                             </motion.div>
@@ -308,7 +308,7 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
                         </FadeIn>
                         <FadeIn delay={0.2}>
                             <div>
-                                <div className="inline-flex items-center gap-2 mb-4 text-brand-gold">
+                                <div className="inline-flex items-center gap-2 mb-4 text-brand-gold-dark">
                                     <Snowflake className="w-5 h-5" />
                                     <span className="text-sm font-bold tracking-widest uppercase">
                                         <EditableText id="winter_small" fallback="Winter Wonderland" />
@@ -364,7 +364,7 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
                     {/* Train Lovers Paradise Section */}
                     <div className="text-center py-16 max-w-4xl mx-auto">
                         <FadeIn>
-                            <div className="inline-flex items-center gap-2 mb-4 text-brand-gold">
+                            <div className="inline-flex items-center gap-2 mb-4 text-brand-gold-dark">
                                 <Mountain className="w-5 h-5" />
                                 <span className="text-sm font-bold tracking-widest uppercase">
                                     <EditableText id="serenity_small" fallback="Railroad Paradise" />
@@ -437,7 +437,7 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
                                             <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors" />
                                         </div>
                                         <div className="p-6">
-                                            <h3 className="font-serif text-xl font-bold text-slate-900 group-hover:text-brand-gold transition-colors">
+                                            <h3 className="font-serif text-xl font-bold text-slate-900 group-hover:text-brand-gold-dark transition-colors">
                                                 {room.title}
                                             </h3>
                                             <div className="flex items-center mt-2 text-slate-500">
@@ -446,7 +446,7 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
                                                     {room.beds}
                                                 </span>
                                             </div>
-                                            <span className="inline-block mt-3 text-sm font-semibold text-brand-gold opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <span className="inline-block mt-3 text-sm font-semibold text-brand-gold-dark opacity-0 group-hover:opacity-100 transition-opacity">
                                                 Read more &rarr;
                                             </span>
                                         </div>
