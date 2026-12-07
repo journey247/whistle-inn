@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { calculateRefund } from '@/lib/cancellationPolicy';
+import { paidBreakdown } from '@/lib/booking-refund';
 import { sendEmail } from '@/lib/email';
 import { notifyAdminOfBooking, NotificationType } from '@/lib/notifications';
 import { getProperty } from '@/lib/property';
@@ -41,7 +42,7 @@ export async function GET(request: Request) {
 
         const property = await getProperty();
         const refund = calculateRefund(
-            booking.totalPrice,
+            await paidBreakdown(booking),
             booking.startDate,
             booking.createdAt,
             new Date(),
@@ -96,13 +97,13 @@ export async function POST(request: Request) {
         // Calculate refund BEFORE making any changes
         const property = await getProperty();
         const refund = calculateRefund(
-            booking.totalPrice,
+            await paidBreakdown(booking),
             booking.startDate,
             booking.createdAt,
             new Date(),
             property.cancellation,
         );
-        const percentLabel = refund.tier === 'full' ? '100%' : `${property.cancellation.partialRefundPercent}%`;
+        const percentLabel = refund.tier === 'full' ? 'full' : 'partial';
 
         // ── Claim the cancellation atomically ───────────────────────────────
         // Two presses of the button at once used to both pass the status check

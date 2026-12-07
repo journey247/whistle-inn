@@ -9,7 +9,7 @@ import { SITE_URL } from '@/config/property';
 import { getProperty } from '@/lib/property';
 import { getStripe, getConnectState, saveChargesEnabled, onAccount } from '@/lib/stripe';
 import { CARD_ON_FILE_NOTICE } from '@/lib/damage-charge';
-import { policySentence } from '@/lib/cancellationPolicy';
+import { policyEmailBlock } from '@/lib/cancellationPolicy';
 import { reportFailure, alertOnce, escapeHtml } from '@/lib/alerts';
 import { formatStayDate } from '@/lib/stay-dates';
 import { conflictingBookingWhere, conflictingExternalWhere } from '@/lib/availability';
@@ -367,6 +367,7 @@ export async function POST(request: Request) {
                                 },
                                 bookingId,
                                 fallbackSubject: `Your ${property.name} booking is confirmed! 🎉`,
+                                appendHtml: policyEmailBlock(property.cancellation, existingBooking.startDate, property.siteUrl),
                                 fallbackHtml: `
                                     <p>Hi ${escapeHtml(guestName)},</p>
                                     <p>Your stay at <strong>${escapeHtml(property.name)}</strong> is confirmed!</p>
@@ -380,7 +381,6 @@ export async function POST(request: Request) {
                                     </ul>
                                     <p>We look forward to hosting you. If you need to cancel, you can do so here:<br>
                                     <a href="${cancelUrl}">${cancelUrl}</a></p>
-                                    <p><em>Cancellation policy: ${policySentence(property.cancellation)}</em></p>
                                     <p><em>${CARD_ON_FILE_NOTICE}</em> <a href="${escapeHtml(`${property.siteUrl}/house-rules`)}">Read the house rules</a>.</p>
                                     <p>See you soon!<br>${escapeHtml(property.hostName)} &amp; the ${escapeHtml(property.name)} team</p>
                                 `,

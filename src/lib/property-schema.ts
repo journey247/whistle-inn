@@ -105,18 +105,18 @@ export const profileRoomSchema = z.object({
     ogImage: imageSrc.optional(),
 });
 
-export const cancellationSchema = z
-    .object({
-        graceHours: count(0, 168),
-        graceMinDaysBeforeCheckIn: count(0, 365),
-        fullRefundDays: count(0, 365),
-        partialRefundDays: count(0, 365),
-        partialRefundPercent: count(0, 100),
-    })
-    .refine(c => c.partialRefundDays <= c.fullRefundDays, {
-        message: 'The partial-refund window must start no earlier than the full-refund one',
-        path: ['partialRefundDays'],
-    });
+export const CANCELLATION_TIERS = ['flexible', 'moderate', 'limited', 'firm'] as const;
+export type CancellationTier = (typeof CANCELLATION_TIERS)[number];
+
+/**
+ * The owner picks one of Airbnb's standard tiers; the refund math lives in
+ * lib/cancellationPolicy. Profiles saved before 2026-12-07 hold the old
+ * day-count fields instead — those were Airbnb's Moderate, so they read as it.
+ */
+export const cancellationSchema = z.preprocess(
+    v => (v && typeof v === 'object' && !('tier' in v) ? { tier: 'moderate' } : v),
+    z.object({ tier: z.enum(CANCELLATION_TIERS, 'Choose a cancellation policy') }),
+);
 
 export const profileSchema = z.object({
     name: text(80),

@@ -1,6 +1,6 @@
 import { Resend } from "resend";
 import { prisma } from '@/lib/prisma';
-import { renderTemplate, plainSubject } from '@/lib/html';
+import { renderTemplate, plainSubject, appendToEmail } from '@/lib/html';
 
 function getResend() {
     return new Resend(process.env.RESEND_API_KEY || 're_placeholder');
@@ -15,6 +15,7 @@ export async function sendEmail({
     bookingId,
     fallbackSubject,
     fallbackHtml,
+    appendHtml,
 }: {
     to: string;
     subject?: string;
@@ -26,6 +27,8 @@ export async function sendEmail({
     fallbackSubject?: string;
     /** Used when templateName is provided but not found in DB */
     fallbackHtml?: string;
+    /** Trusted HTML added to the end of every version of this email (template or fallback). */
+    appendHtml?: string;
 }) {
     let html = body || '';
     let finalSubject = subject || '';
@@ -50,6 +53,7 @@ export async function sendEmail({
         throw new Error("Email must have content (body or template) and subject");
     }
     finalSubject = plainSubject(finalSubject);
+    if (appendHtml) html = appendToEmail(html, appendHtml);
 
     // Send from verified domain; replies go to owner's personal inbox
     const from = process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';

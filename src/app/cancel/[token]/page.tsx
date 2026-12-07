@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { policySummary } from '@/lib/cancellationPolicy';
+import { CancellationTimeline } from '@/components/CancellationTimeline';
 import { useProperty } from '@/components/PropertyProvider';
 import { formatStayDate } from '@/lib/stay-dates';
 
@@ -32,7 +32,7 @@ function fmt(date: string) {
   return formatStayDate(date, 'full');
 }
 
-function RefundBadge({ tier, amount, partialPercent }: { tier: RefundInfo['tier']; amount: number; partialPercent: number }) {
+function RefundBadge({ tier, amount }: { tier: RefundInfo['tier']; amount: number }) {
   if (tier === 'full') {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-800">
@@ -43,7 +43,7 @@ function RefundBadge({ tier, amount, partialPercent }: { tier: RefundInfo['tier'
   if (tier === 'half') {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-800">
-        ⚠️ {partialPercent}% refund — ${amount.toFixed(2)}
+        ⚠️ Partial refund — ${amount.toFixed(2)}
       </span>
     );
   }
@@ -215,7 +215,7 @@ export default function CancelBookingPage() {
               Refund Estimate
             </h2>
             <div className="mb-3">
-              <RefundBadge tier={refund.tier} amount={refund.refundAmount} partialPercent={property.cancellation.partialRefundPercent} />
+              <RefundBadge tier={refund.tier} amount={refund.refundAmount} />
             </div>
             <p className="text-sm text-stone-600">{refund.reason}</p>
             {refund.tier !== 'none' && (
@@ -238,15 +238,7 @@ export default function CancelBookingPage() {
 
           {showPolicy && (
             <div className="mt-4 space-y-2">
-              {policySummary(property.cancellation).map((row) => (
-                <div key={row.window} className="flex items-start gap-3 text-sm">
-                  <span className="mt-0.5">{row.icon}</span>
-                  <div>
-                    <p className="text-stone-700">{row.window}</p>
-                    <p className="text-stone-500">{row.refund}</p>
-                  </div>
-                </div>
-              ))}
+              <CancellationTimeline policy={property.cancellation} checkIn={new Date(booking!.startDate)} />
             </div>
           )}
         </div>

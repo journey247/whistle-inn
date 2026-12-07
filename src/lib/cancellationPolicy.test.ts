@@ -1,0 +1,126 @@
+import { describe, it, expect } from 'vitest';
+import {
+    calculateRefund, policyHeadline, policyTimeline, policySentence, policyEmailBlock, nightsBetween, type PaidBreakdown,
+} from './cancellationPolicy';
+import type { CancellationTier } from './property-schema';
+
+// 4 nights at $200 = $800 rent, $150 cleaning, 10% tax on rent + cleaning ($95). Paid $1,045.
+const paid: PaidBreakdown = { total: 1045, nights: 4, cleaningFee: 150, poolHeatFee: 0, tax: 95, taxableAmount: 950 };
+const checkIn = new Date('2026-12-20T00:00:00Z');
+const longAgo = new Date('2026-10-01T00:00:00Z');
+const daysBefore = (d: number) => new Date(checkIn.getTime() - d * 86_400_000);
+const refund = (tier: CancellationTier, now: Date, booked = longAgo, p = paid) =>
+    calculateRefund(p, checkIn, booked, now, { tier });
+
+describe('Moderate (Airbnb: full refund until 5 days before; then host keeps 1 night + 50% of the rest)', () => {
+    it('refunds everything 5 or more days out', () => {
+        expect(refund('moderate', daysBefore(5))).toMatchObject({ tier: 'full', refundAmount: 1045 });
+    });
+
+    it('keeps 1 night + 50% of the other 3 nights and their tax; returns the cleaning fee', () => {
+        // Kept: $200 + 1.5 × $200 = $500 rent, tax on it $50. Back: $300 rent + $150 cleaning + $45 tax.
+        expect(refund('moderate', daysBefore(3))).toMatchObject({ tier: 'half', refundAmount: 495 });
+    });
+
+    it('still refunds something an hour before check-in', () => {
+        expect(refund('moderate', new Date(checkIn.getTime() - 3_600_000)).refundAmount).toBe(495);
+    });
+
+    it('after check-in keeps nights used, 1 more night, 50% of the rest, and the cleaning fee', () => {
+        // 1.5 days in: 2 nights used + 1 + 0.5 × 1 = 3.5 nights ($700), cleaning $150, tax $85. Back $110.
+        const now = new Date(checkIn.getTime() + 1.5 * 86_400_000);
+        expect(refund('moderate', now)).toMatchObject({ tier: 'half', refundAmount: 110 });
+    });
+
+    it('returns pool heating before check-in like the cleaning fee', () => {
+        const withPool = { ...paid, total: 1045 + 330, poolHeatFee: 300, tax: 125, taxableAmount: 1250 };
+        // Kept: $500 rent + $50 tax. Everything else back.
+        expect(refund('moderate', daysBefore(3), longAgo, withPool).refundAmount).toBe(825);
+    });
+});
+
+describe('Flexible (full refund until 1 day before; then the first night is kept)', () => {
+    it('refunds everything a day or more out', () => {
+        expect(refund('flexible', daysBefore(1)).refundAmount).toBe(1045);
+    });
+    it('keeps one night and its tax inside the last day', () => {
+        expect(refund('flexible', new Date(checkIn.getTime() - 12 * 3_600_000)).refundAmount).toBe(825);
+    });
+});
+
+describe('Firm and Limited (50% of nights back, then none under 7 days)', () => {
+    it('Firm refunds everything 30+ days out', () => {
+        expect(refund('firm', daysBefore(30)).refundAmount).toBe(1045);
+    });
+    it('Firm returns 50% of nights + cleaning from 7 to 30 days', () => {
+        // Kept $400 rent + $40 tax.
+        expect(refund('firm', daysBefore(10)).refundAmount).toBe(605);
+    });
+    it('Limited returns only cleaning + its tax under 7 days', () => {
+        expect(refund('limited', daysBefore(5))).toMatchObject({ tier: 'half', refundAmount: 165 });
+    });
+    it('Limited refunds everything 14+ days out, 50% of nights from 7 to 14', () => {
+        expect(refund('limited', daysBefore(14)).refundAmount).toBe(1045);
+        expect(refund('limited', daysBefore(8)).refundAmount).toBe(605);
+    });
+    it('gives nothing back after check-in', () => {
+        expect(refund('firm', new Date(checkIn.getTime() + 3_600_000))).toMatchObject({ tier: 'none', refundAmount: 0 });
+    });
+});
+
+describe('24-hour grace period (every tier)', () => {
+    it('gives a full refund within 24 hours of booking when check-in is 7+ days away', () => {
+        const now = daysBefore(10);
+        expect(refund('firm', now, new Date(now.getTime() - 2 * 3_600_000)).refundAmount).toBe(1045);
+    });
+    it('does not apply after 24 hours', () => {
+        const now = daysBefore(10);
+        expect(refund('firm', now, new Date(now.getTime() - 30 * 3_600_000)).refundAmount).toBe(605);
+    });
+    it('does not apply when check-in is under 7 days away', () => {
+        const now = daysBefore(3);
+        expect(refund('moderate', now, new Date(now.getTime() - 3_600_000)).refundAmount).toBe(495);
+    });
+});
+
+describe('money edges', () => {
+    it('handles a tax-exempt stay', () => {
+        const exempt = { total: 950, nights: 4, cleaningFee: 150, poolHeatFee: 0, tax: 0, taxableAmount: 0 };
+        expect(refund('moderate', daysBefore(3), longAgo, exempt).refundAmount).toBe(450);
+    });
+    it('rounds to cents and never refunds more than was paid', () => {
+        const odd = { total: 1000.01, nights: 3, cleaningFee: 100, poolHeatFee: 0, tax: 0, taxableAmount: 0 };
+        const r = refund('moderate', daysBefore(2), longAgo, odd);
+        expect(Math.round(r.refundAmount * 100)).toBe(r.refundAmount * 100);
+        expect(r.refundAmount).toBeLessThanOrEqual(1000.01);
+        // Rent $900.01 / 3 nights; kept 2 nights' worth = $600.01 (rounded). Back $400.
+        expect(r.refundAmount).toBe(400);
+    });
+    it('treats a cleaning fee larger than the stay as no rent, not a negative', () => {
+        const odd = { total: 100, nights: 2, cleaningFee: 500, poolHeatFee: 0, tax: 0, taxableAmount: 0 };
+        expect(refund('moderate', daysBefore(2), longAgo, odd).refundAmount).toBe(100);
+    });
+});
+
+describe('what guests read', () => {
+    it('dates the timeline from check-in', () => {
+        expect(policyHeadline({ tier: 'moderate' }, checkIn)).toBe('Free cancellation before Dec 15 · Partial refund before Dec 20');
+        expect(policyHeadline({ tier: 'firm' }, checkIn)).toBe('Free cancellation before Nov 20 · Partial refund before Dec 13');
+        expect(policyTimeline({ tier: 'moderate' }, checkIn).map(s => s.when)).toEqual(['Before Dec 15', 'From Dec 15']);
+    });
+    it('speaks in days when there is no date', () => {
+        expect(policyHeadline({ tier: 'moderate' })).toBe('Free cancellation until 5 days before check-in');
+        expect(policyTimeline({ tier: 'limited' }).map(s => s.when)).toEqual([
+            '14+ days before check-in', 'Less than 14 days before check-in', 'Less than 7 days before check-in',
+        ]);
+    });
+    it('names the tier in emails', () => {
+        expect(policySentence({ tier: 'moderate' })).toMatch(/^Moderate cancellation policy: full refund if cancelled at least 5 days before check-in\./);
+        const block = policyEmailBlock({ tier: 'moderate' }, checkIn, 'https://example.com');
+        expect(block).toContain('Before Dec 15');
+        expect(block).toContain('https://example.com/cancellation-policy');
+    });
+    it('counts nights between stay dates', () => {
+        expect(nightsBetween(checkIn, new Date('2026-12-24T00:00:00Z'))).toBe(4);
+    });
+});

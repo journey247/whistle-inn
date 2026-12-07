@@ -64,18 +64,8 @@ export type PropertyConfig = {
         minimumNights: number;
         roomMinimumNights: number;
     };
-    /** Refund tiers by how far ahead of check-in the guest cancels. */
-    cancellation: {
-        /** Full refund within this many hours of booking… */
-        graceHours: number;
-        /** …if check-in is at least this many days away. */
-        graceMinDaysBeforeCheckIn: number;
-        /** Full refund at least this many days before check-in. */
-        fullRefundDays: number;
-        /** Partial refund at least this many days before check-in; none after. */
-        partialRefundDays: number;
-        partialRefundPercent: number;
-    };
+    /** Which of Airbnb's standard cancellation tiers applies (see lib/cancellationPolicy). */
+    cancellation: { tier: 'flexible' | 'moderate' | 'limited' | 'firm' };
     heroImages: { src: string; alt: string; attribution?: string }[];
     galleryImages: { src: string; alt: string; category: string }[];
     /** Rooms in display order; see src/lib/rooms.ts for the fields. */
