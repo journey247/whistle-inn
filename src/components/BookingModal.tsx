@@ -894,7 +894,9 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                 )}
                                                 {!range?.from && (
                                                     <p className="text-center text-xs text-slate-500 font-medium">
-                                                        Cards won't be charged until booking is confirmed
+                                                        {onlineCheckoutEnabled
+                                                            ? "You won't be charged until you pay on the secure Stripe page"
+                                                            : "Nothing is charged now — Nora confirms your request first"}
                                                     </p>
                                                 )}
                                                 {property.permits.strPermit && (

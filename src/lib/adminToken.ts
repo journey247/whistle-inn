@@ -69,8 +69,10 @@ export function getAdminToken(): string | null {
 export async function checkAdminSession(): Promise<boolean> {
     if (typeof window === 'undefined') return false;
     try {
-        const res = await fetch('/api/admin/auth/me');
-        return res.ok;
+        const res = await fetch('/api/admin/auth/session', { cache: 'no-store' });
+        if (!res.ok) return false;
+        const body = (await res.json()) as { signedIn?: unknown };
+        return body.signedIn === true;
     } catch {
         return false;
     }
