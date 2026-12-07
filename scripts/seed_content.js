@@ -1,4 +1,4 @@
-const { PrismaClient } = require('@prisma/client');
+const { createPrismaClient } = require('../src/lib/prisma'); // run with tsx
 // Load .env.local if present (Next.js uses .env.local). Fall back to .env.
 const dotenv = require('dotenv');
 const fs = require('fs');
@@ -7,7 +7,7 @@ if (fs.existsSync('.env.local')) {
 } else {
   dotenv.config();
 }
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 const blocks = [
   // Hero Section

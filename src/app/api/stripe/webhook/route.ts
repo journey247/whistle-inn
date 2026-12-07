@@ -14,7 +14,7 @@ import { reportFailure, alertOnce, escapeHtml } from '@/lib/alerts';
 import { formatStayDate } from '@/lib/stay-dates';
 import { conflictingBookingWhere, conflictingExternalWhere } from '@/lib/availability';
 import { holdHadLapsed, lapsedRefundIdempotencyKey } from '@/lib/checkout-hold';
-import type { Booking } from '@prisma/client';
+import type { Booking } from '@/generated/prisma/client';
 
 /** Generate a cryptographically secure, URL-safe cancellation token */
 function generateCancellationToken(): string {

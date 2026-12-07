@@ -22,7 +22,7 @@
 import { parseArgs } from 'util';
 import bcrypt from 'bcryptjs';
 import Stripe from 'stripe';
-import { PrismaClient } from '@prisma/client';
+import { createPrismaClient } from '../src/lib/prisma';
 import {
     ownerInputSchema, projectName, siteUrl, newSecret, profileSeed, buildEnv, describeEnv,
     STRIPE_WEBHOOK_EVENTS, STRIPE_CONNECT_WEBHOOK_EVENTS, type GeneratedValues,
@@ -135,7 +135,7 @@ async function main() {
     // login with a random password nobody knows — they set their own from the
     // invite email.
     log('Seeding the property profile and admin account');
-    const db = new PrismaClient({ datasources: { db: { url: databaseUrlUnpooled } } });
+    const db = createPrismaClient(databaseUrlUnpooled);
     try {
         await db.propertyProfile.create({ data: { id: 'default', data: profileSeed(input) } });
         await db.adminUser.create({

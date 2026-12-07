@@ -1,6 +1,6 @@
-const { PrismaClient } = require('@prisma/client');
+const { createPrismaClient } = require('../src/lib/prisma'); // run with tsx
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 async function main() {
     const contentBlocks = [

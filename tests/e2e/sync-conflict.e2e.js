@@ -8,10 +8,10 @@
 //
 //   CRON_SECRET, DATABASE_URL, E2E_BASE_URL (default http://localhost:3000)
 
-const { PrismaClient } = require('@prisma/client');
+const { createPrismaClient } = require('../../src/lib/prisma'); // run with tsx
 
 const BASE = process.env.E2E_BASE_URL || 'http://localhost:3000';
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 const day = n => new Date(Date.UTC(2030, 0, 1 + n));
 
 async function runSync() {
