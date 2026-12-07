@@ -63,6 +63,9 @@ model Booking {
   /// already included in totalPrice. 0 = not added.
   poolHeatDays Int   @default(0)
   poolHeatFee  Float @default(0)
+  /// Cleaning fee charged on this booking (dollars), already in totalPrice.
+  /// NULL on bookings made before 2026-12-07; refunds then use today's fee.
+  cleaningFee  Float?
   // Occupancy tax charged on this booking, already included in totalPrice.
   // Stored per booking so the tax report reflects what the guest actually
   // paid, even after the owner changes rates.

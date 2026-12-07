@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { isStay, stayDayToPickerDate, stayNights, toStayDay } from "@/lib/stay-dates";
+
 import { DayPicker, DateRange } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import { loadStripe } from "@stripe/stripe-js/pure";
@@ -10,7 +11,12 @@ import { X, Calendar, Loader2, Users, Info, Tag, User, Home, BedDouble, Phone, W
 import { format } from "date-fns";
 import { useToast } from "@/components/ui/toast-context";
 import { useProperty } from '@/components/PropertyProvider';
+import { CancellationTimeline } from '@/components/CancellationTimeline';
+import { policyHeadline } from '@/lib/cancellationPolicy';
 import { useModalA11y } from "@/lib/use-modal-a11y";
+
+/** The picked check-in day as a UTC-midnight Date, the way stay dates are stored. */
+const stayDayDate = (d: Date) => new Date(`${toStayDay(d)}T00:00:00Z`);
 
 // Payment happens on Stripe's own page, so Stripe.js is only here for Radar's
 // fraud signals. "pure" keeps it off the page until this is called.
@@ -804,6 +810,20 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                     </div>
                                                 )}
                                             </div>
+
+                                            {/* Cancellation policy — shown before the guest pays, as on Airbnb */}
+                                            {range?.from && range?.to && meetsMinimum && (
+                                                <section aria-labelledby="booking-cancellation-heading" className="mt-6 p-4 bg-white border border-slate-200 rounded-xl">
+                                                    <h3 id="booking-cancellation-heading" className="font-serif font-bold text-slate-900">Cancellation policy</h3>
+                                                    <p className="text-sm text-slate-700 mt-1 mb-3">
+                                                        {policyHeadline(property.cancellation, stayDayDate(range.from))}
+                                                    </p>
+                                                    <CancellationTimeline compact policy={property.cancellation} checkIn={stayDayDate(range.from)} />
+                                                    <a href="/cancellation-policy" target="_blank" rel="noopener" className="inline-block mt-3 text-xs font-semibold underline text-slate-900">
+                                                        Read the full cancellation policy
+                                                    </a>
+                                                </section>
+                                            )}
 
                                             {/* Action Buttons */}
                                             <div className="mt-6 space-y-3">

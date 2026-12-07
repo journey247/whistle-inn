@@ -12,7 +12,6 @@ import {
     DEFAULT_OG_IMAGE,
     type PropertyProfile,
 } from './property-schema';
-import { calculateRefund, policySentence } from './cancellationPolicy';
 
 const base = () => profileFromConfig(whistleInn);
 
@@ -99,9 +98,15 @@ describe('profileSchema', () => {
         expect(result.error?.issues[0].path).toEqual(['rooms', 1, 'slug']);
     });
 
-    it('refuses a partial-refund window that starts before the full-refund one', () => {
-        const profile = { ...base(), cancellation: { ...base().cancellation, fullRefundDays: 3, partialRefundDays: 5 } };
-        expect(profileSchema.safeParse(profile).success).toBe(false);
+    it('refuses an unknown cancellation tier', () => {
+        expect(profileSchema.safeParse({ ...base(), cancellation: { tier: 'lenient' } }).success).toBe(false);
+    });
+
+    it('reads a profile saved with the old day-count policy as Moderate', () => {
+        const old = { graceHours: 24, graceMinDaysBeforeCheckIn: 7, fullRefundDays: 5, partialRefundDays: 1, partialRefundPercent: 50 };
+        const parsed = profileSchema.safeParse({ ...base(), cancellation: old });
+        expect(parsed.success).toBe(true);
+        expect(parsed.data?.cancellation).toEqual({ tier: 'moderate' });
     });
 
     it('needs at least one homepage photo', () => {
@@ -174,24 +179,5 @@ describe('buildProperty', () => {
     it('derives the dialable phone number from what the owner typed', () => {
         const property = buildProperty(whistleInn, { ...base(), phone: '(916) 555-0100' });
         expect(property.phoneE164).toBe('+19165550100');
-    });
-});
-
-describe('cancellation policy from the profile', () => {
-    const policy = { graceHours: 48, graceMinDaysBeforeCheckIn: 14, fullRefundDays: 30, partialRefundDays: 7, partialRefundPercent: 25 };
-    const now = new Date('2026-06-01T12:00:00Z');
-    const booked = new Date('2026-05-01T12:00:00Z');
-    const daysOut = (d: number) => new Date(now.getTime() + d * 86400000);
-
-    it('applies the owner\'s tiers, not the config\'s', () => {
-        expect(calculateRefund(400, daysOut(31), booked, now, policy).tier).toBe('full');
-        expect(calculateRefund(400, daysOut(10), booked, now, policy)).toMatchObject({ tier: 'half', refundAmount: 100 });
-        expect(calculateRefund(400, daysOut(3), booked, now, policy).tier).toBe('none');
-    });
-
-    it('describes the same tiers in emails', () => {
-        expect(policySentence(policy)).toBe(
-            'Full refund if cancelled 30+ days before check-in. 25% refund if cancelled 7–29 days before. No refund within 7 days of check-in.'
-        );
     });
 });

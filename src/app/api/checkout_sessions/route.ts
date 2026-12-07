@@ -209,6 +209,7 @@ export async function POST(request: Request) {
                     discount: discountAmount,
                     poolHeatDays,
                     poolHeatFee,
+                    cleaningFee,
                     taxableAmount: tax.taxableAmount,
                     occupancyTax: tax.totAmount,
                     occupancyTaxRate: tax.totRate,

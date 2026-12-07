@@ -28,3 +28,14 @@ export function renderTemplate(
         return mode === 'html' ? escapeHtml(value) : plainSubject(value);
     });
 }
+
+/**
+ * Put a block of HTML at the end of an email's content: just before
+ * </body> when the email is a full document, otherwise after it. Used for
+ * text every copy of an email must carry, whatever the owner's template says.
+ */
+export function appendToEmail(html: string, block: string): string {
+    if (!block) return html;
+    const at = html.search(/<\/body>/i);
+    return at === -1 ? `${html}\n${block}` : `${html.slice(0, at)}${block}\n${html.slice(at)}`;
+}

@@ -10,7 +10,7 @@ import {
     profileSchema, slugify,
     type PropertyProfile, type ProfileRoom, type RoomRate,
 } from "@/lib/property-schema";
-import { policySentence } from "@/lib/cancellationPolicy";
+import { TIERS, TIER_ORDER } from "@/lib/cancellationPolicy";
 import { HOUSE_RULES_MAX } from "@/lib/house-rules";
 import { upload as uploadToBlob } from "@vercel/blob/client";
 import { UPLOAD_IMAGE_TYPES, UPLOAD_MAX_BYTES, safeUploadName } from "@/lib/uploads";
@@ -269,9 +269,6 @@ function BasicsStep({ profile, update, errors }: StepProps) {
 
 function StayStep({ profile, update, errors }: StepProps) {
     const [amenity, setAmenity] = useState("");
-    const c = profile.cancellation;
-    const setPolicy = (key: keyof typeof c) => (value: number | "") =>
-        update(p => ({ ...p, cancellation: { ...p.cancellation, [key]: value === "" ? 0 : value } }));
     const setNumber = (key: "bedrooms" | "maxGuests") => (value: number | "") =>
         update(p => ({ ...p, [key]: value === "" ? 0 : value }));
 
@@ -281,8 +278,6 @@ function StayStep({ profile, update, errors }: StepProps) {
         update(p => ({ ...p, amenities: [...p.amenities, name] }));
         setAmenity("");
     };
-
-    const policyValid = !Object.keys(errors).some(k => k.startsWith("cancellation"));
 
     return (
         <div className="space-y-4">
@@ -330,19 +325,25 @@ function StayStep({ profile, update, errors }: StepProps) {
             </div>
 
             <div className={card}>
-                <h3 className="font-semibold text-sm text-gray-900">Cancellation policy</h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    <NumberInput label="Full refund if cancelled this many days out" value={c.fullRefundDays} onChange={setPolicy("fullRefundDays")} error={errors["cancellation.fullRefundDays"]} />
-                    <NumberInput label="Partial refund from this many days out" value={c.partialRefundDays} onChange={setPolicy("partialRefundDays")} error={errors["cancellation.partialRefundDays"]} />
-                    <NumberInput label="Partial refund (%)" value={c.partialRefundPercent} onChange={setPolicy("partialRefundPercent")} error={errors["cancellation.partialRefundPercent"]} />
-                    <NumberInput label="Grace period after booking (hours)" value={c.graceHours} onChange={setPolicy("graceHours")} error={errors["cancellation.graceHours"]} />
-                    <NumberInput label="…if check-in is at least (days)" value={c.graceMinDaysBeforeCheckIn} onChange={setPolicy("graceMinDaysBeforeCheckIn")} error={errors["cancellation.graceMinDaysBeforeCheckIn"]} />
+                <h3 className="font-semibold text-sm text-gray-900" id="cancellation-policy-heading">Cancellation policy</h3>
+                <p className="text-xs text-gray-600">
+                    Pick the same one as your Airbnb listing. Guests see it before they book, on the{" "}
+                    <a href="/cancellation-policy" target="_blank" rel="noopener" className="underline font-medium text-gray-800">cancellation policy page</a>
+                    {" "}and in their confirmation email. Refunds follow it automatically. Every choice also gives a full refund within 24 hours of booking if check-in is at least 7 days away.
+                </p>
+                <div role="radiogroup" aria-labelledby="cancellation-policy-heading" className="grid gap-2">
+                    {TIER_ORDER.map(tier => (
+                        <label key={tier} className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer ${profile.cancellation.tier === tier ? "border-gray-900 bg-gray-50" : "border-gray-200 hover:bg-gray-50"}`}>
+                            <input type="radio" name="cancellation-tier" value={tier} checked={profile.cancellation.tier === tier}
+                                onChange={() => update(p => ({ ...p, cancellation: { tier } }))} className="mt-1 h-4 w-4 accent-gray-900" />
+                            <span className="text-sm">
+                                <span className="block font-semibold text-gray-900">{TIERS[tier].label}</span>
+                                <span className="block text-gray-600">{TIERS[tier].ownerHint}</span>
+                            </span>
+                        </label>
+                    ))}
                 </div>
-                {policyValid && (
-                    <p className="text-xs text-gray-600 bg-gray-50 rounded-xl px-3 py-2">
-                        Guests will read: “{policySentence(c)}” Applies to new bookings and cancellations from now on.
-                    </p>
-                )}
+                <p className="text-xs text-gray-500">Applies to cancellations from the moment you save, including existing bookings.</p>
             </div>
         </div>
     );

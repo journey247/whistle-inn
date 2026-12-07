@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { escapeHtml, plainSubject, renderTemplate } from './html';
+import { escapeHtml, plainSubject, renderTemplate, appendToEmail } from './html';
 
 describe('escapeHtml', () => {
     it('neutralises markup a guest could type as their name', () => {
@@ -40,4 +40,14 @@ describe('renderTemplate', () => {
 
 it('plainSubject strips control characters', () => {
     expect(plainSubject('Hello\nworld\t!')).toBe('Hello world !');
+});
+
+describe('appendToEmail', () => {
+    it('goes before </body> in a full document', () => {
+        expect(appendToEmail('<html><body><p>Hi</p></body></html>', '<p>Policy</p>'))
+            .toBe('<html><body><p>Hi</p><p>Policy</p>\n</body></html>');
+    });
+    it('goes at the end of a fragment', () => {
+        expect(appendToEmail('<p>Hi</p>', '<p>Policy</p>')).toBe('<p>Hi</p>\n<p>Policy</p>');
+    });
 });

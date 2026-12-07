@@ -9,7 +9,7 @@ import { poolHeatSummary } from '@/lib/add-ons';
 import { SITE_URL } from '@/config/property';
 import { getProperty } from '@/lib/property';
 import { getStripe, onAccount } from '@/lib/stripe';
-import { policySentence } from '@/lib/cancellationPolicy';
+import { policyEmailBlock } from '@/lib/cancellationPolicy';
 import { formatStayDate } from '@/lib/stay-dates';
 
 export const dynamic = 'force-dynamic';
@@ -174,6 +174,7 @@ export async function PATCH(request: Request) {
                     },
                     bookingId: updated.id,
                     fallbackSubject: `Your ${property.name} booking is confirmed! 🎉`,
+                    appendHtml: policyEmailBlock(property.cancellation, updated.startDate, property.siteUrl),
                     fallbackHtml: `
                         <p>Hi ${escapeHtml(updated.guestName)},</p>
                         <p>Your stay at <strong>${escapeHtml(property.name)}</strong> is confirmed!</p>
@@ -185,7 +186,6 @@ export async function PATCH(request: Request) {
                           <li><strong>Booking ID:</strong> ${updated.id}</li>
                         </ul>
                         <p>Need to cancel? <a href="${cancelUrl}">Click here</a></p>
-                        <p><em>Policy: ${policySentence(property.cancellation)}</em></p>
                     `,
                 });
             } catch (e) {

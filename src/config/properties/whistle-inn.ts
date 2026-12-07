@@ -46,14 +46,8 @@ export const whistleInn: PropertyConfig = {
         roomMinimumNights: 2,
     },
 
-    // Mirrors Airbnb's "Moderate" policy with a 24-hour booking grace period.
-    cancellation: {
-        graceHours: 24,
-        graceMinDaysBeforeCheckIn: 7,
-        fullRefundDays: 5,
-        partialRefundDays: 1,
-        partialRefundPercent: 50,
-    },
+    // Same as the Airbnb listing: Moderate (confirmed by the owner 2026-12-07).
+    cancellation: { tier: 'moderate' },
 
     // Photos live in /public. New owners' photos go in /public/properties/<id>/.
     heroImages: [

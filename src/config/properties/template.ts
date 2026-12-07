@@ -49,14 +49,8 @@ export const template: PropertyConfig = {
         roomMinimumNights: 2,
     },
 
-    // A common "moderate" policy; owners change it in Property setup.
-    cancellation: {
-        graceHours: 24,
-        graceMinDaysBeforeCheckIn: 7,
-        fullRefundDays: 5,
-        partialRefundDays: 1,
-        partialRefundPercent: 50,
-    },
+    // Airbnb's Moderate tier; owners change it in Property setup.
+    cancellation: { tier: 'moderate' },
 
     heroImages: [{ src: '/properties/template/hero.png', alt: 'Photo coming soon' }],
     galleryImages: [],
