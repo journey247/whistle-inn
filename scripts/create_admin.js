@@ -10,10 +10,10 @@ const fs = require('fs');
 if (fs.existsSync('.env.local')) dotenv.config({ path: '.env.local' });
 dotenv.config();
 
-const { PrismaClient } = require('@prisma/client');
+const { createPrismaClient } = require('../src/lib/prisma'); // run with tsx
 const bcrypt = require('bcryptjs');
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 const dbHost = (() => {
     try { return new URL(process.env.DATABASE_URL).hostname; } catch { return 'unknown'; }
 })();

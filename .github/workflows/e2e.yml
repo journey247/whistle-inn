@@ -60,14 +60,14 @@ jobs:
       - name: Create the database schema from the migration history
         run: |
           npx prisma migrate deploy
-          npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+          npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
 
       - name: Seed an admin
         run: |
           PASSWORD=$(openssl rand -hex 16)
           echo "::add-mask::$PASSWORD"
           echo "E2E_ADMIN_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
-          ADMIN_EMAIL="$E2E_ADMIN_EMAIL" ADMIN_PASSWORD="$PASSWORD" node scripts/create_admin.js > /dev/null
+          ADMIN_EMAIL="$E2E_ADMIN_EMAIL" ADMIN_PASSWORD="$PASSWORD" npx tsx scripts/create_admin.js > /dev/null
 
       - name: Build
         run: npm run build
@@ -85,7 +85,7 @@ jobs:
         run: npm run test:e2e
 
       - name: Scheduled sync and double-booking alert
-        run: node tests/e2e/sync-conflict.e2e.js
+        run: npx tsx tests/e2e/sync-conflict.e2e.js
 
       - name: Server log
         if: failure()

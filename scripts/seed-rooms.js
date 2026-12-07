@@ -4,7 +4,7 @@
 // Idempotent: rooms that already have a row are left untouched, so this never
 // overwrites prices the owner has set in the admin panel.
 
-const { PrismaClient } = require('@prisma/client');
+const { createPrismaClient } = require('../src/lib/prisma'); // run with tsx
 // Load environment variables. Prefer .env.local (used by Next.js) when present.
 const dotenv = require('dotenv');
 const fs = require('fs');
@@ -14,7 +14,7 @@ if (fs.existsSync('.env.local')) {
     dotenv.config();
 }
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 // Mirrors the bookable entries in src/lib/rooms.ts. Kept as plain data because
 // this script runs under plain node, outside the TypeScript path aliases.
