@@ -1,12 +1,20 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
+import { createHash, timingSafeEqual } from 'crypto';
 import { sanitizeInput, validateEmail, getClientIp } from '@/lib/adminAuth';
 import { rateLimit } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
-// One-time admin creation with enhanced security
+/** Compare without leaking how many leading characters matched. */
+function sameKey(given: string, expected: string): boolean {
+    const a = createHash('sha256').update(given).digest();
+    const b = createHash('sha256').update(expected).digest();
+    return timingSafeEqual(a, b);
+}
+
+// One-time admin creation: only works while no admin account exists yet.
 export async function POST(request: Request) {
     const clientIP = getClientIp(request);
 
@@ -20,6 +28,12 @@ export async function POST(request: Request) {
     if (!setupKey) {
         console.error('SETUP_KEY not configured');
         return NextResponse.json({ error: 'Server configuration error' }, { status: 500 });
+    }
+
+    // Once the first admin exists, more accounts are added from inside the
+    // admin panel, not here, so a leaked setup key cannot mint a new login.
+    if ((await prisma.adminUser.count()) > 0) {
+        return NextResponse.json({ error: 'Setup already completed' }, { status: 403 });
     }
 
     let body;
@@ -49,7 +63,7 @@ export async function POST(request: Request) {
         }
 
         // Validate setup key
-        if (sanitizedKey !== setupKey) {
+        if (!sameKey(sanitizedKey, setupKey)) {
             console.warn(`Invalid setup key attempt from ${clientIP}`);
             return NextResponse.json({ error: 'Invalid setup key' }, { status: 403 });
         }

@@ -1,4 +1,5 @@
 import { prisma } from './prisma';
+import { readSettingNumber } from './setting-values';
 import { isWithinInterval } from 'date-fns';
 import { normalizeStayDate, stayNights } from './stay-dates';
 import { getBookableRoomBySlug } from './property';
@@ -15,18 +16,9 @@ import {
     type PoolHeatSettings,
 } from './add-ons';
 
-// Cache for pricing data to enable real-time invalidation
-interface PricingCache {
-    specialRates: any[];
-    coupons: any[];
-    rooms: any[];
-    lastUpdated: number;
-}
+/** Dollars to whole cents, rounded the way the Stripe line items are. */
+const toCents = (dollars: number) => Math.round(dollars * 100);
 
-let pricingCache: PricingCache | null = null;
-const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
-
-// Cache invalidation function - call this when admin makes changes
 /**
  * A quote problem the guest can act on (unknown room, bad coupon, pool
  * heating not offered). Its message is safe to show; any other error from
@@ -39,18 +31,13 @@ export class QuoteError extends Error {
     }
 }
 
-export function invalidatePricingCache() {
-    pricingCache = null;
-}
-
-// Get cached pricing data with automatic refresh
+/**
+ * Rates, coupons and rooms, read fresh for every quote. A per-instance cache
+ * here let serverless instances keep quoting a deleted coupon or an old room
+ * price for minutes after the owner changed it; three small indexed reads
+ * cost far less than a wrong price.
+ */
 async function getPricingData() {
-    const now = Date.now();
-
-    if (pricingCache && (now - pricingCache.lastUpdated) < CACHE_TTL) {
-        return pricingCache;
-    }
-
     // Fetch fresh data from database
     const [specialRates, coupons, rooms] = await Promise.all([
         prisma.specialRate.findMany({
@@ -65,14 +52,7 @@ async function getPricingData() {
         })
     ]);
 
-    pricingCache = {
-        specialRates,
-        coupons,
-        rooms,
-        lastUpdated: now
-    };
-
-    return pricingCache;
+    return { specialRates, coupons, rooms };
 }
 
 /** Occupancy-tax settings. Fails closed: if they can't be read, no tax is added. */
@@ -110,17 +90,17 @@ async function getBasePricing() {
         const roomCleaningBlock = await prisma.contentBlock.findUnique({
             where: { key: ADD_ON_SETTING_KEYS.roomCleaningFee }
         });
-        const cleaningFee = cleaningBlock ? parseFloat(cleaningBlock.value) : PRICING.CLEANING_FEE;
+        const cleaningFee = readSettingNumber('cleaning_fee', cleaningBlock?.value, PRICING.CLEANING_FEE);
 
         return {
-            WEEKDAY_NIGHT: weekdayBlock ? parseFloat(weekdayBlock.value) : PRICING.WEEKDAY_NIGHT,
-            WEEKEND_NIGHT: weekendBlock ? parseFloat(weekendBlock.value) : PRICING.WEEKEND_NIGHT,
+            WEEKDAY_NIGHT: readSettingNumber('base_weekday_price', weekdayBlock?.value, PRICING.WEEKDAY_NIGHT),
+            WEEKEND_NIGHT: readSettingNumber('base_weekend_price', weekendBlock?.value, PRICING.WEEKEND_NIGHT),
             CLEANING_FEE: cleaningFee,
             // Until the owner sets a single-room fee, rooms keep paying the
             // one cleaning fee every booking paid before the two were split.
-            ROOM_CLEANING_FEE: roomCleaningBlock ? parseFloat(roomCleaningBlock.value) : cleaningFee,
-            MINIMUM_NIGHTS: minNightsBlock ? parseInt(minNightsBlock.value) : PRICING.MINIMUM_NIGHTS,
-            ROOM_MINIMUM_NIGHTS: roomMinNightsBlock ? parseInt(roomMinNightsBlock.value) : PRICING.ROOM_MINIMUM_NIGHTS,
+            ROOM_CLEANING_FEE: readSettingNumber(ADD_ON_SETTING_KEYS.roomCleaningFee, roomCleaningBlock?.value, cleaningFee),
+            MINIMUM_NIGHTS: readSettingNumber('minimum_nights', minNightsBlock?.value, PRICING.MINIMUM_NIGHTS),
+            ROOM_MINIMUM_NIGHTS: readSettingNumber('room_minimum_nights', roomMinNightsBlock?.value, PRICING.ROOM_MINIMUM_NIGHTS),
         };
     } catch (error) {
         // Fall back to the property's defaults if content blocks don't exist
@@ -361,21 +341,28 @@ export async function calculateQuote(
         }
     }
 
+    // Work in whole cents from here on. Stripe charges each line rounded to the
+    // cent, and refunds are computed from the stored total, so the total must be
+    // exactly the sum of those rounded lines (a 12.5% coupon is half a cent off).
+    accommodationTotal = toCents(accommodationTotal) / 100;
     // Cap discount at accommodation total
-    discountAmount = Math.min(discountAmount, accommodationTotal);
+    discountAmount = Math.min(toCents(discountAmount), toCents(accommodationTotal)) / 100;
 
     // One cleaning fee per booking: the whole-house fee for a buyout, the
     // single-room fee for a room. Coupons discount rent only, never fees.
-    const cleaningFee = cleaningFeeFor(!!room, {
+    const cleaningFee = toCents(cleaningFeeFor(!!room, {
         wholeHouse: basePricing.CLEANING_FEE,
         room: basePricing.ROOM_CLEANING_FEE,
-    });
-    const subtotal = accommodationTotal + cleaningFee + heatFee - discountAmount;
+    })) / 100;
+    const heatCharge = toCents(heatFee) / 100;
+    const subtotalCents = toCents(accommodationTotal - discountAmount) + toCents(cleaningFee) + toCents(heatCharge);
+    const subtotal = subtotalCents / 100;
     const tax = calculateTax(
-        { accommodationTotal, discountAmount, cleaningFee, poolHeatFee: heatFee, nights },
+        { accommodationTotal, discountAmount, cleaningFee, poolHeatFee: heatCharge, nights },
         taxSettings
     );
-    const total = Math.round((subtotal + tax.totalTax) * 100) / 100;
+    // Same lines, same rounding, as the Stripe Checkout session.
+    const total = (subtotalCents + toCents(tax.totAmount) + toCents(tax.assessmentAmount)) / 100;
 
     return {
         total,
@@ -384,7 +371,7 @@ export async function calculateQuote(
         accommodationTotal,
         cleaningFee,
         poolHeatDays: heat.days,
-        poolHeatFee: heatFee,
+        poolHeatFee: heatCharge,
         poolHeat: {
             available: poolHeatSettings.enabled && maxPoolHeatDays(nights, poolHeatSettings) > 0,
             maxDays: maxPoolHeatDays(nights, poolHeatSettings),

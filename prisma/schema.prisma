@@ -128,10 +128,12 @@ model ExternalBooking {
   startDate   DateTime
   endDate     DateTime
   notes       String?
+  feedId      String?  // the ICalFeed that imported it; null = added by hand
   createdAt   DateTime @default(now())
 
   @@index([startDate, endDate])          // conflict-range queries, same as Booking
-  @@index([source])                      // the iCal sync deletes by source each run
+  @@index([source])
+  @@index([feedId])                      // the iCal sync replaces one feed's rows each run
 }
 
 model ICalFeed {

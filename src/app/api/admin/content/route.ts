@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/adminAuth';
-import { invalidatePricingCache } from '@/lib/pricing-server';
 import { updatePricingAndStripe } from '@/lib/stripe-products';
 import { notifyAdminOfChange, NotificationType } from '@/lib/notifications';
 import { getLaunchGate } from '@/lib/checkout-settings';
+import { settingValueError } from '@/lib/setting-values';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,6 +33,9 @@ export async function PUT(request: Request) {
         const { key, value, label, type, section, category } = body;
 
         if (!key) return NextResponse.json({ error: 'Missing key' }, { status: 400 });
+
+        const invalid = settingValueError(key, value);
+        if (invalid) return NextResponse.json({ error: invalid }, { status: 400 });
 
         // Checkout stays paused until the launch gate opens; say what is missing
         // rather than saving a switch that would silently do nothing.
@@ -68,9 +71,8 @@ export async function PUT(request: Request) {
             }
         });
 
-        // Invalidate pricing cache if base pricing was updated
+        // Base pricing changed: tell the owner and keep Stripe's products in step
         if (['base_weekday_price', 'base_weekend_price', 'cleaning_fee', 'minimum_nights'].includes(key)) {
-            invalidatePricingCache();
 
             // Update Stripe products if cleaning fee or base rates changed
             if (key === 'cleaning_fee' || key === 'base_weekday_price' || key === 'base_weekend_price') {

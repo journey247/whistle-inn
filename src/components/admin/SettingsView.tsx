@@ -13,6 +13,7 @@ import { StripeConnectCard } from "./StripeConnectCard";
 import { GuestFollowupsCard } from "./GuestFollowupsCard";
 import { SecurityPanel } from "./SecurityPanel";
 import { PropertySetup } from "./PropertySetup";
+import { settingValueError } from "@/lib/setting-values";
 
 type AddToast = (msg: string, type?: "success" | "error" | "info") => void;
 export type SettingsTab = "property" | "pricing" | "rooms" | "coupons" | "content" | "channels" | "sms" | "email" | "emaillog" | "users" | "security";
@@ -97,13 +98,20 @@ function PricingTab({ addToast }: { addToast: AddToast }) {
                 { key: ADD_ON_SETTING_KEYS.roomCleaningFee, value: base.roomCleaning, label: "Cleaning Fee (one room)", type: "text", section: "pricing", category: "base" },
                 { key: "minimum_nights",     value: base.minNights, label: "Minimum Nights",  type: "text", section: "pricing", category: "base" },
             ];
+            // Check every field first so a bad one doesn't leave the rest half-saved.
+            const problem = fields.map(f => settingValueError(f.key, f.value)).find(Boolean);
+            if (problem) { addToast(problem, "error"); return; }
             const results = await Promise.all(fields.map(f =>
                 fetch("/api/admin/content", { method: "PUT", headers: h(), body: JSON.stringify(f) })
             ));
-            if (results.some(r => !r.ok)) throw new Error("save failed");
+            const failed = results.find(r => !r.ok);
+            if (failed) {
+                const body = await failed.json().catch(() => null);
+                throw new Error(body?.error ?? "Failed to save rates");
+            }
             addToast("Base rates saved", "success");
-        } catch {
-            addToast("Failed to save rates", "error");
+        } catch (e) {
+            addToast(e instanceof Error ? e.message : "Failed to save rates", "error");
         } finally {
             setSaving(false);
         }
@@ -185,7 +193,8 @@ function PricingTab({ addToast }: { addToast: AddToast }) {
                             <div className="relative">
                                 {key !== "minNights" && <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">$</span>}
                                 <input
-                                    type="number" value={base[key]} onChange={e => setBase(p => ({ ...p, [key]: e.target.value }))}
+                                    type="number" min={key === "minNights" ? 1 : 0} step={key === "minNights" ? 1 : "any"}
+                                    value={base[key]} onChange={e => setBase(p => ({ ...p, [key]: e.target.value }))}
                                     className={`w-full ${key !== "minNights" ? "pl-7" : "pl-3"} pr-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold`}
                                     placeholder="0"
                                 />

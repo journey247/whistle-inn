@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/adminAuth';
-import { invalidatePricingCache } from '@/lib/pricing-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,8 +43,6 @@ export async function POST(request: Request) {
             }
         });
 
-        // Invalidate cache to ensure real-time pricing updates
-        invalidatePricingCache();
 
         return NextResponse.json(coupon);
     } catch (error) {
@@ -68,8 +65,6 @@ export async function DELETE(request: Request) {
             where: { id }
         });
 
-        // Invalidate cache to ensure real-time pricing updates
-        invalidatePricingCache();
 
         return NextResponse.json({ success: true });
     } catch (error) {
