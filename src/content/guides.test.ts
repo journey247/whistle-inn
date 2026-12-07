@@ -22,3 +22,16 @@ describe('landing page guides', () => {
         expect(getGuide('nope')).toBeUndefined();
     });
 });
+
+describe('guide share images', () => {
+    it('has a 1200x630 JPG share image for every guide', async () => {
+        const { existsSync } = await import('fs');
+        const { default: sharp } = await import('sharp');
+        for (const g of GUIDES) {
+            const file = `public/og-stay/${g.slug}.jpg`;
+            expect(existsSync(file), file).toBe(true);
+            const meta = await sharp(file).metadata();
+            expect([meta.format, meta.width, meta.height], file).toEqual(['jpeg', 1200, 630]);
+        }
+    });
+});
