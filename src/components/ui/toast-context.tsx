@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useRef, useState, ReactNode } from 'react';
 
 type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -20,9 +20,10 @@ const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
     const [toasts, setToasts] = useState<Toast[]>([]);
+    const nextId = useRef(0);
 
     const addToast = (message: string, type: ToastType = 'info') => {
-        const id = Math.random().toString(36).substr(2, 9);
+        const id = String(++nextId.current);
         setToasts(prev => [...prev, { id, message, type }]);
         setTimeout(() => removeToast(id), 5000); // Auto remove after 5s
     };

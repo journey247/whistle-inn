@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { useContent } from './ContentProvider';
 import { Pencil, Save, X } from 'lucide-react';
 import { cn } from "@/lib/utils";
@@ -24,15 +24,16 @@ export function EditableText({
 }: EditableTextProps) {
     const { isEditMode, content, updateContent, isAdmin } = useContent();
     const [isEditing, setIsEditing] = useState(false);
-    const [value, setValue] = useState(defaultValue);
+    const [value, setValue] = useState(content[contentKey] || defaultValue);
     const inputRef = useRef<HTMLElement>(null);
 
-    // Sync context update if key exists
-    useEffect(() => {
-        if (content[contentKey]) {
-            setValue(content[contentKey]);
-        }
-    }, [content, contentKey]);
+    // Pick up a saved value from the content store when it changes.
+    const stored = content[contentKey];
+    const [prevStored, setPrevStored] = useState(stored);
+    if (stored !== prevStored) {
+        setPrevStored(stored);
+        if (stored) setValue(stored);
+    }
 
     const handleSave = async () => {
         // Only trigger update if changed

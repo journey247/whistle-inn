@@ -21,11 +21,6 @@ export function EmailPanel() {
     const [newTemplateSubject, setNewTemplateSubject] = useState('');
     const [newTemplateBody, setNewTemplateBody] = useState('');
 
-    useEffect(() => {
-        fetchTemplates();
-        fetchLogs();
-    }, []);
-
     const fetchTemplates = async () => {
         const token = getAdminToken();
         const headers: any = { 'Content-Type': 'application/json' };
@@ -41,6 +36,11 @@ export function EmailPanel() {
         const res = await fetch('/api/admin/email-logs', { headers });
         setLogs(await res.json());
     };
+
+    useEffect(() => {
+        fetchTemplates();
+        fetchLogs();
+    }, []);
 
     const handleTemplateSelect = (id: string) => {
         setSelectedTemplate(id);

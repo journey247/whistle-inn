@@ -37,18 +37,16 @@ export default [
             // new. They are warnings so they stay visible without failing the
             // build; promote them back to 'error' as the code is cleaned up.
             //
-            //   react-hooks/set-state-in-effect  (5)  React Compiler rules —
-            //   react-hooks/set-state-in-render  (1)  each needs a considered
-            //   react-hooks/purity               (1)  refactor, not a sweep.
+            //   react-hooks/set-state-in-effect  (27)  every "load data when
+            //     the panel opens" effect. The checker flags any setState it
+            //     can reach from an effect, even after an await or through
+            //     useEffectEvent; clearing it means moving each loader into
+            //     its effect (or a data library). Harmless as written.
             //   react/no-unescaped-entities     (13)  cosmetic: apostrophes.
-            //   react-hooks/immutability        (11)  new as an error in
-            //     eslint-config-next 16.4: effects calling fetch functions
-            //     declared below them. Works at runtime (effects run after
-            //     render); move the declarations above the effects.
+            //
+            // set-state-in-render, purity and immutability were cleaned up
+            // on 2026-12-07 and are errors again (the recommended default).
             'react-hooks/set-state-in-effect': 'warn',
-            'react-hooks/immutability': 'warn',
-            'react-hooks/set-state-in-render': 'warn',
-            'react-hooks/purity': 'warn',
             'react/no-unescaped-entities': 'warn',
         },
     },

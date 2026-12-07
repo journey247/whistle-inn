@@ -26,8 +26,6 @@ export const ContentEditor = () => {
     const [pickerTarget, setPickerTarget] = useState<string | null>(null);
     const { addToast } = useToast();
 
-    // fetchContent is intentionally omitted from deps to avoid reloading while editing.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     const fetchContent = useCallback(async () => {
         try {
             const token = getAdminToken();

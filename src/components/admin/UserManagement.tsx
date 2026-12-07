@@ -22,10 +22,6 @@ export function UserManagement() {
     const [password, setPassword] = useState('');
     const [role, setRole] = useState('admin');
 
-    useEffect(() => {
-        fetchUsers();
-    }, []);
-
     const fetchUsers = async () => {
         try {
             const token = getAdminToken();
@@ -41,6 +37,10 @@ export function UserManagement() {
             setLoading(false);
         }
     };
+
+    useEffect(() => {
+        fetchUsers();
+    }, []);
 
     const handleCreate = async () => {
         try {
