@@ -14,6 +14,7 @@ import { reportFailure, alertOnce, escapeHtml } from '@/lib/alerts';
 import { formatStayDate } from '@/lib/stay-dates';
 import { conflictingBookingWhere, conflictingExternalWhere } from '@/lib/availability';
 import { holdHadLapsed, lapsedRefundIdempotencyKey } from '@/lib/checkout-hold';
+import { refreshFeedsNow } from '@/lib/ical-sync';
 import type { Booking } from '@/generated/prisma/client';
 
 /** Generate a cryptographically secure, URL-safe cancellation token */
@@ -46,13 +47,32 @@ async function hasConfirmationBeenSent(bookingId: string): Promise<boolean> {
  * Throws if Stripe cannot refund, so the webhook answers 500 and Stripe
  * redelivers; the idempotency key keeps that to one refund.
  */
+type RefundReason = 'hold_lapsed' | 'channel_booking';
+
+const REFUND_WORDING: Record<RefundReason, { owner: string; note: string; guest: string; metadata: string }> = {
+    hold_lapsed: {
+        owner: 'after their checkout hold expired. Those dates had already been booked',
+        note: 'Paid after the checkout hold expired; the dates had been booked by someone else.',
+        guest: 'arrived after your booking hold expired, and those dates were reserved by another guest in the meantime.',
+        metadata: 'paid_after_hold_lapsed',
+    },
+    channel_booking: {
+        owner: 'while the same dates were being booked on Airbnb/VRBO. The channel booking arrived first',
+        note: 'Paid while the dates were booked on another channel (found by the fresh calendar check at payment).',
+        guest: 'arrived just after those dates were reserved by another guest through a different booking site.',
+        metadata: 'dates_taken_on_channel',
+    },
+};
+
 async function refundLateCheckout(
     stripeClient: Stripe,
     booking: Booking,
     session: Stripe.Checkout.Session,
     paymentIntentId: string | undefined,
     account: string | null,
+    reason: RefundReason = 'hold_lapsed',
 ) {
+    const words = REFUND_WORDING[reason];
     const guestEmail = session.customer_details?.email || booking.email;
     const guestName = session.customer_details?.name || booking.guestName;
     const dates = `${formatStayDate(booking.startDate, 'full')} to ${formatStayDate(booking.endDate, 'full')}`;
@@ -72,7 +92,7 @@ async function refundLateCheckout(
     await stripeClient.refunds.create({
         payment_intent: paymentIntentId,
         ...(booking.platformFee > 0 && { refund_application_fee: true }),
-        metadata: { bookingId: booking.id, reason: 'paid_after_hold_lapsed' },
+        metadata: { bookingId: booking.id, reason: words.metadata },
     }, { ...(onAccount(account) ?? {}), idempotencyKey: lapsedRefundIdempotencyKey(booking.id) });
 
     await prisma.booking.update({
@@ -81,7 +101,7 @@ async function refundLateCheckout(
             status: 'cancelled',
             expiresAt: null,
             stripePaymentIntentId: paymentIntentId,
-            notes: [booking.notes, `Paid after the checkout hold expired; the dates had been booked by someone else. Refunded in full automatically on ${new Date().toISOString().slice(0, 10)}.`]
+            notes: [booking.notes, `${words.note} Refunded in full automatically on ${new Date().toISOString().slice(0, 10)}.`]
                 .filter(Boolean).join('\n'),
         },
     });
@@ -89,8 +109,8 @@ async function refundLateCheckout(
     await alertOnce({
         key: `late-payment-refunded:${booking.id}`,
         type: 'booking_conflict',
-        title: 'A late payment was refunded',
-        message: `${guestName} (${guestEmail}) paid for ${dates} after their checkout hold expired. Those dates had already been booked, ` +
+        title: 'A payment was refunded: the dates were already taken',
+        message: `${guestName} (${guestEmail}) paid for ${dates} ${words.owner}, ` +
             `so the payment was refunded in full and no booking was made. You may want to reach out and offer other dates.`,
         audience: ['owner'],
     });
@@ -102,8 +122,7 @@ async function refundLateCheckout(
             subject: `Your ${property.name} payment has been refunded`,
             body: `
                 <p>Hi ${escapeHtml(guestName)},</p>
-                <p>We're sorry — your payment for <strong>${escapeHtml(dates)}</strong> arrived after your booking hold expired,
-                and those dates were reserved by another guest in the meantime.</p>
+                <p>We're sorry — your payment for <strong>${escapeHtml(dates)}</strong> ${words.guest}</p>
                 <p>We have refunded the full amount. It should appear on your statement within 5–10 business days.</p>
                 <p>We'd love to host you on other dates: <a href="${SITE_URL}">${SITE_URL}</a></p>
                 <p>${escapeHtml(property.hostName)} &amp; the ${escapeHtml(property.name)} team</p>`,
@@ -241,6 +260,20 @@ export async function POST(request: Request) {
                     if (existingBooking.status === 'cancelled' && paymentIntentId
                         && existingBooking.stripePaymentIntentId === paymentIntentId) {
                         console.log(`Booking ${bookingId}: late payment already refunded`);
+                        break;
+                    }
+
+                    // A fresh look at Airbnb/VRBO before confirming: a channel
+                    // booking made while this guest was on the payment page
+                    // would otherwise only surface at the next sync, as a
+                    // double booking. Refund now instead.
+                    await refreshFeedsNow();
+                    const channelClash = await prisma.externalBooking.findFirst({
+                        where: conflictingExternalWhere(existingBooking.startDate, existingBooking.endDate),
+                        select: { id: true },
+                    });
+                    if (channelClash) {
+                        await refundLateCheckout(stripe!, existingBooking, session, paymentIntentId, event.account ?? null, 'channel_booking');
                         break;
                     }
 

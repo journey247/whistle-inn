@@ -8,6 +8,7 @@ import { publicOrigin, isSerializationFailure } from '@/lib/request-helpers';
 import { notifyAdminOfBooking, NotificationType } from '@/lib/notifications';
 import { getBookableRoomBySlug } from '@/lib/property';
 import { conflictingBookingWhere, conflictingExternalWhere } from '@/lib/availability';
+import { refreshFeedsNow } from '@/lib/ical-sync';
 import { getCheckoutSettings } from '@/lib/checkout-settings';
 import { PROPERTY_DEFAULTS } from '@/config/property';
 import { getProperty } from '@/lib/property';
@@ -169,6 +170,10 @@ export async function POST(request: Request) {
         // the conflict check again and only then holds the dates.
         const checkoutSettings = await getCheckoutSettings();
         const isRequestOnly = !checkoutSettings.onlineCheckoutEnabled;
+
+        // Pull Airbnb's calendar fresh before selling dates, so a booking made
+        // there minutes ago is caught below (the regular sync can be stale).
+        if (!isRequestOnly) await refreshFeedsNow();
 
         // --- Atomic conflict check + booking creation ---
         // Use a serializable transaction so the read + write cannot be interleaved
