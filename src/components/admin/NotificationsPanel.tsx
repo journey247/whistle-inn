@@ -18,10 +18,6 @@ export function NotificationsPanel() {
   const [loading, setLoading] = useState(false);
   const [showPanel, setShowPanel] = useState(false);
 
-  useEffect(() => {
-    if (getAdminToken()) fetchNotifications();
-  }, []);
-
   const fetchNotifications = async () => {
     setLoading(true);
     try {
@@ -35,6 +31,10 @@ export function NotificationsPanel() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (getAdminToken()) fetchNotifications();
+  }, []);
 
   const markAsRead = async (id: string) => {
     try {

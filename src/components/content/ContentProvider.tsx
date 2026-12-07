@@ -43,11 +43,12 @@ export function ContentProvider({ initialContent, children }: ContentProviderPro
     const [saving, setSaving] = useState(false);
     const { addToast } = useToast();
 
-    useEffect(() => {
-        if (initialContent) {
-            setContent(prev => ({ ...prev, ...initialContent }));
-        }
-    }, [initialContent]);
+    // New server content (e.g. after navigation) is merged over what we have.
+    const [prevInitial, setPrevInitial] = useState(initialContent);
+    if (initialContent !== prevInitial) {
+        setPrevInitial(initialContent);
+        if (initialContent) setContent(prev => ({ ...prev, ...initialContent }));
+    }
 
     const toggleEditMode = () => setIsEditMode(!isEditMode);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useEffectEvent, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { isStay, stayDayToPickerDate, stayNights, toStayDay } from "@/lib/stay-dates";
 
@@ -136,50 +136,6 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
     // out of order when dates, room or coupon change quickly.
     const quoteRequestId = useRef(0);
 
-    // Fetch settings and the room list when the modal opens
-    useEffect(() => {
-        if (isOpen) {
-            setRequestSent(false);
-            loadFraudSignals();
-            fetchBookingSettings();
-            fetchRooms();
-        }
-    }, [isOpen]);
-
-    // Reopening from a room page should land on that room, not on whatever
-    // the guest happened to pick the last time the modal was open.
-    useEffect(() => {
-        if (isOpen) setSelectedRoom(roomSlug);
-    }, [isOpen, roomSlug]);
-
-    // Availability is per room: the whole house needs every room free, while a
-    // single room only cares about its own bookings and any whole-house one.
-    useEffect(() => {
-        if (isOpen) fetchAvailability();
-    }, [isOpen, selectedRoom]);
-
-    // Switching to a smaller room must not leave a party of eight selected.
-    useEffect(() => {
-        setGuestCount(current => Math.min(current, effectiveMaxGuests));
-    }, [effectiveMaxGuests]);
-
-    // Update quote when dates or the selected room change (resetting coupon)
-    useEffect(() => {
-        if (isStay(range?.from, range?.to)) {
-            setAppliedCoupon(""); // Reset coupon on date change
-            setCouponCode("");
-            // New dates may be shorter than the heated days picked before.
-            setPoolHeatDays(0);
-            fetchQuote(undefined, 0);
-        } else {
-            // No stay picked yet: nothing to price, and a reply still on its
-            // way for the previous dates must not bring their price back.
-            quoteRequestId.current++;
-            setQuoteLoading(false);
-            setQuote(null);
-        }
-    }, [range?.from, range?.to, selectedRoom]);
-
     const fetchAvailability = async () => {
         try {
             setLoadingAvailability(true);
@@ -285,6 +241,58 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
         }
     };
 
+    // Effect Events: the effects below decide WHEN to load; these always run
+    // with the latest dates, room and pool-heat choice.
+    const loadOnOpen = useEffectEvent(() => {
+        loadFraudSignals();
+        fetchBookingSettings();
+        fetchRooms();
+    });
+    const loadAvailability = useEffectEvent(() => { fetchAvailability(); });
+    const loadQuoteForNewDates = useEffectEvent(() => { fetchQuote(undefined, 0); });
+
+    // Fetch settings and the room list when the modal opens
+    useEffect(() => {
+        if (isOpen) {
+            setRequestSent(false);
+            loadOnOpen();
+        }
+    }, [isOpen]);
+
+    // Reopening from a room page should land on that room, not on whatever
+    // the guest happened to pick the last time the modal was open.
+    useEffect(() => {
+        if (isOpen) setSelectedRoom(roomSlug);
+    }, [isOpen, roomSlug]);
+
+    // Availability is per room: the whole house needs every room free, while a
+    // single room only cares about its own bookings and any whole-house one.
+    useEffect(() => {
+        if (isOpen) loadAvailability();
+    }, [isOpen, selectedRoom]);
+
+    // Switching to a smaller room must not leave a party of eight selected.
+    useEffect(() => {
+        setGuestCount(current => Math.min(current, effectiveMaxGuests));
+    }, [effectiveMaxGuests]);
+
+    // Update quote when dates or the selected room change (resetting coupon)
+    useEffect(() => {
+        if (isStay(range?.from, range?.to)) {
+            setAppliedCoupon(""); // Reset coupon on date change
+            setCouponCode("");
+            // New dates may be shorter than the heated days picked before.
+            setPoolHeatDays(0);
+            loadQuoteForNewDates();
+        } else {
+            // No stay picked yet: nothing to price, and a reply still on its
+            // way for the previous dates must not bring their price back.
+            quoteRequestId.current++;
+            setQuoteLoading(false);
+            setQuote(null);
+        }
+    }, [range?.from, range?.to, selectedRoom]);
+
     const handlePoolHeatChange = (days: number) => {
         setPoolHeatDays(days);
         fetchQuote(appliedCoupon || undefined, days);
@@ -373,7 +381,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
             }
 
             if (!data.url) throw new Error("Something went wrong starting checkout. Please try again.");
-            window.location.href = data.url;
+            window.location.assign(data.url);
         } catch (err: any) {
             console.error(err);
             addToast(err?.message || "Something went wrong starting checkout. Please try again.", "error");

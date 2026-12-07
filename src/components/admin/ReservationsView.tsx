@@ -614,8 +614,13 @@ export function ReservationsView({ bookings: rawBookings, refreshData, dataLoadi
     const [busyId, setBusyId]     = useState<string | null>(null);
     const [approval, setApproval] = useState<(ApprovalResult & { guestName: string }) | null>(null);
 
-    // Keep local bookings in sync with prop (initial load)
-    useMemo(() => setBookings(rawBookings), [rawBookings]);
+    // Take a fresh list from the parent whenever it reloads. Adjusting state
+    // during render (instead of in an effect) skips a render with the old list.
+    const [prevRaw, setPrevRaw] = useState(rawBookings);
+    if (rawBookings !== prevRaw) {
+        setPrevRaw(rawBookings);
+        setBookings(rawBookings);
+    }
 
     const filtered = useMemo(() => {
         let list = bookings;

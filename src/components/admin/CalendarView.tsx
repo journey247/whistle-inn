@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useEffectEvent, useState } from 'react';
 import { getAdminToken } from "@/lib/adminToken";
 import { DayPicker, DateRange, DayClickEventHandler } from 'react-day-picker';
 import 'react-day-picker/dist/style.css';
@@ -56,10 +56,6 @@ export function CalendarView() {
     const [selectedDate, setSelectedDate] = useState<Date | undefined>();
     const [activeEvents, setActiveEvents] = useState<CalendarEvent[]>([]);
 
-    useEffect(() => {
-        fetchEvents();
-    }, []);
-
     const fetchEvents = async () => {
         setLoading(true);
         try {
@@ -77,6 +73,11 @@ export function CalendarView() {
             setLoading(false);
         }
     };
+
+    const loadOnOpen = useEffectEvent(() => { fetchEvents(); });
+    useEffect(() => {
+        loadOnOpen();
+    }, []);
 
     const handleBlockDates = async () => {
         if (!range?.from || !range?.to) return;
