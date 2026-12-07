@@ -256,9 +256,13 @@ function generateEmailContent(
             <li><strong>Booking:</strong> ${escapeHtml(data.checkInDate)} to ${escapeHtml(data.checkOutDate)}</li>
           </ul>
           <p>The booking is now confirmed and paid.</p>
+          <p style="padding:12px;background:#fff7e6;border-left:4px solid #b45309">
+            <strong>Block ${escapeHtml(data.checkInDate)} to ${escapeHtml(data.checkOutDate)} on Airbnb now.</strong>
+            Airbnb picks this booking up from the website calendar on its own schedule; until then those dates can still be booked there.
+          </p>
           <p><a href="${baseUrl}/admin">View in Admin Dashboard</a></p>
         `,
-        text: `Payment confirmed: $${data.amount} from ${data.customerName} for ${data.checkInDate} to ${data.checkOutDate}. View: ${baseUrl}/admin`
+        text: `Payment confirmed: $${data.amount} from ${data.customerName} for ${data.checkInDate} to ${data.checkOutDate}. BLOCK THESE DATES ON AIRBNB NOW. View: ${baseUrl}/admin`
       };
 
     case NotificationType.PAYMENT_FAILED:

@@ -209,3 +209,27 @@ export async function cancelExpiredPendingBookings(): Promise<number> {
         return 0;
     }
 }
+
+export type FreshCheck = 'refreshed' | 'timed-out' | 'failed';
+
+/**
+ * Re-read the Airbnb/VRBO feeds right before dates are sold or confirmed, so
+ * a channel booking made minutes ago is in the database for the conflict
+ * check. Feeds synced in the last minute are skipped (another request just
+ * did it). Never throws: if a feed is slow or down, the caller carries on with
+ * what it already has rather than turning every guest away.
+ */
+export async function refreshFeedsNow(timeoutMs = 8_000): Promise<FreshCheck> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+        const timedOut = new Promise<'timed-out'>((resolve) => { timer = setTimeout(() => resolve('timed-out'), timeoutMs); });
+        const result = await Promise.race([syncStaleFeeds(1).then(() => 'refreshed' as const), timedOut]);
+        if (result === 'timed-out') console.warn(`[iCal] Fresh check took over ${timeoutMs} ms; using the last sync`);
+        return result;
+    } catch (error) {
+        console.error('[iCal] Fresh check before booking failed; using the last sync:', error);
+        return 'failed';
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
