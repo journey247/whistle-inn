@@ -163,7 +163,7 @@ function CheckoutSwitch({ addToast }: { addToast: SharedProps["addToast"] }) {
                 {gate && (gate.switchedOn || gate.ready) && (
                     <button onClick={toggle} disabled={saving}
                         className={`shrink-0 px-3 py-2 rounded-xl text-xs font-semibold transition disabled:opacity-50 ${
-                            gate.switchedOn ? "border border-gray-200 text-gray-700 hover:bg-gray-50" : "bg-brand-gold text-white hover:bg-yellow-600"
+                            gate.switchedOn ? "border border-gray-200 text-gray-700 hover:bg-gray-50" : "bg-brand-gold text-slate-900 hover:bg-yellow-600"
                         }`}>
                         {saving ? <Loader2 className="w-4 h-4 animate-spin" aria-label="Saving" /> : gate.switchedOn ? "Pause" : "Turn on"}
                     </button>
@@ -273,7 +273,7 @@ function BookingDrawer({ booking, onClose, onStatusChange, onApprove, onDecline,
                     {/* Guest */}
                     <div className="flex items-center gap-3">
                         <div className="w-12 h-12 rounded-full bg-brand-gold/10 flex items-center justify-center shrink-0">
-                            <span className="text-brand-gold font-bold text-lg">{booking.guestName[0].toUpperCase()}</span>
+                            <span className="text-brand-gold-dark font-bold text-lg">{booking.guestName[0].toUpperCase()}</span>
                         </div>
                         <div>
                             <p className="font-semibold text-gray-900">{booking.guestName}</p>
@@ -318,7 +318,7 @@ function BookingDrawer({ booking, onClose, onStatusChange, onApprove, onDecline,
                     {/* Contact */}
                     <Card>
                         <Row icon={<Mail className="w-4 h-4 text-gray-400" />} label="Email"
-                            value={<a href={`mailto:${booking.email}`} className="text-brand-gold hover:underline">{booking.email}</a>} />
+                            value={<a href={`mailto:${booking.email}`} className="text-brand-gold-dark hover:underline">{booking.email}</a>} />
                     </Card>
 
                     {/* Notes */}
@@ -753,7 +753,7 @@ export function ReservationsView({ bookings: rawBookings, refreshData, dataLoadi
                     <button key={s} onClick={() => setFilter(s)}
                         className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition capitalize ${
                             filter === s
-                                ? "bg-brand-gold text-white shadow-sm"
+                                ? "bg-brand-gold text-slate-900 shadow-sm"
                                 : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
                         }`}>
                         {s} <span className="opacity-70">({counts[s]})</span>
@@ -779,7 +779,7 @@ export function ReservationsView({ bookings: rawBookings, refreshData, dataLoadi
                             >
                                 <div className="flex items-start gap-3">
                                     <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${isPast ? "bg-gray-100" : "bg-brand-gold/10"}`}>
-                                        <span className={`font-bold text-sm ${isPast ? "text-gray-400" : "text-brand-gold"}`}>
+                                        <span className={`font-bold text-sm ${isPast ? "text-gray-400" : "text-brand-gold-dark"}`}>
                                             {b.guestName[0].toUpperCase()}
                                         </span>
                                     </div>

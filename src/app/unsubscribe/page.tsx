@@ -65,7 +65,7 @@ export default function UnsubscribePage() {
     return (
         <main className="flex min-h-screen items-center justify-center bg-stone-50 px-4">
             <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg text-center">
-                <p className="text-sm font-semibold uppercase tracking-widest text-amber-600">{property.name}</p>
+                <p className="text-sm font-semibold uppercase tracking-widest text-amber-700">{property.name}</p>
                 <h1 className="mt-1 mb-4 text-2xl font-bold text-stone-900">Email preferences</h1>
                 <Suspense fallback={null}>
                     <UnsubscribeForm />

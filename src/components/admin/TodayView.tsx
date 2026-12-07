@@ -47,7 +47,7 @@ function BookingCard({ booking, label }: { booking: Booking; label: string }) {
     return (
         <div className="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 shadow-sm">
             <div className="w-10 h-10 rounded-full bg-brand-gold/10 flex items-center justify-center shrink-0">
-                <span className="text-brand-gold font-bold text-sm">{booking.guestName[0].toUpperCase()}</span>
+                <span className="text-brand-gold-dark font-bold text-sm">{booking.guestName[0].toUpperCase()}</span>
             </div>
             <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -177,7 +177,7 @@ export function TodayView({ bookings, analytics, refreshData, dataLoading, setTa
                     label="Active Now"
                     value={String(active.length)}
                     icon={<Home className="w-4 h-4" />}
-                    color="text-brand-gold"
+                    color="text-brand-gold-dark"
                     bg="bg-amber-50"
                 />
             </div>
@@ -215,7 +215,7 @@ export function TodayView({ bookings, analytics, refreshData, dataLoading, setTa
                         return (
                             <div key={b.id} className="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100">
                                 <div className="w-10 h-10 rounded-full bg-brand-gold/10 flex items-center justify-center shrink-0">
-                                    <span className="text-brand-gold font-bold text-sm">{b.guestName[0].toUpperCase()}</span>
+                                    <span className="text-brand-gold-dark font-bold text-sm">{b.guestName[0].toUpperCase()}</span>
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
@@ -259,7 +259,7 @@ function Section({ title, children, action }: { title: string; children: React.R
             <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
                 {action && (
-                    <button onClick={action.onClick} className="text-xs text-brand-gold font-medium flex items-center gap-0.5 hover:text-yellow-600">
+                    <button onClick={action.onClick} className="text-xs text-brand-gold-dark font-medium flex items-center gap-0.5 hover:text-yellow-800">
                         {action.label} <ArrowRight className="w-3 h-3" />
                     </button>
                 )}

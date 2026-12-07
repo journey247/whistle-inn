@@ -15,6 +15,8 @@ module.exports = {
             colors: {
                 'brand-green': '#2F4F4F', // Dark Slate Gray, fitting for "Sierra"
                 'brand-gold': '#DAA520', // Goldenrod, for a touch of luxury/warmth
+                // Gold for text on white/light backgrounds: 5.1:1 (WCAG AA). Bright gold is 2.2:1 there.
+                'brand-gold-dark': '#8B6914',
             },
             fontFamily: {
                 sans: ['var(--font-inter)'],

@@ -156,7 +156,7 @@ export function CalendarView() {
             <div className="bg-white p-6 rounded-xl border border-slate-100 shadow-sm w-full md:w-auto overflow-auto">
                 {loading ? (
                     <div className="flex justify-center p-12">
-                        <Loader2 className="w-8 h-8 animate-spin text-brand-gold" />
+                        <Loader2 className="w-8 h-8 animate-spin text-brand-gold-dark" />
                     </div>
                 ) : (
                     <DayPicker
@@ -203,7 +203,7 @@ export function CalendarView() {
                     <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-lg animate-in slide-in-from-right-4 ring-1 ring-slate-100">
                         <div className="flex justify-between items-start mb-6">
                             <h4 className="font-bold text-slate-900 flex items-center gap-2 text-lg">
-                                <Info className="w-5 h-5 text-brand-gold" />
+                                <Info className="w-5 h-5 text-brand-gold-dark" />
                                 {format(selectedDate, 'MMMM d, yyyy')}
                             </h4>
                             <button onClick={() => setSelectedDate(undefined)} className="p-1 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition">
@@ -255,7 +255,7 @@ export function CalendarView() {
                 {range?.from && !selectedDate && (
                     <div className="bg-slate-900 text-white p-6 rounded-xl border border-slate-800 shadow-xl animate-in slide-in-from-right-4">
                         <h4 className="font-bold mb-6 flex items-center gap-2 text-lg">
-                            <Lock className="w-5 h-5 text-brand-gold" />
+                            <Lock className="w-5 h-5 text-brand-gold-dark" />
                             Block Dates
                         </h4>
 

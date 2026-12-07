@@ -75,7 +75,7 @@ export function TwoFactorCard({ addToast, onEnabled }: { addToast: AddToast; onE
     });
 
     const input = "w-full px-3 py-2 rounded-xl border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-gold/50";
-    const button = "shrink-0 whitespace-nowrap px-4 py-2 rounded-xl bg-brand-gold text-white text-sm font-semibold hover:bg-yellow-600 transition disabled:opacity-50";
+    const button = "shrink-0 whitespace-nowrap px-4 py-2 rounded-xl bg-brand-gold text-slate-900 text-sm font-semibold hover:bg-yellow-600 transition disabled:opacity-50";
 
     return (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-3">
@@ -202,7 +202,7 @@ function AuditLogCard() {
                 {!loading && entries.length === 0 && <p className="py-2 text-xs text-gray-400">No activity yet.</p>}
             </div>
             {!done && entries.length > 0 && (
-                <button className="text-xs font-semibold text-brand-gold" disabled={loading}
+                <button className="text-xs font-semibold text-brand-gold-dark" disabled={loading}
                     onClick={() => load(entries[entries.length - 1].createdAt)}>Load older</button>
             )}
         </div>

@@ -30,9 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
         metadataBase: new URL(SITE_URL),
         title: SITE_TITLE,
         description: SITE_DESCRIPTION,
-        alternates: {
-            canonical: '/',
-        },
+        // No canonical here: it would be inherited by every page. The home page sets its own.
         openGraph: {
             type: 'website',
             siteName: property.name,

@@ -10,6 +10,7 @@ import { X, Calendar, Loader2, Users, Info, Tag, User, Home, BedDouble, Phone, W
 import { format } from "date-fns";
 import { useToast } from "@/components/ui/toast-context";
 import { useProperty } from '@/components/PropertyProvider';
+import { useModalA11y } from "@/lib/use-modal-a11y";
 
 // Payment happens on Stripe's own page, so Stripe.js is only here for Radar's
 // fraud signals. "pure" keeps it off the page until this is called.
@@ -82,6 +83,7 @@ function money(n: number): string {
 export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSlug = null }: BookingModalProps) {
     const property = useProperty();
     const { addToast } = useToast();
+    const dialogRef = useModalA11y(isOpen, onClose);
     const [range, setRange] = useState<DateRange | undefined>();
     const [loading, setLoading] = useState(false);
     const [bookedDates, setBookedDates] = useState<Date[]>([]);
@@ -404,19 +406,26 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                         transition={{ type: "spring", duration: 0.5 }}
                         className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
                     >
-                        <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-5xl lg:max-w-6xl max-h-[calc(100vh-3rem)] overflow-hidden flex flex-col">
+                        <div
+                            ref={dialogRef}
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="booking-modal-title"
+                            tabIndex={-1}
+                            className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-5xl lg:max-w-6xl max-h-[calc(100vh-3rem)] overflow-hidden flex flex-col focus:outline-none"
+                        >
                             {/* Header */}
                             <div className="p-4 sm:p-5 border-b border-gray-200 flex justify-between items-center bg-white backdrop-blur sticky top-0 z-10 rounded-t-2xl sm:rounded-t-3xl shadow-sm shrink-0">
                                 <div>
-                                    <h2 className="font-serif text-lg sm:text-xl md:text-2xl font-bold text-slate-900">{title}</h2>
+                                    <h2 id="booking-modal-title" className="font-serif text-lg sm:text-xl md:text-2xl font-bold text-slate-900">{title}</h2>
                                     <p className="text-xs sm:text-sm text-slate-600 font-medium">Select dates and guests</p>
                                 </div>
                                 <button
                                     onClick={onClose}
                                     className="p-2 hover:bg-gray-200 rounded-full transition-colors active:scale-95 touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
-                                    aria-label="Close booking modal"
+                                    aria-label="Close booking window"
                                 >
-                                    <X className="w-5 h-5 text-gray-500" />
+                                    <X className="w-5 h-5 text-gray-500" aria-hidden />
                                 </button>
                             </div>
 
@@ -425,7 +434,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                     <div className="flex items-center justify-center p-6 sm:p-12" role="status" aria-live="polite">
                                         <div className="max-w-md text-center">
                                             <div className="w-16 h-16 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto mb-5">
-                                                <Wrench className="w-8 h-8 text-brand-gold" />
+                                                <Wrench className="w-8 h-8 text-brand-gold-dark" />
                                             </div>
                                             <h3 className="font-serif text-2xl font-bold text-slate-900 mb-3">Online booking is down for maintenance</h3>
                                             <p className="text-slate-600 mb-6">
@@ -433,7 +442,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                             </p>
                                             <a
                                                 href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}
-                                                className="inline-flex items-center justify-center gap-2 bg-brand-gold hover:bg-yellow-600 text-white font-bold py-4 px-8 rounded-xl text-lg transition-colors min-h-[44px]"
+                                                className="inline-flex items-center justify-center gap-2 bg-brand-gold hover:bg-yellow-600 text-slate-900 font-bold py-4 px-8 rounded-xl text-lg transition-colors min-h-[44px]"
                                             >
                                                 <Phone className="w-5 h-5" />
                                                 {contact.phone}
@@ -454,7 +463,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                 ) : loadingAvailability ? (
                                     <div className="flex items-center justify-center p-12 sm:p-20">
                                         <div className="text-center">
-                                            <Loader2 className="w-10 h-10 animate-spin text-brand-gold mx-auto mb-4" />
+                                            <Loader2 className="w-10 h-10 animate-spin text-brand-gold-dark mx-auto mb-4" />
                                             <p className="text-slate-600 font-medium">Checking availability...</p>
                                         </div>
                                     </div>
@@ -778,7 +787,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                             <div className="flex justify-between items-end">
                                                                 <span className="font-serif font-bold text-xl text-slate-900">Total</span>
                                                                 <div className="text-right">
-                                                                    <span className="block font-bold text-2xl text-brand-gold">${money(quote.total)}</span>
+                                                                    <span className="block font-bold text-2xl text-brand-gold-dark">${money(quote.total)}</span>
                                                                     <span className="text-xs text-slate-600 block font-medium">
                                                                         {quote.tax?.totalTax ? "Includes occupancy tax & fees" : quote.tax?.exempt ? "Includes fees · long stays are tax-exempt" : "Includes fees"}
                                                                     </span>
@@ -839,7 +848,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                 <button
                                                     onClick={handleCheckout}
                                                     disabled={loading || !range?.from || !range?.to || !meetsMinimum || hasDateConflict || !!quote?.error || !guestName.trim() || !guestEmail.trim() || (hasHouseRules && !agreedToRules)}
-                                                    className="w-full bg-brand-gold hover:bg-yellow-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-white py-4 px-6 rounded-xl font-bold text-base transition-all transform active:scale-95 shadow-lg shadow-brand-gold/30 hover:shadow-xl hover:shadow-brand-gold/40 flex items-center justify-center gap-2"
+                                                    className="w-full bg-brand-gold hover:bg-yellow-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-slate-900 py-4 px-6 rounded-xl font-bold text-base transition-all transform active:scale-95 shadow-lg shadow-brand-gold/30 hover:shadow-xl hover:shadow-brand-gold/40 flex items-center justify-center gap-2"
                                                 >
                                                     {loading ? (
                                                         <>

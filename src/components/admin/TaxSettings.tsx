@@ -159,7 +159,7 @@ export function TaxSettingsCard({ addToast }: { addToast: AddToast }) {
             </label>
 
             <button onClick={onSave} disabled={saving}
-                className="w-full flex items-center justify-center gap-2 bg-brand-gold text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 transition disabled:opacity-50">
+                className="w-full flex items-center justify-center gap-2 bg-brand-gold text-slate-900 py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 transition disabled:opacity-50">
                 {saving ? <><RefreshCw className="w-3.5 h-3.5 animate-spin" /> Saving…</> : <><Save className="w-3.5 h-3.5" /> Save Tax Settings</>}
             </button>
 

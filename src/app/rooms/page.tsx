@@ -56,7 +56,7 @@ export default async function RoomsIndexPage() {
                 <div className="max-w-6xl mx-auto px-6 py-4">
                     <Link
                         href="/"
-                        className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand-gold transition-colors"
+                        className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand-gold-dark transition-colors"
                     >
                         <Home className="w-3.5 h-3.5" /> Back to {property.name}
                     </Link>
@@ -96,7 +96,7 @@ export default async function RoomsIndexPage() {
                                 />
                             </div>
                             <div className="p-5">
-                                <h2 className="font-serif text-xl font-bold text-slate-900 group-hover:text-brand-gold transition-colors">
+                                <h2 className="font-serif text-xl font-bold text-slate-900 group-hover:text-brand-gold-dark transition-colors">
                                     {room.title}
                                 </h2>
                                 <p className="flex items-center gap-2 mt-2 text-sm text-slate-500">
@@ -111,7 +111,7 @@ export default async function RoomsIndexPage() {
                                 <p className="mt-3 text-sm text-slate-600 line-clamp-3">
                                     {room.description}
                                 </p>
-                                <span className="inline-block mt-4 text-sm font-semibold text-brand-gold">
+                                <span className="inline-block mt-4 text-sm font-semibold text-brand-gold-dark">
                                     Read more &rarr;
                                 </span>
                             </div>

@@ -433,7 +433,7 @@ function RoomsStep({ profile, update, errors, addToast, roomRates, setRoomRates,
                         <label className="flex items-center gap-2 text-sm text-gray-700">
                             <input type="checkbox" checked={room.bookable}
                                 onChange={ev => setRoom(i, { bookable: ev.target.checked })}
-                                className="rounded border-gray-300 text-brand-gold focus:ring-brand-gold" />
+                                className="rounded border-gray-300 text-brand-gold-dark focus:ring-brand-gold" />
                             Guests can book this room on its own
                         </label>
 
@@ -444,7 +444,7 @@ function RoomsStep({ profile, update, errors, addToast, roomRates, setRoomRates,
                                 <NumberInput label="Sleeps" min={1} value={rate.maxGuests ?? ""} onChange={v => setRate(room.slug, { maxGuests: v === "" ? undefined : v })} />
                                 <label className="flex items-center gap-2 text-xs text-gray-600 pb-3">
                                     <input type="checkbox" checked={rate.isActive ?? true} onChange={ev => setRate(room.slug, { isActive: ev.target.checked })}
-                                        className="rounded border-gray-300 text-brand-gold focus:ring-brand-gold" />
+                                        className="rounded border-gray-300 text-brand-gold-dark focus:ring-brand-gold" />
                                     On sale now
                                 </label>
                             </div>
@@ -454,7 +454,7 @@ function RoomsStep({ profile, update, errors, addToast, roomRates, setRoomRates,
             })}
 
             <button type="button" onClick={addRoom}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl border-2 border-dashed border-gray-200 text-sm font-semibold text-gray-600 hover:border-brand-gold hover:text-brand-gold transition">
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl border-2 border-dashed border-gray-200 text-sm font-semibold text-gray-600 hover:border-brand-gold hover:text-brand-gold-dark transition">
                 <Plus className="w-4 h-4" /> Add a room
             </button>
         </div>
@@ -496,7 +496,7 @@ function PhotosStep({ profile, update, errors, addToast }: StepProps) {
                     );
                 })}
                 <button type="button" onClick={() => update(p => ({ ...p, heroImages: [...p.heroImages, { src: "", alt: "" }] }))}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-brand-gold hover:text-yellow-600">
+                    className="flex items-center gap-1.5 text-xs font-semibold text-brand-gold-dark hover:text-yellow-800">
                     <Plus className="w-3.5 h-3.5" /> Add a slide
                 </button>
             </div>
@@ -531,7 +531,7 @@ function PhotosStep({ profile, update, errors, addToast }: StepProps) {
                 })}
                 <button type="button"
                     onClick={() => update(p => ({ ...p, galleryImages: [...p.galleryImages, { src: "", alt: "", category: categories[0] ?? "" }] }))}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-brand-gold hover:text-yellow-600">
+                    className="flex items-center gap-1.5 text-xs font-semibold text-brand-gold-dark hover:text-yellow-800">
                     <Plus className="w-3.5 h-3.5" /> Add a photo
                 </button>
             </div>
@@ -614,7 +614,7 @@ function ReviewStep({ profile, errors, roomRates, onJump }: StepProps & {
                             {!c.ok && !c.required && <span className="ml-2 text-xs text-amber-700">recommended</span>}
                         </span>
                         {!c.ok && (
-                            <button type="button" onClick={() => onJump(c.step)} className="text-xs font-semibold text-brand-gold hover:text-yellow-600">
+                            <button type="button" onClick={() => onJump(c.step)} className="text-xs font-semibold text-brand-gold-dark hover:text-yellow-800">
                                 Fix
                             </button>
                         )}
@@ -679,7 +679,7 @@ export function PropertySetup({ addToast }: { addToast: AddToast }) {
         return (
             <div className={card}>
                 <p className="text-sm text-red-600">{loadError}</p>
-                <button onClick={load} className="text-xs font-semibold text-brand-gold">Try again</button>
+                <button onClick={load} className="text-xs font-semibold text-brand-gold-dark">Try again</button>
             </div>
         );
     }
@@ -784,7 +784,7 @@ export function PropertySetup({ addToast }: { addToast: AddToast }) {
                                 <li key={s.id}>
                                     <button type="button" onClick={() => goTo(s.id)} aria-current={active ? "step" : undefined}
                                         className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
-                                            active ? "bg-brand-gold text-white shadow-sm" : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
+                                            active ? "bg-brand-gold text-slate-900 shadow-sm" : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
                                         }`}>
                                         <span aria-hidden>{i + 1}.</span>
                                         <s.Icon className="w-3.5 h-3.5" />
@@ -814,13 +814,13 @@ export function PropertySetup({ addToast }: { addToast: AddToast }) {
                 </button>
                 {step === "review" ? (
                     <button type="button" onClick={() => save({ finish: true })} disabled={saving}
-                        className="flex items-center gap-2 bg-brand-gold text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 disabled:opacity-50">
+                        className="flex items-center gap-2 bg-brand-gold text-slate-900 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 disabled:opacity-50">
                         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                         {completedAt ? "Save" : "Finish setup"}
                     </button>
                 ) : (
                     <button type="button" onClick={() => save({ next: nextStep })} disabled={saving}
-                        className="flex items-center gap-2 bg-brand-gold text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 disabled:opacity-50">
+                        className="flex items-center gap-2 bg-brand-gold text-slate-900 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-yellow-500 disabled:opacity-50">
                         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                         Save and continue <ChevronRight className="w-4 h-4" />
                     </button>

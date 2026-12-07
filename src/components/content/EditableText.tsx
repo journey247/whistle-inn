@@ -130,7 +130,7 @@ export function EditableText({
                 {content[contentKey] || defaultValue}
             </Component>
 
-            <div className="absolute -top-3 -right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-brand-gold text-white p-1 rounded-full shadow-sm pointer-events-none">
+            <div className="absolute -top-3 -right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-brand-gold text-slate-900 p-1 rounded-full shadow-sm pointer-events-none">
                 <Pencil size={12} />
             </div>
         </div>
