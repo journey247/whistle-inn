@@ -91,7 +91,7 @@ const blocks = [
 
   { key: 'room_2_title', value: "Guest Room 1", label: "Guest Room 1 Title", section: 'Accommodations' },
   { key: 'room_2_beds', value: "1 Queen Bed", label: "Guest Room 1 Beds", section: 'Accommodations' },
-  { key: 'room_img_1', value: "/Bedroom2.avif", label: "Guest Room 1 Image", type: 'image', section: 'Accommodations' },
+  { key: 'room_img_1', value: "/Bedroom4.webp", label: "Guest Room 1 Image", type: 'image', section: 'Accommodations' },
 
   { key: 'room_3_title', value: "Family Room", label: "Family Room Title", section: 'Accommodations' },
   { key: 'room_3_beds', value: "1 Queen, 1 Double", label: "Family Room Beds", section: 'Accommodations' },
@@ -99,11 +99,11 @@ const blocks = [
 
   { key: 'room_4_title', value: "Guest Room 2", label: "Guest Room 2 Title", section: 'Accommodations' },
   { key: 'room_4_beds', value: "1 Queen Bed", label: "Guest Room 2 Beds", section: 'Accommodations' },
-  { key: 'room_img_3', value: "/Bedroom4.webp", label: "Guest Room 2 Image", type: 'image', section: 'Accommodations' },
+  { key: 'room_img_3', value: "/Bedroom5.webp", label: "Guest Room 2 Image", type: 'image', section: 'Accommodations' },
 
   { key: 'room_5_title', value: "Guest Room 3", label: "Guest Room 3 Title", section: 'Accommodations' },
   { key: 'room_5_beds', value: "1 Queen Bed", label: "Guest Room 3 Beds", section: 'Accommodations' },
-  { key: 'room_img_4', value: "/Bedroom5.webp", label: "Guest Room 3 Image", type: 'image', section: 'Accommodations' },
+  { key: 'room_img_4', value: "/Bedroom2.avif", label: "Guest Room 3 Image", type: 'image', section: 'Accommodations' },
 
   { key: 'room_6_title', value: "Living Space", label: "Living Space Title", section: 'Accommodations' },
   { key: 'room_6_beds', value: "Sofa Bed Available", label: "Living Space Beds", section: 'Accommodations' },

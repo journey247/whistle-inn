@@ -157,7 +157,7 @@ async function main() {
 
         { key: "room_2_title", label: "Room 2 Title", value: "Guest Room 1", type: "text", category: "Home", section: "Rooms" },
         { key: "room_2_beds", label: "Room 2 Beds", value: "1 Queen Bed", type: "text", category: "Home", section: "Rooms" },
-        { key: "room_2_img", label: "Room 2 Image", value: "/Bedroom2.avif", type: "image_url", category: "Home", section: "Rooms" },
+        { key: "room_2_img", label: "Room 2 Image", value: "/Bedroom4.webp", type: "image_url", category: "Home", section: "Rooms" },
 
         { key: "room_3_title", label: "Room 3 Title", value: "Family Room", type: "text", category: "Home", section: "Rooms" },
         { key: "room_3_beds", label: "Room 3 Beds", value: "1 Queen, 1 Double", type: "text", category: "Home", section: "Rooms" },
@@ -165,11 +165,11 @@ async function main() {
 
         { key: "room_4_title", label: "Room 4 Title", value: "Guest Room 2", type: "text", category: "Home", section: "Rooms" },
         { key: "room_4_beds", label: "Room 4 Beds", value: "1 Queen Bed", type: "text", category: "Home", section: "Rooms" },
-        { key: "room_4_img", label: "Room 4 Image", value: "/Bedroom4.webp", type: "image_url", category: "Home", section: "Rooms" },
+        { key: "room_4_img", label: "Room 4 Image", value: "/Bedroom5.webp", type: "image_url", category: "Home", section: "Rooms" },
 
         { key: "room_5_title", label: "Room 5 Title", value: "Guest Room 3", type: "text", category: "Home", section: "Rooms" },
         { key: "room_5_beds", label: "Room 5 Beds", value: "1 Queen Bed", type: "text", category: "Home", section: "Rooms" },
-        { key: "room_5_img", label: "Room 5 Image", value: "/Bedroom5.webp", type: "image_url", category: "Home", section: "Rooms" },
+        { key: "room_5_img", label: "Room 5 Image", value: "/Bedroom2.avif", type: "image_url", category: "Home", section: "Rooms" },
 
         { key: "room_6_title", label: "Room 6 Title", value: "Living Space", type: "text", category: "Home", section: "Rooms" },
         { key: "room_6_beds", label: "Room 6 Beds", value: "Sofa Bed Available", type: "text", category: "Home", section: "Rooms" },
