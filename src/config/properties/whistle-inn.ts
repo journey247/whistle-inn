@@ -140,7 +140,7 @@ export const whistleInn: PropertyConfig = {
             descKey: 'room_2_desc',
             defaultTitle: 'The Tree House Room',
             defaultBeds: '1 Queen Bed',
-            defaultImage: '/Bedroom2.avif',
+            defaultImage: '/Bedroom4.webp',
             defaultSummary:
                 'A quiet queen room set among the pines, with the feel of a tree house and the light to match.',
             ogImage: '/og-rooms/tree-house-room.jpg',
@@ -176,7 +176,7 @@ export const whistleInn: PropertyConfig = {
             descKey: 'room_4_desc',
             defaultTitle: 'Starlit Sky Room',
             defaultBeds: '1 Queen Bed',
-            defaultImage: '/Bedroom4.webp',
+            defaultImage: '/Bedroom5.webp',
             defaultSummary:
                 'A restful queen room named for the Sierra night sky, far enough from town that the stars actually show.',
             ogImage: '/og-rooms/starlit-sky-room.jpg',
@@ -194,7 +194,7 @@ export const whistleInn: PropertyConfig = {
             descKey: 'room_5_desc',
             defaultTitle: 'Breakmans Suite',
             defaultBeds: '1 Queen Bed',
-            defaultImage: '/Bedroom5.webp',
+            defaultImage: '/Bedroom2.avif',
             defaultSummary:
                 'A comfortable queen room with a warm, understated feel — an easy place to land at the end of a long day outdoors.',
             ogImage: '/og-rooms/breakmans-suite.jpg',
