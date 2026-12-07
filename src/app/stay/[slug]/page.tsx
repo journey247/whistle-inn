@@ -32,7 +32,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
             title: guide.metaTitle,
             description: guide.metaDescription,
             url,
-            images: [{ url: guide.image, alt: guide.imageAlt }],
+            // JPG, 1200×630: some link previews skip WebP. The page itself keeps the WebP.
+            images: [{ url: `/og-stay/${guide.slug}.jpg`, width: 1200, height: 630, alt: guide.imageAlt }],
         },
     };
 }

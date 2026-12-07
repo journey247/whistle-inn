@@ -11,7 +11,7 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
     const property = await getProperty();
-    const TITLE = `Rooms — ${property.name}`;
+    const TITLE = `Rooms in ${property.address.locality}, ${property.address.region} | ${property.name}`;
     const DESCRIPTION = property.roomsDescription;
 
     return {

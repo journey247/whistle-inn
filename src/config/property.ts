@@ -66,6 +66,11 @@ export type PropertyConfig = {
     };
     /** Which of Airbnb's standard cancellation tiers applies (see lib/cancellationPolicy). */
     cancellation: { tier: 'flexible' | 'moderate' | 'limited' | 'firm' };
+    /**
+     * The same business elsewhere, for search engines (schema.org sameAs /
+     * hasMap). Only real, checked URLs; leave out what doesn't exist.
+     */
+    links?: { googleMaps?: string; airbnb?: string };
     heroImages: { src: string; alt: string; attribution?: string }[];
     galleryImages: { src: string; alt: string; category: string }[];
     /** Rooms in display order; see src/lib/rooms.ts for the fields. */

@@ -2,7 +2,8 @@
 import { prisma } from "@/lib/prisma";
 import { jsonLdString } from '@/lib/request-helpers';
 import PageClient from "@/components/PageClient";
-import { SITE_URL } from '@/config/property';
+import { PROPERTY_DEFAULTS, SITE_URL } from '@/config/property';
+import { getWholeHouseRates } from '@/lib/pricing-server';
 import { getProperty } from '@/lib/property';
 import { getBookingStatus } from '@/lib/checkout-settings';
 import { photoSrc } from '@/lib/photos';
@@ -42,7 +43,9 @@ async function getContent() {
  *
  * `geo` is still omitted rather than guessed; add the real lat/long when known.
  */
-function lodgingJsonLd(property: Property) {
+function lodgingJsonLd(property: Property, priceRange: string | null) {
+    const links = PROPERTY_DEFAULTS.links ?? {};
+    const sameAs = [links.airbnb].filter((u): u is string => Boolean(u));
     return {
         '@context': 'https://schema.org',
         '@type': 'LodgingBusiness',
@@ -59,6 +62,9 @@ function lodgingJsonLd(property: Property) {
             postalCode: property.address.postalCode,
             addressCountry: property.address.country,
         },
+        ...(links.googleMaps && { hasMap: links.googleMaps }),
+        ...(sameAs.length > 0 && { sameAs }),
+        ...(priceRange && { priceRange }),
         checkinTime: property.checkinTime,
         checkoutTime: property.checkoutTime,
         // Add `petsAllowed` once confirmed.
@@ -69,14 +75,30 @@ function lodgingJsonLd(property: Property) {
     };
 }
 
+/** "$110–$650" from today's cheapest room night to the whole house's weekend night; null if unreadable. */
+async function getPriceRange(): Promise<string | null> {
+    try {
+        const [rooms, house] = await Promise.all([
+            prisma.room.findMany({ where: { isActive: true }, select: { weekdayPrice: true, weekendPrice: true } }),
+            getWholeHouseRates(),
+        ]);
+        const nights = [...rooms.flatMap(r => [r.weekdayPrice, r.weekendPrice]), house.weekday, house.weekend]
+            .filter(n => Number.isFinite(n) && n > 0);
+        if (nights.length === 0) return null;
+        return `$${Math.min(...nights)}–$${Math.max(...nights)}`;
+    } catch {
+        return null;
+    }
+}
+
 export default async function Page() {
-    const [content, property, bookingStatus] = await Promise.all([getContent(), getProperty(), getBookingStatus()]);
+    const [content, property, bookingStatus, priceRange] = await Promise.all([getContent(), getProperty(), getBookingStatus(), getPriceRange()]);
 
     return (
         <>
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: jsonLdString(lodgingJsonLd(property)) }}
+                dangerouslySetInnerHTML={{ __html: jsonLdString(lodgingJsonLd(property, priceRange)) }}
             />
             <PageClient content={content} bookingStatus={bookingStatus} />
         </>

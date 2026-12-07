@@ -1,6 +1,6 @@
 import type { PropertyConfig } from '../property';
 
-const name = 'Whistle Inn';
+const name = 'The Whistle Inn';
 const propertyType = 'Victorian Farmhouse';
 
 export const whistleInn: PropertyConfig = {
@@ -48,6 +48,12 @@ export const whistleInn: PropertyConfig = {
 
     // Same as the Airbnb listing: Moderate (confirmed by the owner 2026-12-07).
     cancellation: { tier: 'moderate' },
+    links: {
+        // Google Business Profile place ID (verified to open this listing on Maps, 2026-12-04).
+        googleMaps: 'https://www.google.com/maps/search/?api=1&query=The+Whistle+Inn&query_place_id=ChIJ_-pZiWafm4ARgOHFeW4xjqM',
+        // From the Airbnb calendar feed's listing ID; the page answered 200 on 2026-12-07.
+        airbnb: 'https://www.airbnb.com/rooms/1607609855266314651',
+    },
 
     // Photos live in /public. New owners' photos go in /public/properties/<id>/.
     heroImages: [

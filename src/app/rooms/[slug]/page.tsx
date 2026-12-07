@@ -49,7 +49,7 @@ export async function generateMetadata(
 
     // Trim long-form copy down to a usable meta description.
     const description = room.description.replace(/\s+/g, ' ').slice(0, 155).trim();
-    const title = `${room.title} — ${property.name}`;
+    const title = `${room.title} | ${property.name}, ${property.address.locality} ${property.address.region}`;
 
     return {
         title,
