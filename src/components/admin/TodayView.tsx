@@ -5,7 +5,7 @@ import { formatStayDate } from "@/lib/stay-dates";
 import {
     ArrowRight, LogOut as CheckOutIcon, LogIn as CheckInIcon,
     CalendarDays, DollarSign, Home, TrendingUp, RefreshCw,
-    AlertCircle, Clock, CheckCircle
+    AlertCircle, Clock, CheckCircle, Mail
 } from "lucide-react";
 
 type Props = SharedProps & { setTab: (t: any) => void };
@@ -68,18 +68,25 @@ export function TodayView({ bookings, analytics, refreshData, dataLoading, setTa
         const d = new Date(); d.setHours(0,0,0,0); return d;
     }, []);
 
-    const { checkIns, checkOuts, active, upcoming, pendingCount } = useMemo(() => {
+    const { checkIns, checkOuts, active, upcoming, pendingCount, requestCount } = useMemo(() => {
         const todayStr = today.toISOString().split("T")[0];
         const checkIns:  Booking[] = [];
         const checkOuts: Booking[] = [];
         const active:    Booking[] = [];
         const upcoming:  Booking[] = [];
         let pendingCount = 0;
+        let requestCount = 0;
 
         for (const b of bookings) {
             // Requests aren't on the calendar until approved; the
-            // Reservations tab lists them separately.
-            if (b.status === "cancelled" || b.status === "requested") continue;
+            // Reservations tab lists them separately. They are counted here
+            // so the owner sees one is waiting without opening that tab.
+            // A request whose check-in has passed can no longer be approved.
+            if (b.status === "requested") {
+                if (b.startDate.split("T")[0] >= todayStr) requestCount++;
+                continue;
+            }
+            if (b.status === "cancelled") continue;
             if (b.status === "pending") pendingCount++;
             const start = b.startDate.split("T")[0];
             const end   = b.endDate.split("T")[0];
@@ -89,7 +96,7 @@ export function TodayView({ bookings, analytics, refreshData, dataLoading, setTa
             if (start > todayStr) upcoming.push(b);
         }
         upcoming.sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
-        return { checkIns, checkOuts, active, upcoming: upcoming.slice(0, 5), pendingCount };
+        return { checkIns, checkOuts, active, upcoming: upcoming.slice(0, 5), pendingCount, requestCount };
     }, [bookings, today]);
 
     const todayName = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
@@ -136,6 +143,25 @@ export function TodayView({ bookings, analytics, refreshData, dataLoading, setTa
                     </p>
                 </div>
             </div>
+
+            {/* Booking requests waiting for the owner's answer */}
+            {requestCount > 0 && (
+                <button
+                    onClick={() => setTab("reservations")}
+                    className="w-full text-left bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-center gap-3 hover:bg-blue-100 transition"
+                >
+                    <Mail className="w-4 h-4 text-blue-700 shrink-0" />
+                    <span className="text-sm text-blue-900 flex-1">
+                        <span className="font-semibold">
+                            {requestCount} booking request{requestCount > 1 ? "s" : ""}
+                        </span>{" "}
+                        waiting for your answer
+                    </span>
+                    <span className="text-xs font-semibold text-blue-800 flex items-center gap-1 shrink-0">
+                        Review <ArrowRight className="w-3 h-3" />
+                    </span>
+                </button>
+            )}
 
             {/* Pending alert */}
             {pendingCount > 0 && (
