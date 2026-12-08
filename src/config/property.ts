@@ -71,6 +71,11 @@ export type PropertyConfig = {
      * hasMap). Only real, checked URLs; leave out what doesn't exist.
      */
     links?: { googleMaps?: string; airbnb?: string };
+    /**
+     * schema.org business type in the structured data search engines read.
+     * Match the category on the Google Business Profile. Default LodgingBusiness.
+     */
+    schemaType?: 'LodgingBusiness' | 'BedAndBreakfast';
     heroImages: { src: string; alt: string; attribution?: string }[];
     galleryImages: { src: string; alt: string; category: string }[];
     /** Rooms in display order; see src/lib/rooms.ts for the fields. */

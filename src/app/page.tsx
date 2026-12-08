@@ -48,7 +48,7 @@ function lodgingJsonLd(property: Property, priceRange: string | null) {
     const sameAs = [links.airbnb].filter((u): u is string => Boolean(u));
     return {
         '@context': 'https://schema.org',
-        '@type': 'LodgingBusiness',
+        '@type': PROPERTY_DEFAULTS.schemaType ?? 'LodgingBusiness',
         name: property.name,
         description: property.description,
         url: SITE_URL,

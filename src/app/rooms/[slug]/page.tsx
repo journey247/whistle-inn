@@ -12,7 +12,7 @@ import { RoomBookingCta } from '@/components/RoomBookingCta';
 import { AmenityList } from '@/components/AmenityList';
 import { CancellationTimeline } from '@/components/CancellationTimeline';
 import { TIERS, policyHeadline } from '@/lib/cancellationPolicy';
-import { SITE_URL } from '@/config/property';
+import { PROPERTY_DEFAULTS, SITE_URL } from '@/config/property';
 
 // Match the homepage: rebuild at most once a minute so edits made in the admin
 // panel appear without turning every visit into a server render.
@@ -113,7 +113,7 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
               }
             : {}),
         containedInPlace: {
-            '@type': 'LodgingBusiness',
+            '@type': PROPERTY_DEFAULTS.schemaType ?? 'LodgingBusiness',
             name: property.name,
             url: SITE_URL,
         },
