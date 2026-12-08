@@ -76,6 +76,11 @@ export type PropertyConfig = {
      * Match the category on the Google Business Profile. Default LodgingBusiness.
      */
     schemaType?: 'LodgingBusiness' | 'BedAndBreakfast';
+    /**
+     * Map pin for structured data (schema.org geo). Copy it from the Google
+     * Business Profile pin so the site and the listing point at the same spot.
+     */
+    geo?: { latitude: number; longitude: number };
     heroImages: { src: string; alt: string; attribution?: string }[];
     galleryImages: { src: string; alt: string; category: string }[];
     /** Rooms in display order; see src/lib/rooms.ts for the fields. */
