@@ -205,7 +205,7 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
                 <section aria-labelledby="room-cancellation-heading" className="mt-10 p-5 bg-white border border-slate-200 rounded-xl">
                     <h2 id="room-cancellation-heading" className="font-serif text-xl font-bold text-slate-900 mb-1">Cancellation policy</h2>
                     <p className="text-slate-700 mb-4">
-                        {TIERS[property.cancellation.tier].label} — {policyHeadline(property.cancellation)}, the same terms as Airbnb&rsquo;s {TIERS[property.cancellation.tier].label} policy.
+                        {TIERS[property.cancellation.tier].label} — {policyHeadline(property.cancellation)}, {TIERS[property.cancellation.tier].airbnbNote}.
                     </p>
                     <CancellationTimeline policy={property.cancellation} />
                     <Link href="/cancellation-policy" className="inline-block mt-4 text-sm font-semibold underline text-slate-900">Full cancellation policy</Link>

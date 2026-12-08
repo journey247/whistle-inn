@@ -65,7 +65,7 @@ export type PropertyConfig = {
         roomMinimumNights: number;
     };
     /** Which of Airbnb's standard cancellation tiers applies (see lib/cancellationPolicy). */
-    cancellation: { tier: 'flexible' | 'moderate' | 'limited' | 'firm' };
+    cancellation: { tier: 'flexible' | 'flexible48' | 'moderate' | 'limited' | 'firm' };
     /**
      * The same business elsewhere, for search engines (schema.org sameAs /
      * hasMap). Only real, checked URLs; leave out what doesn't exist.

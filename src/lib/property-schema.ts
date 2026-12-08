@@ -105,7 +105,7 @@ export const profileRoomSchema = z.object({
     ogImage: imageSrc.optional(),
 });
 
-export const CANCELLATION_TIERS = ['flexible', 'moderate', 'limited', 'firm'] as const;
+export const CANCELLATION_TIERS = ['flexible', 'flexible48', 'moderate', 'limited', 'firm'] as const;
 export type CancellationTier = (typeof CANCELLATION_TIERS)[number];
 
 /**

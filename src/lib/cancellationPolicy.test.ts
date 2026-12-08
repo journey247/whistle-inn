@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-    calculateRefund, policyHeadline, policyTimeline, policySentence, policyEmailBlock, nightsBetween, type PaidBreakdown,
+    TIERS, calculateRefund, policyHeadline, policyTimeline, policySentence, policyEmailBlock, nightsBetween, type PaidBreakdown,
 } from './cancellationPolicy';
 import type { CancellationTier } from './property-schema';
 
@@ -103,10 +103,29 @@ describe('money edges', () => {
 });
 
 describe('what guests read', () => {
+    const early = new Date('2026-11-01T12:00:00Z');
     it('dates the timeline from check-in', () => {
-        expect(policyHeadline({ tier: 'moderate' }, checkIn)).toBe('Free cancellation before Dec 15 · Partial refund before Dec 20');
-        expect(policyHeadline({ tier: 'firm' }, checkIn)).toBe('Free cancellation before Nov 20 · Partial refund before Dec 13');
-        expect(policyTimeline({ tier: 'moderate' }, checkIn).map(s => s.when)).toEqual(['Before Dec 15', 'From Dec 15']);
+        expect(policyHeadline({ tier: 'moderate' }, checkIn, early)).toBe('Free cancellation before Dec 15 · Partial refund before Dec 20');
+        expect(policyHeadline({ tier: 'firm' }, checkIn, early)).toBe('Free cancellation before Nov 20 · Partial refund before Dec 13');
+        expect(policyTimeline({ tier: 'moderate' }, checkIn, early).map(s => s.when)).toEqual(['Before Dec 15', 'From Dec 15']);
+    });
+    it('never offers a deadline that has already passed', () => {
+        const dec17 = new Date('2026-12-17T15:00:00Z'); // 3 days before a Dec 20 check-in
+        expect(policyHeadline({ tier: 'moderate' }, checkIn, dec17)).toBe('Partial refund if cancelled before Dec 20');
+        expect(policyTimeline({ tier: 'moderate' }, checkIn, dec17).map(s => s.when)).toEqual(['Until check-in (Dec 20)']);
+
+        const dec01 = new Date('2026-12-01T15:00:00Z'); // firm: free window closed Nov 20
+        expect(policyHeadline({ tier: 'firm' }, checkIn, dec01)).toBe('Partial refund if cancelled before Dec 13');
+        expect(policyTimeline({ tier: 'firm' }, checkIn, dec01).map(s => s.when)).toEqual(['Until Dec 13', 'From Dec 13']);
+
+        expect(policyHeadline({ tier: 'firm' }, checkIn, dec17)).toMatch(/^Nights are non-refundable/);
+        expect(policyTimeline({ tier: 'firm' }, checkIn, dec17).map(s => s.title)).toEqual(['No refund of nights']);
+    });
+    it('switches over on the deadline day itself', () => {
+        const dec15 = new Date('2026-12-15T00:00:00Z');
+        expect(policyTimeline({ tier: 'moderate' }, checkIn, dec15).map(s => s.title)).toEqual(['Partial refund']);
+        expect(policyTimeline({ tier: 'moderate' }, checkIn, new Date(dec15.getTime() - 1)).map(s => s.title))
+            .toEqual(['Full refund', 'Partial refund']);
     });
     it('speaks in days when there is no date', () => {
         expect(policyHeadline({ tier: 'moderate' })).toBe('Free cancellation until 5 days before check-in');
@@ -116,11 +135,34 @@ describe('what guests read', () => {
     });
     it('names the tier in emails', () => {
         expect(policySentence({ tier: 'moderate' })).toMatch(/^Moderate cancellation policy: full refund if cancelled at least 5 days before check-in\./);
-        const block = policyEmailBlock({ tier: 'moderate' }, checkIn, 'https://example.com');
+        const block = policyEmailBlock({ tier: 'moderate' }, checkIn, 'https://example.com', early);
         expect(block).toContain('Before Dec 15');
         expect(block).toContain('https://example.com/cancellation-policy');
     });
     it('counts nights between stay dates', () => {
         expect(nightsBetween(checkIn, new Date('2026-12-24T00:00:00Z'))).toBe(4);
+    });
+});
+
+describe('Flexible (48 hours)', () => {
+    const p = { tier: 'flexible48' as const };
+    const dec10 = new Date('2026-12-10T00:00:00Z');
+    // One room, one night, $110 + 8% tax, no cleaning fee: the Dec 7 cancellation that got nothing back under Moderate.
+    const oneNight: PaidBreakdown = { total: 118.8, nights: 1, cleaningFee: 0, poolHeatFee: 0, tax: 8.8, taxableAmount: 110 };
+    const booked = new Date('2026-12-07T23:50:18Z');
+    it('refunds everything when cancelled 48+ hours before check-in', () => {
+        const r = calculateRefund(oneNight, dec10, booked, new Date('2026-12-07T23:55:00Z'), p);
+        expect(r.tier).toBe('full');
+        expect(r.refundAmount).toBe(118.8);
+    });
+    it('keeps the first night inside 48 hours', () => {
+        const r = calculateRefund(paid, checkIn, new Date('2026-11-01T00:00:00Z'), new Date('2026-12-18T12:00:00Z'), p);
+        // 4 nights at $200: keep 1 night ($200) + its tax ($20). Paid $1,045.
+        expect(r.refundAmount).toBe(825);
+    });
+    it('reads 48 hours, not 2 days, and does not claim to be an Airbnb tier', () => {
+        expect(policyHeadline(p)).toBe('Free cancellation until 48 hours before check-in');
+        expect(policyTimeline(p, dec10, booked).map(s => s.when)).toEqual(['Before Dec 8', 'From Dec 8']);
+        expect(TIERS.flexible48.airbnbNote).toMatch(/48 hours instead of 24/);
     });
 });
