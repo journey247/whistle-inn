@@ -41,7 +41,7 @@ async function getContent() {
  * cross-checks it against what is visible on the page — so keep this in step
  * with the contact details shown in the footer.
  *
- * `geo` is still omitted rather than guessed; add the real lat/long when known.
+ * `geo` comes from the Google Business Profile pin (config), so both agree.
  */
 function lodgingJsonLd(property: Property, priceRange: string | null) {
     const links = PROPERTY_DEFAULTS.links ?? {};
@@ -62,6 +62,9 @@ function lodgingJsonLd(property: Property, priceRange: string | null) {
             postalCode: property.address.postalCode,
             addressCountry: property.address.country,
         },
+        ...(PROPERTY_DEFAULTS.geo && {
+            geo: { '@type': 'GeoCoordinates', ...PROPERTY_DEFAULTS.geo },
+        }),
         ...(links.googleMaps && { hasMap: links.googleMaps }),
         ...(sameAs.length > 0 && { sameAs }),
         ...(priceRange && { priceRange }),

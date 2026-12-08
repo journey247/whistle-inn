@@ -6,7 +6,7 @@ const propertyType = 'Victorian Farmhouse';
 export const whistleInn: PropertyConfig = {
     id: 'whistle-inn',
     name,
-    brandLine: 'Whistle Inn Private Getaway',
+    brandLine: 'The Whistle Inn · Alta, CA',
     siteUrl: 'https://thewhistleinn.com',
     title: 'Whistle Inn — Private Getaway in the Sierra',
     description:
@@ -21,7 +21,7 @@ export const whistleInn: PropertyConfig = {
     phone: '(530) 448-6242',
     phoneE164: '+15304486242',
     address: {
-        street: '33800 Alta Bonny Nook Rd',
+        street: '33800 Alta Bonnynook Rd',
         locality: 'Alta',
         region: 'CA',
         postalCode: '95701',
@@ -50,6 +50,8 @@ export const whistleInn: PropertyConfig = {
     cancellation: { tier: 'moderate' },
     // Google Business Profile category is "Bed and breakfast" (owner, 2026-12-08).
     schemaType: 'BedAndBreakfast',
+    // The Google Business Profile pin, read from its Maps page (2026-12-08).
+    geo: { latitude: 39.2069105, longitude: -120.8128816 },
     links: {
         // Google Business Profile place ID (verified to open this listing on Maps, 2026-12-04).
         googleMaps: 'https://www.google.com/maps/search/?api=1&query=The+Whistle+Inn&query_place_id=ChIJ_-pZiWafm4ARgOHFeW4xjqM',

@@ -322,7 +322,7 @@ export function buildProperty(
     };
 }
 
-/** "33800 Alta Bonny Nook Rd, Alta, CA 95701" */
+/** "33800 Alta Bonnynook Rd, Alta, CA 95701" */
 export function formatAddress(a: PropertyProfile['address']): string {
     return `${a.street}, ${a.locality}, ${a.region} ${a.postalCode}`;
 }
