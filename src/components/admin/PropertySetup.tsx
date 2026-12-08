@@ -327,7 +327,7 @@ function StayStep({ profile, update, errors }: StepProps) {
             <div className={card}>
                 <h3 className="font-semibold text-sm text-gray-900" id="cancellation-policy-heading">Cancellation policy</h3>
                 <p className="text-xs text-gray-600">
-                    Pick the same one as your Airbnb listing. Guests see it before they book, on the{" "}
+                    Pick the same one as your Airbnb listing (Flexible (48 hours) is not an Airbnb option). Guests see it before they book, on the{" "}
                     <a href="/cancellation-policy" target="_blank" rel="noopener" className="underline font-medium text-gray-800">cancellation policy page</a>
                     {" "}and in their confirmation email. Refunds follow it automatically. Every choice also gives a full refund within 24 hours of booking if check-in is at least 7 days away.
                 </p>

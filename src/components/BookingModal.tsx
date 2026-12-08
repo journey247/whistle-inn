@@ -578,6 +578,9 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                     `}</style>
                                                     <DayPicker
                                                         mode="range"
+                                                        // A stay is at least one night: the first click is
+                                                        // check-in only, not a same-day check-in and check-out.
+                                                        min={1}
                                                         selected={range}
                                                         onSelect={setRange}
                                                         disabled={[
@@ -898,6 +901,11 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                 {range?.from && range?.to && meetsMinimum && guestName.trim() && guestEmail.trim() && hasHouseRules && !agreedToRules && (
                                                     <p className="text-center text-xs text-amber-800 font-medium">
                                                         ↑ Tick the box to agree to the house rules
+                                                    </p>
+                                                )}
+                                                {range?.from && (!range.to || range.to.getTime() === range.from.getTime()) && (
+                                                    <p className="text-center text-xs text-amber-800 font-medium" role="status">
+                                                        ↑ Now pick your check-out date on the calendar
                                                     </p>
                                                 )}
                                                 {!range?.from && (

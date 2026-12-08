@@ -32,7 +32,7 @@ export default async function CancellationPolicyPage() {
             <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 text-slate-800 leading-relaxed">
                 <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 font-serif mb-2">Cancellation policy</h1>
                 <p className="mb-8 text-slate-700">
-                    These are Airbnb&rsquo;s standard {tier.label} terms, so they work the same way as when you book on Airbnb.
+                    {tier.label}: {tier.airbnbNote}, so it works the way guests expect from Airbnb.
                 </p>
 
                 <section aria-labelledby="timeline-heading" className="p-5 bg-white border border-slate-200 rounded-xl mb-8">

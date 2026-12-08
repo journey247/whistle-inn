@@ -8,6 +8,8 @@
  *
  *  Flexible  full refund until 1 day before check-in; after that the host
  *            keeps 1 night (plus nights already stayed).
+ *  Flexible (48 hours)  not an Airbnb tier: Flexible with a 2-day window
+ *            (owner's choice, 2026-12-07).
  *  Moderate  full refund until 5 days before check-in; after that the host
  *            keeps 1 night plus 50% of the other unspent nights.
  *  Limited   full refund until 14 days before; 50% of nights back from 7–14
@@ -62,6 +64,8 @@ interface TierRules {
   late: (daysUntilCheckIn: number) => { keepNights: 'one' | 'oneAndHalf' | 'half' | 'all' };
   /** One line for the owner's picker. */
   ownerHint: string;
+  /** How it compares with Airbnb, for guests. */
+  airbnbNote: string;
 }
 
 const GRACE_HOURS = 24;
@@ -73,35 +77,47 @@ export const TIERS: Record<CancellationTier, TierRules> = {
     fullRefundDays: 1,
     late: () => ({ keepNights: 'one' }),
     ownerHint: 'Full refund until 1 day before check-in. After that, the first night is not refunded.',
+    airbnbNote: 'the same terms as Airbnb’s Flexible policy',
+  },
+  flexible48: {
+    label: 'Flexible (48 hours)',
+    fullRefundDays: 2,
+    late: () => ({ keepNights: 'one' }),
+    ownerHint: 'Full refund until 48 hours before check-in. After that, the first night is not refunded.',
+    airbnbNote: 'like Airbnb’s Flexible policy, with 48 hours instead of 24',
   },
   moderate: {
     label: 'Moderate',
     fullRefundDays: 5,
     late: () => ({ keepNights: 'oneAndHalf' }),
     ownerHint: 'Full refund until 5 days before check-in. After that, the first night and half of the other nights are not refunded.',
+    airbnbNote: 'the same terms as Airbnb’s Moderate policy',
   },
   limited: {
     label: 'Limited',
     fullRefundDays: 14,
     late: (d) => ({ keepNights: d >= 7 ? 'half' : 'all' }),
     ownerHint: 'Full refund until 14 days before check-in. 50% of nights back from 7 to 14 days. No refund of nights under 7 days.',
+    airbnbNote: 'the same terms as Airbnb’s Limited policy',
   },
   firm: {
     label: 'Firm',
     fullRefundDays: 30,
     late: (d) => ({ keepNights: d >= 7 ? 'half' : 'all' }),
     ownerHint: 'Full refund until 30 days before check-in. 50% of nights back from 7 to 30 days. No refund of nights under 7 days.',
+    airbnbNote: 'the same terms as Airbnb’s Firm policy',
   },
 };
 
-export const TIER_ORDER: CancellationTier[] = ['flexible', 'moderate', 'limited', 'firm'];
+export const TIER_ORDER: CancellationTier[] = ['flexible', 'flexible48', 'moderate', 'limited', 'firm'];
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const cents = (n: number) => Math.round(n * 100) / 100;
 
-/** "1 day" / "5 days". */
+/** "24 hours" / "48 hours" / "5 days". */
 function days(n: number): string {
-  return `${n} day${n === 1 ? '' : 's'}`;
+  if (n <= 2) return `${n * 24} hours`;
+  return `${n} days`;
 }
 
 /** Nights the guest has used: tonight counts as soon as check-in day starts. */
@@ -195,13 +211,14 @@ function lateReason(tier: CancellationTier, checkedIn: boolean, daysUntilCheckIn
   const name = `${rules.label} policy`;
   if (checkedIn) {
     if (tier === 'limited' || tier === 'firm') return `Cancelled after check-in — no refund under the ${name}.`;
-    return tier === 'flexible'
+    return tier === 'flexible' || tier === 'flexible48'
       ? `Cancelled after check-in — nights stayed plus 1 more night are not refunded (${name}).`
       : `Cancelled after check-in — nights stayed, 1 more night and 50% of the remaining nights are not refunded (${name}).`;
   }
   const within = `Cancelled less than ${days(rules.fullRefundDays)} before check-in`;
   switch (tier) {
     case 'flexible':
+    case 'flexible48':
       return `${within} — the first night is not refunded; everything else is (${name}).`;
     case 'moderate':
       return `${within} — the first night and 50% of the other nights are not refunded; cleaning fee and tax on refunded nights are (${name}).`;
@@ -237,7 +254,7 @@ export function policyTimeline(policy: Policy, checkIn?: Date, now: Date = new D
   const r = TIERS[policy.tier];
   const at = (n: number) => (checkIn ? new Date(checkIn.getTime() - n * MS_PER_DAY) : undefined);
   const before = (n: number) =>
-    checkIn ? `Before ${shortDate(at(n)!)}` : n === 1 ? '24+ hours before check-in' : `${n}+ days before check-in`;
+    checkIn ? `Before ${shortDate(at(n)!)}` : n <= 2 ? `${n * 24}+ hours before check-in` : `${n}+ days before check-in`;
   const after = (n: number) =>
     checkIn ? `From ${shortDate(at(n)!)}` : `Less than ${days(n)} before check-in`;
 
@@ -247,7 +264,8 @@ export function policyTimeline(policy: Policy, checkIn?: Date, now: Date = new D
   ];
   switch (policy.tier) {
     case 'flexible':
-      steps.push({ when: after(1), starts: at(1), title: 'Partial refund', detail: 'Get back everything except the first night.' });
+    case 'flexible48':
+      steps.push({ when: after(r.fullRefundDays), starts: at(r.fullRefundDays), title: 'Partial refund', detail: 'Get back everything except the first night.' });
       break;
     case 'moderate':
       steps.push({
@@ -307,6 +325,7 @@ export function policySentence(p: Policy): string {
   const rest = (() => {
     switch (p.tier) {
       case 'flexible':
+      case 'flexible48':
         return 'After that, the first night is not refunded.';
       case 'moderate':
         return 'After that, the first night and 50% of the other nights are not refunded; the cleaning fee is.';
