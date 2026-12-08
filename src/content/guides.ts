@@ -178,8 +178,9 @@ export const GUIDES: Guide[] = [
         heading: 'Base camp for gold prospecting',
         intro:
             'Alta sits in the heart of California’s Gold Rush country. Neighboring Dutch Flat was one of the big hydraulic mining towns, and the Bear River and the North Fork of the American River both run through the hills nearby.',
-        image: '/fullbath4.webp',
-        imageAlt: 'Gold panning near The Whistle Inn',
+        // Stand-in until Nora has a real Bear River / gold panning photo.
+        image: '/fishing.jpg',
+        imageAlt: 'A river in the Sierra Nevada foothills',
         sections: [
             {
                 heading: 'After a day on the river',
