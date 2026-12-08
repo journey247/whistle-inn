@@ -32,7 +32,11 @@ type ApprovalResult = { paymentUrl: string | null; emailed: boolean; expiresAt: 
 async function approveRequest(id: string): Promise<ApprovalResult> {
     const res = await fetch(`/api/admin/bookings/${id}/approve`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${getAdminToken() ?? ""}` },
+        // The middleware rejects any POST that isn't application/json (CSRF
+        // defence), even one with no body. Without this header every approval
+        // failed with "400 Invalid Content-Type" before the route ran.
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${getAdminToken() ?? ""}` },
+        body: "{}",
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "Failed to approve request");
