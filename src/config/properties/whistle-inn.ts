@@ -48,6 +48,8 @@ export const whistleInn: PropertyConfig = {
 
     // Same as the Airbnb listing: Moderate (confirmed by the owner 2026-12-07).
     cancellation: { tier: 'moderate' },
+    // Google Business Profile category is "Bed and breakfast" (owner, 2026-12-08).
+    schemaType: 'BedAndBreakfast',
     links: {
         // Google Business Profile place ID (verified to open this listing on Maps, 2026-12-04).
         googleMaps: 'https://www.google.com/maps/search/?api=1&query=The+Whistle+Inn&query_place_id=ChIJ_-pZiWafm4ARgOHFeW4xjqM',
