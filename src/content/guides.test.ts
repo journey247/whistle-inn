@@ -15,6 +15,15 @@ describe('landing page guides', () => {
         }
     });
 
+    it('have a real, non-future updated date for the sitemap', () => {
+        const today = new Date().toISOString().slice(0, 10);
+        for (const g of GUIDES) {
+            expect(g.updated, g.slug).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+            expect(Number.isNaN(Date.parse(g.updated)), g.slug).toBe(false);
+            expect(g.updated <= today, g.slug).toBe(true);
+        }
+    });
+
     it('cover the searches the owner asked for', () => {
         for (const slug of ['i-80-road-closure-lodging', 'ski-resorts-near-alta-ca', 'train-watching', 'events', 'gold-prospecting', 'large-group-lodging', 'lodging-near-dutch-flat-colfax', 'couples-getaway', 'holiday-stays']) {
             expect(getGuide(slug), slug).toBeDefined();
