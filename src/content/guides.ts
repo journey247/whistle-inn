@@ -198,6 +198,122 @@ export const GUIDES: Guide[] = [
         ctaHeading: 'Book your prospecting trip',
         ctaText: 'A single room for a solo trip, or the whole house for the crew.',
     },
+    {
+        slug: 'large-group-lodging',
+        label: 'Whole house for groups',
+        metaTitle: 'Large Group Lodging Sleeps 14 | The Whistle Inn, Alta CA',
+        metaDescription:
+            'Book the whole Whistle Inn in Alta, CA: 5 bedrooms, 4.5 baths, sleeps 14, full kitchen, saltwater pool and fenced backyard. Family reunions, ski crews, retreats.',
+        heading: 'A whole house for your group, sleeps 14',
+        intro:
+            'Getting a big group under one roof is hard in the Sierra foothills. Book the whole Whistle Inn and you get five bedrooms, four and a half baths and room for up to 14, right off I-80 in Alta, California.',
+        image: '/DiningArea.webp',
+        imageAlt: 'The dining area at The Whistle Inn, set for a group',
+        sections: [
+            {
+                heading: 'Room for everyone',
+                paragraphs: ['Every bedroom has its own name and character:'],
+                bullets: [
+                    'Conductors Suite',
+                    'The Brakeman',
+                    'The Train Room',
+                    'Tree House Room',
+                    'Starlit Room',
+                    'A sofa bed in the living space for extra guests',
+                ],
+            },
+            {
+                heading: 'Space to be together',
+                paragraphs: [
+                    'Cook big meals in the full kitchen and sit everyone down at the dining table. Outside, the fenced private backyard has a saltwater pool (heating available), an outdoor bar, and an outdoor shower and restroom.',
+                ],
+            },
+            {
+                heading: 'Who books the whole house',
+                bullets: [
+                    'Family reunions and holiday gatherings',
+                    'Ski and snowboard crews heading up I-80 to Donner Summit',
+                    'Birthday weekends and milestone celebrations',
+                    'Friends’ getaways and small retreats',
+                ],
+                paragraphs: [],
+            },
+        ],
+        ctaHeading: 'Book the whole house',
+        ctaText: 'Check open dates online, or call Nora to talk through your group’s plans.',
+    },
+    {
+        slug: 'lodging-near-dutch-flat-colfax',
+        label: 'Near Dutch Flat, Gold Run & Colfax',
+        metaTitle: 'Lodging Near Dutch Flat, Gold Run & Colfax, CA | The Whistle Inn',
+        metaDescription:
+            'Looking for a place to stay near Dutch Flat, Gold Run, Colfax or Emigrant Gap? The Whistle Inn in Alta, CA, on I-80, has rooms and a whole house that sleeps 14.',
+        heading: 'Lodging near Dutch Flat, Gold Run and Colfax',
+        intro:
+            'Places to stay are few and far between along this stretch of I-80. The Whistle Inn is in Alta, next door to Dutch Flat, and an easy base for visiting Gold Run, Colfax and Emigrant Gap, or for heading on to Donner Summit.',
+        image: '/Exterior.webp',
+        imageAlt: 'The Whistle Inn, a Victorian farmhouse in Alta, California',
+        sections: [
+            {
+                heading: 'Visiting family or friends nearby',
+                paragraphs: [
+                    'Coming up for a wedding, a holiday or a visit in the foothill towns? Book a single room for two, or take the whole house when the whole family is coming.',
+                ],
+            },
+            {
+                heading: 'Gold Rush and railroad country',
+                paragraphs: [
+                    'Dutch Flat and Gold Run grew up in the Gold Rush, and the railroad over Donner Pass runs right past the inn. See our guides to train watching and gold prospecting for ideas.',
+                ],
+            },
+            {
+                heading: 'What you get',
+                bullets: [
+                    'Single rooms or the whole house (sleeps 14)',
+                    'Saltwater pool, outdoor bar and fenced backyard',
+                    'Full kitchen and Wifi',
+                    'Check-in 4 pm, check-out 11 am',
+                ],
+                paragraphs: [],
+            },
+        ],
+        ctaHeading: 'Find your dates',
+        ctaText: 'Check open dates online, or call Nora about a stay tonight.',
+    },
+    {
+        slug: 'couples-getaway',
+        label: 'Getaway for two',
+        metaTitle: 'Couples Getaway in the Sierra Foothills | The Whistle Inn, Alta CA',
+        metaDescription:
+            'A quiet room for two at The Whistle Inn, a Victorian farmhouse in Alta, CA: saltwater pool, garden, outdoor bar and trains rolling past. Book a single room.',
+        heading: 'A getaway for two in the Sierra foothills',
+        intro:
+            'You don’t need a group to stay at The Whistle Inn. Book a single room in our Victorian farmhouse in Alta, California, and enjoy the pool, the garden and the trains at your own pace.',
+        image: '/Bedroom1.webp',
+        imageAlt: 'A guest bedroom at The Whistle Inn',
+        sections: [
+            {
+                heading: 'Pick your room',
+                paragraphs: [
+                    'Each room has its own name and style, from the Starlit Room to the Tree House Room. See every room, its beds and its photos on the rooms page.',
+                ],
+            },
+            {
+                heading: 'Slow days',
+                paragraphs: [
+                    'Swim in the saltwater pool, have a drink at the outdoor bar, and watch the trains roll by on the line over Donner Pass. In winter, the snow country of Donner Summit is just up I-80.',
+                ],
+            },
+            {
+                heading: 'Good to know',
+                paragraphs: [
+                    'Breakfast isn’t served, but guests share a full kitchen. Trains run day and night, so light sleepers may want earplugs.',
+                ],
+            },
+        ],
+        ctaHeading: 'Book a room for two',
+        ctaText: 'Check open dates online and book your room.',
+    },
 ];
 
 export function getGuide(slug: string): Guide | undefined {
