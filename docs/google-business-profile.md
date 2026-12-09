@@ -62,3 +62,21 @@ More reviews: the post-stay email (on since 2026-12-04) already links to the Goo
 ## 10. Things only the owner can do
 - Turn on **Messaging** in the profile only if Nora will answer within 24h (slow replies are shown publicly).
 - Free booking links / live prices on Google need a connectivity partner. Self-entered rates were retired 2025-07-30 (see notes). Separate decision.
+
+## 11. Get into Google Hotels / "places to stay" (not done yet)
+Status 2026-12-09: The Whistle Inn is on Maps but missing from Google Hotels and the "places to stay near Alta CA" results. Crystal Springs Inn B&B shows there with no price feed, so a price feed isn't required. Nora lives on site, so Google counts the inn as a hotel-type B&B (support.google.com/hotelprices/answer/9970971).
+
+Before contacting support, clean up the listing so the review goes smoothly:
+- [ ] Address → **33800 Alta Bonny Nook Rd** (section 1)
+- [ ] Phone → **(530) 448-6242** (the listing has none)
+- [ ] Hours → **Open 24 hours** (section 5)
+- [ ] Name → consider **The Whistle Inn** instead of "The Whistle Inn Alta". A town in the name breaks Google's naming rules and can slow a review.
+
+Then go to support.google.com/business → **Contact us** and paste:
+
+> Our business "The Whistle Inn" (33800 Alta Bonny Nook Rd, Alta, CA 95701), place ID ChIJ_-pZiWafm4ARgOHFeW4xjqM, is a Bed & Breakfast with 5 guest rooms and an owner-manager living on site. It appears on Maps but not in Google Hotels or "places to stay" results. Please classify it as a lodging/hotel property so it appears in hotel search. Website: https://thewhistleinn.com
+
+- [ ] Request sent (date): ______  Case number: ______
+- [ ] Checked "places to stay near Alta CA" again after Google replies
+
+Direct price integration (Hotel Center) isn't open to new hotels right now: "Direct integration with Google is currently unavailable due to high demand" (support.google.com/hotelprices/answer/11946931, checked 2026-12-09). Live prices on Google would need a connectivity partner (section 10).
