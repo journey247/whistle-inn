@@ -21,7 +21,7 @@ export const whistleInn: PropertyConfig = {
     phone: '(530) 448-6242',
     phoneE164: '+15304486242',
     address: {
-        street: '33800 Alta Bonnynook Rd',
+        street: '33800 Alta Bonny Nook Rd',
         locality: 'Alta',
         region: 'CA',
         postalCode: '95701',

@@ -3,8 +3,9 @@
 Edit at business.google.com (or search "The Whistle Inn" on Google while signed in, then click **Edit profile**).
 Drafted 2026-12-08. Facts come from the live site and the Maps listing. Items marked **CONFIRM** need Nora to say yes first.
 
-## 1. Address
-Official spelling: **33800 Alta Bonnynook Rd, Alta, CA 95701** (confirmed by the user 2026-12-08). Google already shows this, so leave it as is. The site was changed to match.
+## 1. Address (do this first)
+Official spelling: **33800 Alta Bonny Nook Rd, Alta, CA 95701** (user, final, 2026-12-08; supersedes the earlier "Bonnynook" note).
+Google currently shows "Bonnynook". Edit profile → Contact → Business location → change the street to **33800 Alta Bonny Nook Rd**. If Google asks for proof, a utility bill or county record with that spelling works.
 
 ## 2. Business description (741 / 750 characters; no links or phone numbers, per Google's rules)
 
