@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Home } from 'lucide-react';
+import { BrandHomeLink } from '@/components/BrandHomeLink';
 import { getProperty } from '@/lib/property';
 import { jsonLdString } from '@/lib/request-helpers';
 import { buildFaq } from '@/content/faq';
@@ -36,10 +36,7 @@ export default async function FaqPage() {
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
             <div className="bg-white border-b border-slate-200">
                 <div className="max-w-3xl mx-auto px-4 sm:px-6 py-4">
-                    <Link href="/" className="inline-flex items-center gap-2 text-slate-700 hover:text-slate-900 font-medium text-sm">
-                        <Home className="w-4 h-4" aria-hidden="true" />
-                        Back to {property.name}
-                    </Link>
+                    <BrandHomeLink property={property} />
                 </div>
             </div>
 

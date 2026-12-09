@@ -59,6 +59,12 @@ export const whistleInn: PropertyConfig = {
         airbnb: 'https://www.airbnb.com/rooms/1607609855266314651',
     },
 
+    // Logos from the green-and-gold concept (2026-12-08). Print files: docs/brand/.
+    logos: {
+        full: { light: '/brand/logo-full-light.png', dark: '/brand/logo-full-dark.png', width: 863, height: 432 },
+        horizontal: { light: '/brand/logo-horizontal-light.png', dark: '/brand/logo-horizontal-dark.png', width: 688, height: 176 },
+    },
+
     // Photos live in /public. New owners' photos go in /public/properties/<id>/.
     heroImages: [
         { src: "/Exterior.avif", alt: `${name} ${propertyType} Exterior` },

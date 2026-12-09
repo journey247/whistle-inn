@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronLeft, ChevronRight, Home } from "lucide-react";
+import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { BrandHomeLink } from "@/components/BrandHomeLink";
 import Image from "next/image";
 import { useProperty } from '@/components/PropertyProvider';
 import { useModalA11y } from "@/lib/use-modal-a11y";
@@ -40,10 +41,7 @@ export default function GalleryPage() {
             {/* Header */}
             <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-                    <Link href="/" className="flex items-center gap-2 text-slate-600 hover:text-slate-900 transition font-medium text-sm">
-                        <Home className="w-4 h-4" aria-hidden />
-                        Back to {property.name}
-                    </Link>
+                    <BrandHomeLink property={property} />
                     <h1 className="text-xl font-bold text-slate-900 font-serif">Photo Gallery</h1>
                     <div className="w-24" />
                 </div>

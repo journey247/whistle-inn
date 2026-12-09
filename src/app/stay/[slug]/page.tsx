@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Home, Phone } from 'lucide-react';
+import { Phone } from 'lucide-react';
+import { BrandHomeLink } from '@/components/BrandHomeLink';
 import { getProperty } from '@/lib/property';
 import { getBookingStatus } from '@/lib/checkout-settings';
 import { jsonLdString } from '@/lib/request-helpers';
@@ -62,12 +63,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
                 <Image src={guide.image} alt={guide.imageAlt} fill priority sizes="100vw" quality={80} className="object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/25" />
                 <nav aria-label="Breadcrumb" className="absolute top-0 inset-x-0 p-4 sm:p-6 text-sm">
-                    <Link
-                        href="/"
-                        className="inline-flex items-center gap-1.5 text-white/90 hover:text-white bg-black/30 backdrop-blur-sm rounded-full px-3 py-1.5 transition-colors"
-                    >
-                        <Home className="w-3.5 h-3.5" aria-hidden="true" /> {property.name}
-                    </Link>
+                    <BrandHomeLink property={property} tone="light" className="drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]" />
                 </nav>
                 <div className="absolute bottom-0 inset-x-0 p-6 sm:p-10">
                     <div className="max-w-3xl mx-auto">
