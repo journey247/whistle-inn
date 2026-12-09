@@ -404,6 +404,51 @@ export const GUIDES: Guide[] = [
         ctaHeading: 'Book your summer weekend',
         ctaText: 'Check open dates online, or call Nora about pool heating and group plans.',
     },
+    {
+        slug: 'things-to-do-near-alta-ca',
+        updated: '2026-12-08',
+        label: 'Things to do near Alta',
+        metaTitle: 'Things to Do Near Alta, CA | The Whistle Inn',
+        metaDescription:
+            'Hike to the North Fork American River, tour Gold Rush Dutch Flat, see the Cape Horn railroad overlook in Colfax, boat Rollins Lake or ski Donner Summit.',
+        heading: 'Things to do near Alta, California',
+        intro:
+            'Alta sits on I-80 in the Sierra foothills, between Gold Rush towns, a wild river canyon and the ski areas of Donner Summit. Here is what is close by when you stay at The Whistle Inn.',
+        image: '/patio.webp',
+        imageAlt: 'The patio at The Whistle Inn in Alta, California',
+        sections: [
+            {
+                heading: 'Hike down to the North Fork American River',
+                paragraphs: [
+                    'The Euchre Bar Trail starts near Alta, off Casa Loma Road, and drops into the canyon of the North Fork of the American River, a designated Wild Trout river. The Forest Service rates it most difficult: it is steep, and the climb back out is the hard part. Bring plenty of water.',
+                ],
+            },
+            {
+                heading: 'Gold Rush history in Dutch Flat',
+                paragraphs: [
+                    'Next door to Alta, Dutch Flat’s Main Street is a historic district on the National Register of Historic Places. The Golden Drift Museum there covers mining, the railroad and the area’s Chinese history, including a hands-on hydraulic mining exhibit. It keeps seasonal weekend hours, so check with Placer County Museums before you go.',
+                ],
+            },
+            {
+                heading: 'Railroad history in Colfax',
+                paragraphs: [
+                    'Down I-80 in Colfax, the restored 1905 Southern Pacific passenger depot is home to the Colfax Heritage Museum. Just outside town on Highway 174, the Cape Horn overlook looks across the canyon to where the first transcontinental railroad was cut into the cliffs high above the North Fork American River. Trains still run that route today, the same line that passes the inn.',
+                ],
+            },
+            {
+                heading: 'Lakes, snow and more',
+                paragraphs: [],
+                bullets: [
+                    'Rollins Lake, off Highway 174 near Colfax: boating and lakeside campgrounds',
+                    'Donner Summit ski areas, straight up I-80: see our guide to ski resorts near Alta',
+                    'Train watching from the inn’s own backyard',
+                    'Gold panning on the local rivers: see our gold prospecting guide for where you can and can’t dig',
+                ],
+            },
+        ],
+        ctaHeading: 'Make Alta your base',
+        ctaText: 'Book a room or the whole house, and ask Nora for her favorite local spots.',
+    },
 ];
 
 export function getGuide(slug: string): Guide | undefined {
