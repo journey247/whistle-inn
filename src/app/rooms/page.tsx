@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Bed, Home } from 'lucide-react';
+import { BrandHomeLink } from '@/components/BrandHomeLink';
+import { Bed } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { getProperty } from '@/lib/property';
 import { getBookingStatus } from '@/lib/checkout-settings';
@@ -54,12 +55,7 @@ export default async function RoomsIndexPage() {
         <main className="min-h-screen bg-slate-50">
             <header className="bg-white border-b border-slate-100">
                 <div className="max-w-6xl mx-auto px-6 py-4">
-                    <Link
-                        href="/"
-                        className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand-gold-dark transition-colors"
-                    >
-                        <Home className="w-3.5 h-3.5" /> Back to {property.name}
-                    </Link>
+                    <BrandHomeLink property={property} />
                 </div>
             </header>
 

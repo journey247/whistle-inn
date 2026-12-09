@@ -211,6 +211,7 @@ export type Property = Omit<PropertyProfile, 'rooms'> & {
     fromEmail: string;
     phoneE164: string;
     pricingDefaults: PropertyConfig['pricingDefaults'];
+    logos?: PropertyConfig['logos'];
     rooms: PropertyRoom[];
     /** True once the owner has saved the profile; until then it mirrors the code config. */
     managed: boolean;
@@ -292,6 +293,7 @@ export function buildProperty(
         siteUrl: config.siteUrl,
         fromEmail: config.fromEmail,
         pricingDefaults: config.pricingDefaults,
+        ...(config.logos && { logos: config.logos }),
         phoneE164: toE164(profile.phone) ?? config.phoneE164,
         heroImages: profile.heroImages.map(img => ({ ...img, src: photoSrc(img.src) })),
         galleryImages: profile.galleryImages.map(img => ({ ...img, src: photoSrc(img.src) })),

@@ -39,19 +39,17 @@ export async function generateMetadata(): Promise<Metadata> {
             url: '/',
             locale: 'en_US',
             images: [
-                {
-                    url: '/og-image.jpg',
-                    width: 1200,
-                    height: 630,
-                    alt: property.ogImageAlt,
-                },
+                property.logos
+                    // Logo over the house photo (public/og-brand.jpg, 1200×630).
+                    ? { url: '/og-brand.jpg', width: 1200, height: 630, alt: `${property.name} logo over the house` }
+                    : { url: '/og-image.jpg', width: 1200, height: 630, alt: property.ogImageAlt },
             ],
         },
         twitter: {
             card: 'summary_large_image',
             title: SITE_TITLE,
             description: SITE_DESCRIPTION,
-            images: ['/og-image.jpg'],
+            images: [property.logos ? '/og-brand.jpg' : '/og-image.jpg'],
         },
         // A newly provisioned site shows placeholder content until its owner
         // finishes Property setup; keep that out of search results.

@@ -18,6 +18,8 @@ import type { Room } from '@/lib/rooms';
 import { whistleInn } from './properties/whistle-inn';
 import { template } from './properties/template';
 
+export type LogoPair = { light: string; dark: string; width: number; height: number };
+
 export type PropertyConfig = {
     id: string;
     name: string;
@@ -81,6 +83,14 @@ export type PropertyConfig = {
      * Business Profile pin so the site and the listing point at the same spot.
      */
     geo?: { latitude: number; longitude: number };
+    /**
+     * Transparent logo images in /public. `light` is for photos and dark
+     * backgrounds, `dark` for white pages. Leave out to show the name as text.
+     */
+    logos?: {
+        full: LogoPair;
+        horizontal: LogoPair;
+    };
     heroImages: { src: string; alt: string; attribution?: string }[];
     galleryImages: { src: string; alt: string; category: string }[];
     /** Rooms in display order; see src/lib/rooms.ts for the fields. */

@@ -110,7 +110,18 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
                         <EditableText id="hero_pill" fallback="The Ultimate Freedom" />
                     </div>
                     <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-serif font-bold text-white mb-4 sm:mb-6 tracking-tight drop-shadow-2xl leading-tight">
-                        <EditableText id="hero_title" fallback={property.name} />
+                        {property.logos ? (
+                            <Image
+                                src={property.logos.full.light}
+                                alt={property.name}
+                                width={property.logos.full.width}
+                                height={property.logos.full.height}
+                                priority
+                                className="mx-auto h-auto w-[min(86vw,560px)] drop-shadow-[0_4px_18px_rgba(0,0,0,0.55)]"
+                            />
+                        ) : (
+                            <EditableText id="hero_title" fallback={property.name} />
+                        )}
                         <span className="block text-xl sm:text-2xl md:text-3xl lg:text-4xl font-light mt-2 sm:mt-4 italic font-sans opacity-90">
                             <EditableText id="hero_subtitle" fallback="Live Your Sierra Dream" />
                         </span>
