@@ -127,11 +127,14 @@ async function submitCode(page, code) {
         await page.waitForSelector('#login-code');
         // The code used to turn 2FA on is spent; the next step's code is new
         // and still inside the accepted window.
-        await submitCode(page, totp(secret, 1));
+        // Keep the exact string: recomputing it later can land in the next
+        // 30-second step and produce a fresh, valid code (a false failure).
+        const usedCode = totp(secret, 1);
+        await submitCode(page, usedCode);
 
         step('a used code is refused');
         await signOut(page);
-        const replay = await post(page, '/api/admin/auth/login', { email: EMAIL, password: PASSWORD, code: totp(secret, 1) });
+        const replay = await post(page, '/api/admin/auth/login', { email: EMAIL, password: PASSWORD, code: usedCode });
         if (replay.status !== 401) throw new Error(`Replayed code was accepted (${replay.status})`);
 
         step('a recovery code signs in once');
