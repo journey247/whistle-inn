@@ -314,6 +314,41 @@ export const GUIDES: Guide[] = [
         ctaHeading: 'Book a room for two',
         ctaText: 'Check open dates online and book your room.',
     },
+    {
+        slug: 'holiday-stays',
+        label: 'Holiday stays',
+        metaTitle: 'Christmas & New Year Group Stays, Sleeps 14 | The Whistle Inn',
+        metaDescription:
+            'Spend Thanksgiving, Christmas or New Year together at The Whistle Inn in Alta, CA. The whole house sleeps 14, with a full kitchen, right off I-80.',
+        heading: 'Holidays together, under one roof',
+        intro:
+            'The holidays are when everyone wants to be in the same place. Book the whole Whistle Inn, a Victorian farmhouse in Alta, California, and the family gets five bedrooms, a full kitchen and room for up to 14, right off I-80 below Donner Summit.',
+        image: '/LivingRoom.webp',
+        imageAlt: 'The living room at The Whistle Inn',
+        sections: [
+            {
+                heading: 'Room for the whole family',
+                paragraphs: [
+                    'Five named bedrooms, four and a half baths and a sofa bed in the living space mean nobody draws the short straw. Cook the holiday meal in the full kitchen and sit everyone down together at the dining table.',
+                ],
+            },
+            {
+                heading: 'Snow days, close by',
+                paragraphs: [
+                    'The snow country of Donner Summit is just up I-80, with Sugar Bowl, Boreal and Soda Springs among the resorts on the way to Truckee and Lake Tahoe. Spend the day in the snow and come back down to a warm house.',
+                    'Winter storms can close I-80 over the summit. Check Caltrans QuickMap (quickmap.dot.ca.gov) before you drive, and carry chains.',
+                ],
+            },
+            {
+                heading: 'Book early',
+                paragraphs: [
+                    'Holiday weekends are the first dates to go. Check the calendar online, or call Nora to ask about the dates you have in mind.',
+                ],
+            },
+        ],
+        ctaHeading: 'Plan your holiday stay',
+        ctaText: 'Check open dates for the whole house, or call Nora about holiday plans.',
+    },
 ];
 
 export function getGuide(slug: string): Guide | undefined {
