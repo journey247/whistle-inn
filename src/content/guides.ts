@@ -9,6 +9,12 @@
 
 export type Guide = {
     slug: string;
+    /**
+     * Day this page's wording last changed (YYYY-MM-DD). Bump it whenever you
+     * edit the guide: it is the sitemap's lastmod, and Google stops trusting
+     * lastmod on a site whose dates don't match real changes.
+     */
+    updated: string;
     /** Short label for links. */
     label: string;
     /** <title>, ~60 characters. */
@@ -27,6 +33,7 @@ export type Guide = {
 export const GUIDES: Guide[] = [
     {
         slug: 'i-80-road-closure-lodging',
+        updated: '2026-12-04',
         label: 'I-80 closed? Stay the night',
         metaTitle: 'I-80 Closed? Lodging in Alta, CA | The Whistle Inn',
         metaDescription:
@@ -65,6 +72,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'ski-resorts-near-alta-ca',
+        updated: '2026-12-04',
         label: 'Ski resorts near Alta',
         metaTitle: 'Ski Resorts Near Alta, CA | Lodging on I-80 | The Whistle Inn',
         metaDescription:
@@ -104,6 +112,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'train-watching',
+        updated: '2026-12-04',
         label: 'Trackside train watching',
         metaTitle: 'Trackside Lodging for Train Lovers | The Whistle Inn, Alta CA',
         metaDescription:
@@ -138,6 +147,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'events',
+        updated: '2026-12-04',
         label: 'Parties & events',
         metaTitle: 'Private Event Venue with Saltwater Pool | The Whistle Inn, Alta CA',
         metaDescription:
@@ -171,6 +181,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'gold-prospecting',
+        updated: '2026-12-07',
         label: 'Gold prospecting',
         metaTitle: 'Gold Country Lodging for Prospectors | The Whistle Inn, Alta CA',
         metaDescription:
@@ -200,6 +211,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'large-group-lodging',
+        updated: '2026-12-08',
         label: 'Whole house for groups',
         metaTitle: 'Large Group Lodging Sleeps 14 | The Whistle Inn, Alta CA',
         metaDescription:
@@ -244,6 +256,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'lodging-near-dutch-flat-colfax',
+        updated: '2026-12-08',
         label: 'Near Dutch Flat, Gold Run & Colfax',
         metaTitle: 'Lodging Near Dutch Flat, Gold Run & Colfax, CA | The Whistle Inn',
         metaDescription:
@@ -282,6 +295,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'couples-getaway',
+        updated: '2026-12-08',
         label: 'Getaway for two',
         metaTitle: 'Couples Getaway in the Sierra Foothills | The Whistle Inn, Alta CA',
         metaDescription:
@@ -316,6 +330,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'holiday-stays',
+        updated: '2026-12-08',
         label: 'Holiday stays',
         metaTitle: 'Christmas & New Year Group Stays, Sleeps 14 | The Whistle Inn',
         metaDescription:
