@@ -364,6 +364,46 @@ export const GUIDES: Guide[] = [
         ctaHeading: 'Plan your holiday stay',
         ctaText: 'Check open dates for the whole house, or call Nora about holiday plans.',
     },
+    {
+        slug: 'summer-pool-weekends',
+        updated: '2026-12-08',
+        label: 'Summer pool weekends',
+        metaTitle: 'Summer Pool Weekend Rental in Alta, CA | The Whistle Inn',
+        metaDescription:
+            'A private saltwater pool, outdoor bar and fenced backyard in Alta, CA. Book a room or the whole house (sleeps 14) for a summer weekend in the Sierra foothills.',
+        heading: 'Summer weekends by a private saltwater pool',
+        intro:
+            'When the foothills heat up, the backyard at The Whistle Inn is the place to be: a saltwater pool set in natural rock and garden, an outdoor bar, and room to spread out. Book the whole house and it is all yours.',
+        image: '/Poolrock.webp',
+        imageAlt: 'The saltwater pool with natural rock at The Whistle Inn',
+        sections: [
+            {
+                heading: 'The backyard',
+                paragraphs: [],
+                bullets: [
+                    'Saltwater pool, with heating available',
+                    'Outdoor bar for drinks by the water',
+                    'Fenced private backyard and garden',
+                    'Outdoor shower and restroom, so swimmers stay outside',
+                    'Trains rolling past on the line over Donner Pass',
+                ],
+            },
+            {
+                heading: 'A weekend for the whole group',
+                paragraphs: [
+                    'Take the whole house for family or friends: five bedrooms, four and a half baths and room for up to 14, with a full kitchen for cookouts and long dinners. Or book a single room for a quieter weekend for two.',
+                ],
+            },
+            {
+                heading: 'Good to know',
+                paragraphs: [
+                    'There is no lifeguard, and children must be supervised at all times. Parties and events need Nora’s written OK first, and quiet hours are 10 pm to 10 am. Ask Nora about pool heating when you book.',
+                ],
+            },
+        ],
+        ctaHeading: 'Book your summer weekend',
+        ctaText: 'Check open dates online, or call Nora about pool heating and group plans.',
+    },
 ];
 
 export function getGuide(slug: string): Guide | undefined {
