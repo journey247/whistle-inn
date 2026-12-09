@@ -522,6 +522,9 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
                                 <li>
                                     <Link href="/cancellation-policy" className="underline hover:text-brand-gold transition-colors">Cancellation policy</Link>
                                 </li>
+                                <li>
+                                    <Link href="/privacy" className="underline hover:text-brand-gold transition-colors">Privacy</Link>
+                                </li>
                             </ul>
                         </nav>
                         <p className="mt-4 text-slate-500 text-sm">Hosted by {property.hostName} • &copy; {new Date().getFullYear()} {property.brandLine}</p>
