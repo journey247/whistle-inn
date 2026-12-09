@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getRooms } from '@/lib/property';
 import { SITE_URL } from '@/config/property';
 import { GUIDES } from '@/content/guides';
+import { FAQ_UPDATED } from '@/content/faq';
 import { prisma } from '@/lib/prisma';
 
 // Rooms come from the owner's profile, so a room added in Property setup must
@@ -36,6 +37,7 @@ async function contentDates(): Promise<{ profile?: Date; home?: Date }> {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const [rooms, dates] = await Promise.all([getRooms(), contentDates()]);
     const at = (d?: Date) => (d ? { lastModified: d } : {});
+    const latest = (a: Date | undefined, b: Date) => (a && a > b ? a : b);
 
     return [
         {
@@ -48,6 +50,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             url: `${SITE_URL}/gallery`,
             changeFrequency: 'monthly',
             priority: 0.8,
+        },
+        {
+            url: `${SITE_URL}/faq`,
+            // Answers mix profile values with fixed text dated FAQ_UPDATED.
+            ...at(latest(dates.profile, new Date(FAQ_UPDATED))),
+            changeFrequency: 'monthly',
+            priority: 0.6,
         },
         {
             url: `${SITE_URL}/house-rules`,

@@ -514,6 +514,9 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
                                     </li>
                                 ))}
                                 <li>
+                                    <Link href="/faq" className="underline hover:text-brand-gold transition-colors">Guest FAQ</Link>
+                                </li>
+                                <li>
                                     <Link href="/house-rules" className="underline hover:text-brand-gold transition-colors">House rules</Link>
                                 </li>
                                 <li>
