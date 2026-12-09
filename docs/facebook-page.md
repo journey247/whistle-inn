@@ -18,7 +18,7 @@ Bed and Breakfast
 ```
 Optional second: `Hotel & Lodging`. Don't pick "Vacation Home Rental", for the same reason we changed the footer: Google and Facebook should both say inn/B&B.
 
-**Bio / Intro** (99 characters; Facebook's intro limit is about 100, unverified)
+**Bio / Intro** (97 characters; Facebook's intro limit is about 100, unverified)
 ```
 Victorian inn off I-80 in Alta, CA. Rooms or the whole house (sleeps 14), saltwater pool, trains.
 ```
