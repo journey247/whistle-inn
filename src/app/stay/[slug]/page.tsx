@@ -54,10 +54,24 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             { '@type': 'ListItem', position: 2, name: guide.label, item: `${SITE_URL}/stay/${guide.slug}` },
         ],
     };
+    const faqJsonLd = guide.faqs?.length
+        ? {
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              mainEntity: guide.faqs.map(f => ({
+                  '@type': 'Question',
+                  name: f.q,
+                  acceptedAnswer: { '@type': 'Answer', text: f.a },
+              })),
+          }
+        : null;
 
     return (
         <main className="min-h-screen bg-slate-50">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbs) }} />
+            {faqJsonLd && (
+                <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(faqJsonLd) }} />
+            )}
 
             <section className="relative h-[40vh] min-h-[300px] md:h-[50vh]">
                 <Image src={guide.image} alt={guide.imageAlt} fill priority sizes="100vw" quality={80} className="object-cover" />
@@ -99,6 +113,20 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
                         )}
                     </section>
                 ))}
+
+                {guide.faqs && guide.faqs.length > 0 && (
+                    <section className="mt-10">
+                        <h2 className="font-serif text-2xl font-bold text-slate-900 mb-3">Questions guests ask</h2>
+                        <div className="space-y-6">
+                            {guide.faqs.map(f => (
+                                <div key={f.q}>
+                                    <h3 className="font-semibold text-slate-900 text-lg">{f.q}</h3>
+                                    <p className="mt-1 text-slate-700 leading-relaxed text-lg">{f.a}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                )}
 
                 {property.amenities.length > 0 && (
                     <section className="mt-12">
