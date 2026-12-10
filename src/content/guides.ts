@@ -28,33 +28,45 @@ export type Guide = {
     sections: { heading: string; paragraphs: string[]; bullets?: string[] }[];
     ctaHeading: string;
     ctaText: string;
+    /**
+     * Short questions and answers, shown under the sections and sent as
+     * FAQPage structured data. Answer only what is true today: no counts,
+     * schedules or drive times.
+     */
+    faqs?: { q: string; a: string }[];
 };
 
 export const GUIDES: Guide[] = [
     {
         slug: 'i-80-road-closure-lodging',
-        updated: '2026-12-04',
+        updated: '2026-12-09',
         label: 'I-80 closed? Stay the night',
-        metaTitle: 'I-80 Closed? Lodging in Alta, CA | The Whistle Inn',
+        metaTitle: 'I-80 Closed at Donner Summit? A Room Tonight in Alta, CA',
         metaDescription:
-            'Stuck by an I-80 closure or chain controls over Donner Summit? The Whistle Inn in Alta, CA, right off I-80, has rooms and a whole house that sleeps 14.',
-        heading: 'I-80 closed over Donner Summit? Stay with us tonight',
+            'I-80 closed or under chain control over Donner Summit? Wait it out in a warm bed in Alta, CA. Book one night, a room for two or a whole house for 14. Call Nora.',
+        heading: 'I-80 closed? Trade the car for a warm bed',
         intro:
-            'Winter storms close Interstate 80 over Donner Summit, and when they do, traffic backs up through the foothills. The Whistle Inn sits right off I-80 in Alta, California, so instead of waiting it out in the car you can have a warm bed, a full kitchen and Wifi while the road crews do their work.',
+            'When a Sierra storm shuts I-80 over Donner Summit, nobody can tell you when it will reopen. It might be an hour. It might be tomorrow morning. The Whistle Inn is right off I-80 in Alta, and one night is all you need to book: get off the road, cook a real dinner, sleep, and drive up when the road is clear.',
         image: '/Exterior.webp',
         imageAlt: 'The Whistle Inn, a Victorian farmhouse in Alta, California',
         sections: [
             {
-                heading: 'Need a room tonight?',
+                heading: 'Call first, then drive',
                 paragraphs: [
-                    'Call Nora. She can tell you right away what is open tonight, whether that is a single room for two or the whole house for a carload of skiers.',
+                    'Nora is on site and can tell you in one call what is open tonight, whether that is a single room for two or the whole house for a carload of skiers. You can also check open dates and book online.',
                 ],
             },
             {
-                heading: 'Heading up to ski or ride',
+                heading: 'Check where the closure starts',
                 paragraphs: [
-                    'I-80 is the road to the Donner Summit resorts, including Sugar Bowl, Boreal and Soda Springs, and on to Truckee and Lake Tahoe. Staying in Alta lets you wait out a storm closure close to the summit and drive up as soon as the road reopens.',
-                    'Groups and families can book the whole house: it sleeps up to 14, with a full kitchen for big breakfasts before an early start.',
+                    'Caltrans and the CHP close I-80 at different points depending on the storm. Sometimes traffic is held higher up the mountain, and Alta is on the open side. Sometimes the road is closed all the way down at Colfax, below Alta. Look at Caltrans QuickMap before you set out, and if the closure starts below Alta, call Nora before you drive so you are not caught between the two.',
+                ],
+            },
+            {
+                heading: 'Better yet, beat the storm',
+                paragraphs: [
+                    'The people who never sit in a closure are the ones who stop the night before. When the forecast calls for a big storm, book a night in Alta on the way up. You sleep in a bed instead of a car, and you are already on the mountain side of the traffic when the road reopens.',
+                    'Heading up to ski? See our guide to the ski resorts up the road. The whole house sleeps up to 14, with a full kitchen for an early breakfast before the drive.',
                 ],
             },
             {
@@ -67,19 +79,37 @@ export const GUIDES: Guide[] = [
                 ],
             },
         ],
+        faqs: [
+            {
+                q: 'Can I book just one night?',
+                a: 'Yes. One night is the minimum, for a single room or the whole house.',
+            },
+            {
+                q: 'Can I get to Alta while I-80 is closed?',
+                a: 'It depends on where the closure starts. If traffic is held above Alta you can usually reach us. If the road is closed down at Colfax, you may not be able to. Check Caltrans QuickMap and call Nora before you drive.',
+            },
+            {
+                q: 'What if the road reopens and I don’t need the room?',
+                a: 'Our cancellation policy gives a full refund up to 48 hours before check-in. A booking for tonight is already inside that window, so the first night is not refundable. We would rather tell you now than surprise you later.',
+            },
+            {
+                q: 'What time is check-in?',
+                a: 'Check-in is from 4 pm and check-out is at 11 am. Call Nora if you are arriving late or need something different.',
+            },
+        ],
         ctaHeading: 'Get off the road',
         ctaText: 'Check open dates online, or call Nora about tonight.',
     },
     {
         slug: 'ski-resorts-near-alta-ca',
-        updated: '2026-12-04',
+        updated: '2026-12-09',
         label: 'Ski resorts near Alta',
         metaTitle: 'Ski Resorts Near Alta, CA | Lodging on I-80 | The Whistle Inn',
         metaDescription:
             'Stay in Alta, CA on I-80 below Donner Summit, on the way to Sugar Bowl, Boreal, Soda Springs, Donner Ski Ranch, Royal Gorge and the Truckee and Tahoe resorts.',
         heading: 'Ski resorts near Alta, California',
         intro:
-            'The Whistle Inn is in Alta, on I-80 in the foothills below Donner Summit. Head east and you reach the Donner Summit ski areas, then Truckee and Lake Tahoe beyond. Stay with us for lower-elevation lodging, room for the whole group, and a place to wait out a storm closure.',
+            'The Whistle Inn is in Alta, on I-80 in the foothills below Donner Summit. Head east and you reach the Donner Summit ski areas, then Truckee and Lake Tahoe beyond. Stay here and you get room for the whole crew, a full kitchen, and a place to sit out a storm closure instead of sitting in traffic.',
         image: '/Exterior.webp',
         imageAlt: 'The Whistle Inn in Alta, California, on the way to Donner Summit',
         sections: [
@@ -100,11 +130,22 @@ export const GUIDES: Guide[] = [
                 bullets: ['Tahoe Donner', 'Northstar California', 'Palisades Tahoe'],
             },
             {
-                heading: 'Why stay in Alta',
+                heading: 'Powder days start the night before',
                 paragraphs: [
-                    'The whole house sleeps up to 14, with a full kitchen for packing lunches and cooking big dinners after a day on the mountain. When a storm closes the summit, you are already off the road and close enough to drive up as soon as it reopens.',
+                    'The best snow comes with the storms that close the road. Drive up the night before, sleep in Alta, and you are already past the foothill traffic when the summit opens in the morning.',
+                    'The whole house sleeps up to 14, with a full kitchen for packing lunches and cooking big dinners after a day on the mountain.',
                     'Drive times change a lot with snow, chain controls and closures. Check Caltrans QuickMap (quickmap.dot.ca.gov) before you go, and carry chains.',
                 ],
+            },
+        ],
+        faqs: [
+            {
+                q: 'Can a whole ski group stay together?',
+                a: 'Yes. Book the whole house: five bedrooms, four and a half baths and room for up to 14.',
+            },
+            {
+                q: 'What if a storm closes I-80?',
+                a: 'You are already off the road. Check Caltrans QuickMap and head up when it reopens. See our I-80 closure guide for more.',
             },
         ],
         ctaHeading: 'Book your ski trip',
@@ -112,38 +153,138 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'train-watching',
-        updated: '2026-12-04',
+        updated: '2026-12-09',
         label: 'Trackside train watching',
-        metaTitle: 'Trackside Lodging for Train Lovers | The Whistle Inn, Alta CA',
+        metaTitle: 'Trackside Lodging on Donner Pass | Train Watching in Alta, CA',
         metaDescription:
-            'Stay beside the historic Donner Pass railroad in Alta, CA. The Whistle Inn has a trackside view of passing freight and passenger trains. Rooms or the whole house.',
-        heading: 'A trackside stay for train lovers',
+            'Watch Union Pacific freight and Amtrak’s California Zephyr on the Donner Pass main line from a trackside Victorian inn in Alta, CA. Book a room or the whole house.',
+        heading: 'Trackside on the Donner Pass main line',
         intro:
-            'The Whistle Inn sits right alongside the railroad that climbs over Donner Pass, on the route of the first transcontinental railroad. From the property you have a front-row view of the trains rolling through the Sierra foothills.',
+            'The Whistle Inn sits beside Union Pacific’s Roseville Subdivision in Alta, California: the line over Donner Pass that began as the first transcontinental railroad. Trains work the grade day and night. You watch them from the house and the yard, then walk back inside to a hot shower and a real bed.',
         image: '/balcony.webp',
         imageAlt: 'View from the balcony at The Whistle Inn',
         sections: [
             {
-                heading: 'What you will see',
+                heading: 'What runs past',
                 paragraphs: [
-                    'This is a working main line. Freight trains pass regularly, and Amtrak’s California Zephyr uses the same route over the Sierra. Bring a camera: the house and yard make it easy to catch trains without leaving the property.',
+                    'This is a working double-track main line, not a tourist railroad. Union Pacific freight runs around the clock, from manifests to grain trains, climbing toward the summit or easing down off it. Amtrak’s California Zephyr, between Chicago and the Bay Area, uses the same line and stops just down the road in Colfax.',
+                    'Freight runs on no public timetable, so every train is a surprise. That is half the fun.',
                 ],
             },
             {
-                heading: 'A railroad name for a railroad house',
+                heading: 'Why this stretch of railroad',
                 paragraphs: [
-                    'The inn is named for the whistles you will hear, and the rooms carry the theme: the Conductors Suite, the Brakeman and the Train Room among them.',
+                    'The Central Pacific cut this line through the Sierra in the 1860s, much of it by Chinese crews working by hand. Down the canyon at Cape Horn, near Colfax, the grade still hangs on the cliff where they blasted it. Up top are the snowsheds and tunnels of Donner Pass.',
+                    'In the hardest winters, Union Pacific sends its rotary snowplows over the pass, machines built for snow too deep for anything else. They don’t run every year. When they do, railfans drive in from all over.',
                 ],
             },
             {
-                heading: 'Good to know',
+                heading: 'A house built around the railroad',
                 paragraphs: [
-                    'Trains run day and night, and you will hear them. Most guests love it. If you are a light sleeper, pack earplugs.',
+                    'The inn is named for the whistles you will hear, and the rooms carry the theme: the Conductors Suite, the Brakeman and the Train Room among them. There is Wifi for uploading the day’s photos and a full kitchen for breakfast at odd hours. Coming with your club or a group of friends? The whole house sleeps up to 14.',
+                ],
+            },
+            {
+                heading: 'Something for whoever came along',
+                paragraphs: [
+                    'Not everyone in the car loves trains. The saltwater pool, the garden, the outdoor bar and the Gold Rush streets of Dutch Flat next door give them a good weekend too.',
+                ],
+            },
+            {
+                heading: 'Beyond the backyard',
+                bullets: [
+                    'Cape Horn overlook, on Highway 174 outside Colfax, across the canyon from the grade',
+                    'The 1905 Southern Pacific depot in Colfax, home to the Colfax Heritage Museum and the Zephyr’s stop',
+                    'The California State Railroad Museum in Old Sacramento, on the way up from the valley',
+                ],
+                paragraphs: [],
+            },
+            {
+                heading: 'Watch safely',
+                paragraphs: [
+                    'The tracks and the land beside them belong to the railroad. Watch and shoot from the inn’s yard or from public places, never from the right-of-way. Trains run day and night and you will hear them. Most guests love it. Light sleepers should pack earplugs.',
                 ],
             },
         ],
+        faqs: [
+            {
+                q: 'Can I watch trains without leaving the property?',
+                a: 'Yes. The inn sits right beside the line, and you can watch trains from the house and the yard.',
+            },
+            {
+                q: 'How many trains go by?',
+                a: 'It changes day to day. It is a busy freight main line and trains run day and night, so we don’t publish a count we can’t promise.',
+            },
+            {
+                q: 'Is there a train schedule?',
+                a: 'Union Pacific freight runs on no public schedule. The California Zephyr’s timetable is on amtrak.com.',
+            },
+            {
+                q: 'Will the trains keep me up?',
+                a: 'You will hear them, including at night. Most guests come for exactly that. Bring earplugs if you sleep lightly.',
+            },
+            {
+                q: 'Can our railroad club book the whole house?',
+                a: 'Yes. The whole house sleeps up to 14. Call Nora to talk through your dates.',
+            },
+        ],
         ctaHeading: 'Book your trackside stay',
-        ctaText: 'Book a single room or take the whole house for your group.',
+        ctaText: 'Book a single room, or take the whole house for your group.',
+    },
+    {
+        slug: 'train-trip-for-kids',
+        updated: '2026-12-09',
+        label: 'Train trip for kids',
+        metaTitle: 'A Train Lover’s Trip for Kids | Trackside Stay in Alta, CA',
+        metaDescription:
+            'Have a child who loves trains? Stay beside the Donner Pass main line in Alta, CA and watch real freight trains roll past. Rooms or a whole house for the family.',
+        heading: 'For the kid who can’t stop talking about trains',
+        intro:
+            'If your child lines up toy trains on the kitchen floor and knows a tank car from a boxcar, bring them somewhere the trains are real. The Whistle Inn sits beside the main line over Donner Pass in Alta, California, and big freight trains rumble past day and night.',
+        image: '/Exterior.webp',
+        imageAlt: 'The Whistle Inn, a Victorian farmhouse beside the railroad in Alta, California',
+        sections: [
+            {
+                heading: 'Real trains, right outside',
+                paragraphs: [
+                    'This is a working Union Pacific main line, so the trains are long, loud and huge up close. You can watch them from the house and the yard. There is no timetable for freight, which means every whistle sends someone running to look.',
+                ],
+            },
+            {
+                heading: 'A room named the Train Room',
+                paragraphs: [
+                    'Every bedroom here has a name, and three of them come from the railroad: the Conductors Suite, the Brakeman and the Train Room. Book a room, or take the whole house when the grandparents are coming too. It sleeps up to 14.',
+                ],
+            },
+            {
+                heading: 'A train day out',
+                bullets: [
+                    'Watch Amtrak’s California Zephyr pull into the old depot in Colfax (check the timetable on amtrak.com)',
+                    'Visit the Colfax Heritage Museum in the 1905 depot',
+                    'Stop at the California State Railroad Museum in Old Sacramento on the drive up',
+                    'In summer, cool off in the saltwater pool between trains',
+                ],
+                paragraphs: [],
+            },
+            {
+                heading: 'Keep it safe',
+                paragraphs: [
+                    'Trains are faster and quieter than they look. Keep children with an adult and well away from the tracks, and watch from the yard. The pool has no lifeguard, so children must be supervised there too.',
+                ],
+            },
+        ],
+        faqs: [
+            {
+                q: 'Can kids see trains from the inn?',
+                a: 'Yes. The inn is right beside the main line, and you can watch trains from the house and the yard.',
+            },
+            {
+                q: 'Are the trains loud at night?',
+                a: 'You will hear them. Many kids love it. If anyone sleeps lightly, pack earplugs.',
+            },
+        ],
+        ctaHeading: 'Plan the trip they’ll talk about',
+        ctaText: 'Book a room for the family, or the whole house for everyone.',
     },
     {
         slug: 'events',
@@ -211,14 +352,14 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'large-group-lodging',
-        updated: '2026-12-08',
+        updated: '2026-12-09',
         label: 'Whole house for groups',
         metaTitle: 'Large Group Lodging Sleeps 14 | The Whistle Inn, Alta CA',
         metaDescription:
             'Book the whole Whistle Inn in Alta, CA: 5 bedrooms, 4.5 baths, sleeps 14, full kitchen, saltwater pool and fenced backyard. Family reunions, ski crews, retreats.',
         heading: 'A whole house for your group, sleeps 14',
         intro:
-            'Getting a big group under one roof is hard in the Sierra foothills. Book the whole Whistle Inn and you get five bedrooms, four and a half baths and room for up to 14, right off I-80 in Alta, California.',
+            'Getting a big group under one roof is hard in the Sierra foothills. Usually somebody ends up in a motel down the road. Book the whole Whistle Inn and everyone stays together: five bedrooms, four and a half baths and room for up to 14, right off I-80 in Alta, California.',
         image: '/DiningArea.webp',
         imageAlt: 'The dining area at The Whistle Inn, set for a group',
         sections: [
@@ -245,10 +386,21 @@ export const GUIDES: Guide[] = [
                 bullets: [
                     'Family reunions and holiday gatherings',
                     'Ski and snowboard crews heading up I-80 to Donner Summit',
+                    'Railroad clubs and railfan trips, with the Donner Pass main line right beside the house',
                     'Birthday weekends and milestone celebrations',
                     'Friends’ getaways and small retreats',
                 ],
                 paragraphs: [],
+            },
+        ],
+        faqs: [
+            {
+                q: 'How many people does the whole house sleep?',
+                a: 'Up to 14, across five named bedrooms and a sofa bed in the living space, with four and a half baths.',
+            },
+            {
+                q: 'Can we have a party?',
+                a: 'Parties and events need Nora’s written OK first, and quiet hours are 10 pm to 10 am. Call her to talk through your plans.',
             },
         ],
         ctaHeading: 'Book the whole house',
@@ -295,14 +447,14 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'couples-getaway',
-        updated: '2026-12-08',
+        updated: '2026-12-09',
         label: 'Getaway for two',
         metaTitle: 'Couples Getaway in the Sierra Foothills | The Whistle Inn, Alta CA',
         metaDescription:
             'A quiet room for two at The Whistle Inn, a Victorian farmhouse in Alta, CA: saltwater pool, garden, outdoor bar and trains rolling past. Book a single room.',
         heading: 'A getaway for two in the Sierra foothills',
         intro:
-            'You don’t need a group to stay at The Whistle Inn. Book a single room in our Victorian farmhouse in Alta, California, and enjoy the pool, the garden and the trains at your own pace.',
+            'You don’t need a group to stay at The Whistle Inn. Book a single room in our Victorian farmhouse in Alta, California, and take the weekend slowly: a swim, a drink in the garden, a far-off whistle as a train climbs toward the pass.',
         image: '/Bedroom1.webp',
         imageAlt: 'A guest bedroom at The Whistle Inn',
         sections: [
@@ -315,7 +467,7 @@ export const GUIDES: Guide[] = [
             {
                 heading: 'Slow days',
                 paragraphs: [
-                    'Swim in the saltwater pool, have a drink at the outdoor bar, and watch the trains roll by on the line over Donner Pass. In winter, the snow country of Donner Summit is just up I-80.',
+                    'Swim in the saltwater pool, have a drink at the outdoor bar, and watch the trains roll by on the line over Donner Pass. Wander the old Main Street in Dutch Flat next door. In winter, the snow country of Donner Summit is just up I-80.',
                 ],
             },
             {
@@ -406,7 +558,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'things-to-do-near-alta-ca',
-        updated: '2026-12-08',
+        updated: '2026-12-09',
         label: 'Things to do near Alta',
         metaTitle: 'Things to Do Near Alta, CA | The Whistle Inn',
         metaDescription:
@@ -441,7 +593,7 @@ export const GUIDES: Guide[] = [
                 bullets: [
                     'Rollins Lake, off Highway 174 near Colfax: boating and lakeside campgrounds',
                     'Donner Summit ski areas, straight up I-80: see our guide to ski resorts near Alta',
-                    'Train watching from the inn’s own backyard',
+                    'Train watching from the inn’s own backyard: see our train watching guide',
                     'Gold panning on the local rivers: see our gold prospecting guide for where you can and can’t dig',
                 ],
             },

@@ -25,7 +25,7 @@ describe('landing page guides', () => {
     });
 
     it('cover the searches the owner asked for', () => {
-        for (const slug of ['i-80-road-closure-lodging', 'ski-resorts-near-alta-ca', 'train-watching', 'events', 'gold-prospecting', 'large-group-lodging', 'lodging-near-dutch-flat-colfax', 'couples-getaway', 'holiday-stays', 'summer-pool-weekends', 'things-to-do-near-alta-ca']) {
+        for (const slug of ['i-80-road-closure-lodging', 'ski-resorts-near-alta-ca', 'train-watching', 'events', 'gold-prospecting', 'large-group-lodging', 'lodging-near-dutch-flat-colfax', 'couples-getaway', 'holiday-stays', 'summer-pool-weekends', 'things-to-do-near-alta-ca', 'train-trip-for-kids']) {
             expect(getGuide(slug), slug).toBeDefined();
         }
         expect(getGuide('nope')).toBeUndefined();
