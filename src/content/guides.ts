@@ -312,33 +312,58 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'events',
-        updated: '2026-12-04',
+        updated: '2026-12-10',
         label: 'Parties & events',
-        metaTitle: 'Private Event Venue with Saltwater Pool | The Whistle Inn, Alta CA',
+        metaTitle: 'Private Party House with Saltwater Pool, Sleeps 14 | Alta, CA',
         metaDescription:
-            'Host birthdays, reunions and celebrations at The Whistle Inn in Alta, CA: a fenced private backyard, saltwater pool, outdoor bar, and outdoor shower and restroom.',
-        heading: 'Host your celebration in a private backyard',
+            'Birthdays, reunions and milestone weekends at The Whistle Inn in Alta, CA: a fenced private backyard, saltwater pool, outdoor bar, and a house that sleeps 14.',
+        heading: 'A private backyard for your celebration',
         intro:
-            'Behind the house is a fenced, private backyard made for getting together: a saltwater pool, an outdoor bar, and an outdoor shower and restroom so swimmers never have to track through the house. Book the whole house and the space is yours.',
+            'Rent a hall and you get four walls and a clock. Book the whole Whistle Inn and the party has a home: a fenced private backyard with a saltwater pool and an outdoor bar, and beds for up to 14, so the people who matter most don’t have to drive home.',
         image: '/pool.webp',
         imageAlt: 'The saltwater pool in the private backyard at The Whistle Inn',
         sections: [
             {
-                heading: 'Made for gatherings',
-                paragraphs: ['Guests have celebrated birthdays, family reunions and get-togethers here.'],
+                heading: 'What you get',
+                paragraphs: [],
                 bullets: [
                     'Fenced private backyard',
-                    'Saltwater pool, with optional heating',
+                    'Saltwater pool, with heating available',
                     'Outdoor bar',
-                    'Outdoor shower and restroom',
-                    'Whole house sleeps up to 14, with a full kitchen',
+                    'Outdoor shower and restroom, so swimmers never track through the house',
+                    'The whole house: five bedrooms, four and a half baths, sleeps up to 14',
+                    'A full kitchen for the food, and a dining table for the toasts',
                 ],
             },
             {
-                heading: 'Plan it with Nora',
+                heading: 'What people celebrate here',
                 paragraphs: [
-                    'Every event is arranged with Nora ahead of time, so call before you book to talk through your plans and guest count. Quiet hours are 10 pm to 10 am, as set out in the house rules.',
+                    'Guests have celebrated birthdays, family reunions and get-togethers here. It suits the gatherings where the best part is the next morning, when everyone is still there for coffee.',
                 ],
+            },
+            {
+                heading: 'Plan it with Nora first',
+                paragraphs: [
+                    'Every party or event needs Nora’s written OK before you book, so call her first and talk through your plans and guest count. Quiet hours are 10 pm to 10 am, as set out in the house rules. It keeps the neighbors happy and the house available for the next celebration.',
+                ],
+            },
+        ],
+        faqs: [
+            {
+                q: 'Do I need permission to hold an event?',
+                a: 'Yes. Parties and events need Nora’s written OK before you book. Call her first.',
+            },
+            {
+                q: 'How many people can come?',
+                a: 'The house sleeps up to 14 overnight. For a party, talk through your guest count with Nora before you book.',
+            },
+            {
+                q: 'Is the pool heated?',
+                a: 'Heating is available. Ask Nora about it when you book.',
+            },
+            {
+                q: 'How late can the party go?',
+                a: 'Quiet hours are 10 pm to 10 am.',
             },
         ],
         ctaHeading: 'Start planning',
@@ -346,29 +371,56 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'gold-prospecting',
-        updated: '2026-12-07',
+        updated: '2026-12-10',
         label: 'Gold prospecting',
         metaTitle: 'Gold Country Lodging for Prospectors | The Whistle Inn, Alta CA',
         metaDescription:
             'Prospect for gold in the historic Alta and Dutch Flat mining district. Stay at The Whistle Inn in Alta, CA, near the Bear River and North Fork American River.',
         heading: 'Base camp for gold prospecting',
         intro:
-            'Alta sits in the heart of California’s Gold Rush country. Neighboring Dutch Flat was one of the big hydraulic mining towns, and the Bear River and the North Fork of the American River both run through the hills nearby.',
+            'Alta sits in the middle of California’s Gold Rush country. Neighboring Dutch Flat was one of the big hydraulic mining towns, and the Bear River and the North Fork of the American River both run through the hills nearby. Spend the day in the water, then come back to a hot shower and a real bed instead of a cold tent.',
         // Stand-in until Nora has a real Bear River / gold panning photo.
         image: '/fishing.jpg',
         imageAlt: 'A river in the Sierra Nevada foothills',
         sections: [
             {
+                heading: 'Where the gold came from',
+                paragraphs: [
+                    'Miners here washed whole hillsides away with high-pressure water to reach the gold-bearing gravels underneath. The Golden Drift Museum in Dutch Flat tells the story and has a hands-on hydraulic mining exhibit. It keeps seasonal weekend hours, so check with Placer County Museums before you go.',
+                ],
+            },
+            {
                 heading: 'After a day on the river',
                 paragraphs: [
-                    'Come back to a hot shower, a full kitchen and a real bed. The outdoor shower in the backyard rinses off the river before you head inside, and the saltwater pool is there when the day is hot.',
+                    'Rinse off under the outdoor shower before you head inside, cook dinner in the full kitchen, and spread the day’s finds out on the dining table. On hot days the saltwater pool is waiting.',
                 ],
             },
             {
                 heading: 'Know where you can dig',
                 paragraphs: [
-                    'Much of the land around here is private property or covered by active mining claims. Before you pan or dig, check who owns the land and whether a claim is active, and follow the rules for public land.',
+                    'Most of the trouble prospectors get into starts with the wrong patch of ground. Much of the land around here is private, and many stretches of river on public land are covered by mining claims.',
                 ],
+                bullets: [
+                    'The Tahoe National Forest says it has no designated public mining areas',
+                    'Check for active claims in the Bureau of Land Management’s mining claims records (MLRS) before you pan',
+                    'Panning on someone’s claim needs the claim holder’s permission',
+                    'Motorized equipment such as suction dredges has its own California rules',
+                    'Don’t dig into or alter stream banks, and leave historic sites alone',
+                ],
+            },
+        ],
+        faqs: [
+            {
+                q: 'Is there a public panning area nearby?',
+                a: 'The Tahoe National Forest says it has no designated public mining areas. Check for claims before you pan anywhere, and ask the local ranger district if you are unsure.',
+            },
+            {
+                q: 'How do I check whether ground is claimed?',
+                a: 'Search the Bureau of Land Management’s mining claims records (MLRS) online, and contact the claim holder for permission if the ground is staked.',
+            },
+            {
+                q: 'Can a group of prospectors stay together?',
+                a: 'Yes. Book the whole house: it sleeps up to 14, with a full kitchen and an outdoor shower for rinsing off.',
             },
         ],
         ctaHeading: 'Book your prospecting trip',
@@ -376,7 +428,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'large-group-lodging',
-        updated: '2026-12-09',
+        updated: '2026-12-10',
         label: 'Whole house for groups',
         metaTitle: 'Large Group Lodging Sleeps 14 | The Whistle Inn, Alta CA',
         metaDescription:
@@ -423,6 +475,10 @@ export const GUIDES: Guide[] = [
                 a: 'Up to 14, across five named bedrooms and a sofa bed in the living space, with four and a half baths.',
             },
             {
+                q: 'Will anyone else be staying in the house?',
+                a: 'No. When you book the whole house, it is yours alone. That is also why the whole house can only be booked on dates when no single rooms are taken, so check the calendar early.',
+            },
+            {
                 q: 'Can we have a party?',
                 a: 'Parties and events need Nora’s written OK first, and quiet hours are 10 pm to 10 am. Call her to talk through your plans.',
             },
@@ -432,27 +488,27 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'lodging-near-dutch-flat-colfax',
-        updated: '2026-12-08',
+        updated: '2026-12-10',
         label: 'Near Dutch Flat, Gold Run & Colfax',
         metaTitle: 'Lodging Near Dutch Flat, Gold Run & Colfax, CA | The Whistle Inn',
         metaDescription:
             'Looking for a place to stay near Dutch Flat, Gold Run, Colfax or Emigrant Gap? The Whistle Inn in Alta, CA, on I-80, has rooms and a whole house that sleeps 14.',
         heading: 'Lodging near Dutch Flat, Gold Run and Colfax',
         intro:
-            'Places to stay are few and far between along this stretch of I-80. The Whistle Inn is in Alta, next door to Dutch Flat, and an easy base for visiting Gold Run, Colfax and Emigrant Gap, or for heading on to Donner Summit.',
+            'Places to stay are few and far between on this stretch of I-80, and most searches send you down the hill or up to Truckee. The Whistle Inn is in Alta, next door to Dutch Flat: close to Gold Run, Colfax and Emigrant Gap, with rooms for two and a whole house for the family.',
         image: '/Exterior.webp',
         imageAlt: 'The Whistle Inn, a Victorian farmhouse in Alta, California',
         sections: [
             {
-                heading: 'Visiting family or friends nearby',
+                heading: 'Here for a wedding, a funeral or a family visit',
                 paragraphs: [
-                    'Coming up for a wedding, a holiday or a visit in the foothill towns? Book a single room for two, or take the whole house when the whole family is coming.',
+                    'Most people who stay with us on short notice are here for someone: a wedding, a memorial, a new grandchild, a parent who needs a hand. Book a single room for two, or take the whole house when the whole family is coming, so everyone stays in one place.',
                 ],
             },
             {
                 heading: 'Gold Rush and railroad country',
                 paragraphs: [
-                    'Dutch Flat and Gold Run grew up in the Gold Rush, and the railroad over Donner Pass runs right past the inn. See our guides to train watching and gold prospecting for ideas.',
+                    'Dutch Flat and Gold Run grew up in the Gold Rush, and the railroad over Donner Pass runs right past the inn. See our guides to train watching, gold prospecting and things to do near Alta for ideas between visits.',
                 ],
             },
             {
@@ -466,12 +522,22 @@ export const GUIDES: Guide[] = [
                 paragraphs: [],
             },
         ],
+        faqs: [
+            {
+                q: 'Can I book for just one night?',
+                a: 'Yes. One night is the minimum, for a single room or the whole house.',
+            },
+            {
+                q: 'Can I book for tonight?',
+                a: 'Often, yes. Check open dates online, or call Nora and she can tell you what is free tonight.',
+            },
+        ],
         ctaHeading: 'Find your dates',
         ctaText: 'Check open dates online, or call Nora about a stay tonight.',
     },
     {
         slug: 'couples-getaway',
-        updated: '2026-12-09',
+        updated: '2026-12-10',
         label: 'Getaway for two',
         metaTitle: 'Couples Getaway in the Sierra Foothills | The Whistle Inn, Alta CA',
         metaDescription:
@@ -501,19 +567,33 @@ export const GUIDES: Guide[] = [
                 ],
             },
         ],
+        faqs: [
+            {
+                q: 'Will other guests be in the house?',
+                a: 'Possibly. Rooms are booked one at a time, so you may share the kitchen and common areas with other guests. If you want the whole place to yourselves, book the whole house.',
+            },
+            {
+                q: 'Is breakfast included?',
+                a: 'No, breakfast isn’t served. Guests share a full kitchen.',
+            },
+            {
+                q: 'Will the trains wake us?',
+                a: 'You will hear them, including at night. Many couples find it part of the charm. Pack earplugs if you sleep lightly.',
+            },
+        ],
         ctaHeading: 'Book a room for two',
         ctaText: 'Check open dates online and book your room.',
     },
     {
         slug: 'holiday-stays',
-        updated: '2026-12-08',
+        updated: '2026-12-10',
         label: 'Holiday stays',
         metaTitle: 'Christmas & New Year Group Stays, Sleeps 14 | The Whistle Inn',
         metaDescription:
             'Spend Thanksgiving, Christmas or New Year together at The Whistle Inn in Alta, CA. The whole house sleeps 14, with a full kitchen, right off I-80.',
         heading: 'Holidays together, under one roof',
         intro:
-            'The holidays are when everyone wants to be in the same place. Book the whole Whistle Inn, a Victorian farmhouse in Alta, California, and the family gets five bedrooms, a full kitchen and room for up to 14, right off I-80 below Donner Summit.',
+            'Holidays shouldn’t mean the family split across three guest rooms and a hotel, with someone always driving off early. Book the whole Whistle Inn, a Victorian farmhouse in Alta, California, and everyone wakes up in the same house: five bedrooms, a full kitchen and room for up to 14, right off I-80 below Donner Summit.',
         image: '/LivingRoom.webp',
         imageAlt: 'The living room at The Whistle Inn',
         sections: [
@@ -533,8 +613,22 @@ export const GUIDES: Guide[] = [
             {
                 heading: 'Book early',
                 paragraphs: [
-                    'Holiday weekends are the first dates to go. Check the calendar online, or call Nora to ask about the dates you have in mind.',
+                    'Holiday weekends are the first dates to go, and the whole house can only be booked when no single rooms are taken. Check the calendar online, or call Nora to ask about the dates you have in mind.',
                 ],
+            },
+        ],
+        faqs: [
+            {
+                q: 'Is there room to cook a holiday dinner?',
+                a: 'Yes. The whole house comes with a full kitchen and a dining table for the family.',
+            },
+            {
+                q: 'What if a storm closes I-80 while we are here?',
+                a: 'You are already off the road in a warm house. Check Caltrans QuickMap before you leave, and see our I-80 closure guide.',
+            },
+            {
+                q: 'Can we book the whole house over the holidays?',
+                a: 'Yes, on dates when no single rooms are already booked. Holiday dates go first, so check early.',
             },
         ],
         ctaHeading: 'Plan your holiday stay',
@@ -542,14 +636,14 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'summer-pool-weekends',
-        updated: '2026-12-08',
+        updated: '2026-12-10',
         label: 'Summer pool weekends',
         metaTitle: 'Summer Pool Weekend Rental in Alta, CA | The Whistle Inn',
         metaDescription:
             'A private saltwater pool, outdoor bar and fenced backyard in Alta, CA. Book a room or the whole house (sleeps 14) for a summer weekend in the Sierra foothills.',
         heading: 'Summer weekends by a private saltwater pool',
         intro:
-            'When the foothills heat up, the backyard at The Whistle Inn is the place to be: a saltwater pool set in natural rock and garden, an outdoor bar, and room to spread out. Book the whole house and it is all yours.',
+            'When the valley bakes and the lakes are packed, the backyard at The Whistle Inn is the place to be: a saltwater pool set in natural rock and garden, an outdoor bar, and nobody fighting you for a spot. Book the whole house and it is all yours.',
         image: '/Poolrock.webp',
         imageAlt: 'The saltwater pool with natural rock at The Whistle Inn',
         sections: [
@@ -577,12 +671,26 @@ export const GUIDES: Guide[] = [
                 ],
             },
         ],
+        faqs: [
+            {
+                q: 'Is the pool private?',
+                a: 'It is in a fenced private backyard. Book the whole house and it is yours alone. With a single room, you share it with the other guests staying that night.',
+            },
+            {
+                q: 'Is the pool heated?',
+                a: 'Heating is available. Ask Nora about it when you book.',
+            },
+            {
+                q: 'Is there a lifeguard?',
+                a: 'No. Children must be supervised by an adult at all times.',
+            },
+        ],
         ctaHeading: 'Book your summer weekend',
         ctaText: 'Check open dates online, or call Nora about pool heating and group plans.',
     },
     {
         slug: 'things-to-do-near-alta-ca',
-        updated: '2026-12-09',
+        updated: '2026-12-10',
         label: 'Things to do near Alta',
         metaTitle: 'Things to Do Near Alta, CA | The Whistle Inn',
         metaDescription:
@@ -616,10 +724,20 @@ export const GUIDES: Guide[] = [
                 paragraphs: [],
                 bullets: [
                     'Rollins Lake, off Highway 174 near Colfax: boating and lakeside campgrounds',
-                    'Donner Summit ski areas, straight up I-80: see our guide to ski resorts near Alta',
+                    'Donner Summit ski areas, straight up I-80: see our ski group lodging guide',
                     'Train watching from the inn’s own backyard: see our train watching guide',
                     'Gold panning on the local rivers: see our gold prospecting guide for where you can and can’t dig',
                 ],
+            },
+        ],
+        faqs: [
+            {
+                q: 'What is closest to the inn?',
+                a: 'The trains, right beside the house. After that, Dutch Flat’s historic Main Street next door.',
+            },
+            {
+                q: 'Who can give us local tips?',
+                a: 'Nora is on site. Ask her for her favorite local spots when you arrive.',
             },
         ],
         ctaHeading: 'Make Alta your base',
