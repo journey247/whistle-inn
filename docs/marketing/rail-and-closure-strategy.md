@@ -39,7 +39,7 @@ Nobody else on this stretch of I-80 can say: *"You can sleep beside the Donner P
 - On a phone, in a car or a gas station lot, stressed, kids or dog in the back. Searches **in Google Maps or Apple Maps**, not on websites: "hotels near me", "lodging Colfax", "I-80 closed where to stay".
 - **Decides in under 2 minutes:** first listing that shows *a phone number, photos, open now, near me* wins.
 - **Truth that changes everything [sourced]:** Caltrans sometimes holds traffic high on the mountain (Kingvale, Drum Forebay) and sometimes closes I-80 starting at Colfax, below Alta. When it's Colfax, Sam may not be able to reach us. The page now says so. Promising otherwise would get us one-star reviews.
-- **Critical fix [verified in notes]:** the Google listing **has no phone number**. For this avatar that is fatal. Add Nora's number to Google tonight, before anything else in this doc.
+- **Phone on Google:** now shows on the listing (user checked 2026-12-10). Keep it there; for this avatar it is the whole sale.
 
 ### B. "Storm-Smart Skier" (books before the storm)  [inferred]
 - Bay Area or Sacramento skier group, 25–45, watches OpenSnow and the forecast. Knows big storms close the road and bring the best snow.
@@ -117,7 +117,7 @@ One clip, four places, no extra work. Railfans rewatch these for years.
 
 | # | Platform | Why | Key action |
 |---|---|---|---|
-| 1 | **Google Business Profile** | Stranded Sam searches Maps | **Add phone.** Train photos. Post on storm days. Seed Q&A ("Can I see trains?", "One night OK?") |
+| 1 | **Google Business Profile** | Stranded Sam searches Maps | Keep phone current. Train photos. Post on storm days. Seed Q&A ("Can I see trains?", "One night OK?") |
 | 2 | **Apple Business Connect** | iPhone Maps and CarPlay drivers on I-80 | Claim listing, same name, address and phone |
 | 3 | **YouTube** | Where railfans search and stay | Channel "The Whistle Inn – Trackside on Donner Pass"; upload every train clip |
 | 4 | **Facebook** | Railfan and local groups | Section 5 |

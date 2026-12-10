@@ -102,54 +102,78 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'ski-resorts-near-alta-ca',
-        updated: '2026-12-09',
-        label: 'Ski resorts near Alta',
-        metaTitle: 'Ski Resorts Near Alta, CA | Lodging on I-80 | The Whistle Inn',
+        updated: '2026-12-10',
+        label: 'Ski group lodging',
+        metaTitle: 'Ski Group Lodging Near Donner Summit, Sleeps 14 | Whistle Inn',
         metaDescription:
-            'Stay in Alta, CA on I-80 below Donner Summit, on the way to Sugar Bowl, Boreal, Soda Springs, Donner Ski Ranch, Royal Gorge and the Truckee and Tahoe resorts.',
-        heading: 'Ski resorts near Alta, California',
+            'Ski trip for the whole crew? Book the whole Whistle Inn in Alta, CA: sleeps 14, full kitchen, on I-80 below Sugar Bowl, Boreal, Soda Springs and Donner Ski Ranch.',
+        heading: 'Ski group lodging below Donner Summit: one house, sleeps 14',
         intro:
-            'The Whistle Inn is in Alta, on I-80 in the foothills below Donner Summit. Head east and you reach the Donner Summit ski areas, then Truckee and Lake Tahoe beyond. Stay here and you get room for the whole crew, a full kitchen, and a place to sit out a storm closure instead of sitting in traffic.',
-        image: '/Exterior.webp',
-        imageAlt: 'The Whistle Inn in Alta, California, on the way to Donner Summit',
+            'Ski trips fall apart over lodging. Half the group is in a condo, the other half is in a motel, and nobody can find a kitchen big enough for dinner. Book the whole Whistle Inn and the crew stays together: five bedrooms, four and a half baths and room for up to 14, on I-80 in Alta, below the Donner Summit resorts.',
+        image: '/LivingRoom.webp',
+        imageAlt: 'The living room at The Whistle Inn, with room for a whole ski group',
         sections: [
             {
-                heading: 'On Donner Summit, straight up I-80',
-                paragraphs: ['The nearest resorts sit right on or just off I-80 at the summit:'],
+                heading: 'Why groups book the whole house',
+                paragraphs: [],
                 bullets: [
-                    'Sugar Bowl',
-                    'Boreal Mountain',
-                    'Soda Springs Mountain Resort, a favorite for beginners, kids and tubing',
-                    'Donner Ski Ranch',
-                    'Royal Gorge, for cross-country skiing',
+                    'Everyone under one roof: five named bedrooms plus a sofa bed in the living space',
+                    'Four and a half baths, so mornings don’t turn into a line',
+                    'A full kitchen and a dining table that seats the crew, for big breakfasts and cheap dinners',
+                    'One booking and one bill, easy to split',
+                    'A saltwater pool and outdoor bar for the spring trip',
+                ],
+            },
+            {
+                heading: 'One house, a resort for every skier',
+                paragraphs: [
+                    'Most groups have a mix: the strong skiers, the park kids, the first-timers and the one who would rather skate ski. The Donner Summit resorts sit close together on I-80, so everyone can pick their own mountain and still come home to the same house.',
+                ],
+                bullets: [
+                    'Sugar Bowl: the largest resort on Donner Summit, for the strongest skiers in the group',
+                    'Boreal Mountain: terrain parks, night skiing (check the current schedule) and Woodward Tahoe’s indoor park at the base',
+                    'Soda Springs Mountain Resort: gentle terrain and tubing for beginners and kids',
+                    'Donner Ski Ranch: a smaller ski area on Donner Pass Road',
+                    'Royal Gorge: cross-country skiing on about 200 km of trails, often called the largest cross-country resort in North America',
                 ],
             },
             {
                 heading: 'Further on: Truckee and Lake Tahoe',
-                paragraphs: ['Keep going over the summit to reach the bigger Tahoe resorts:'],
+                paragraphs: ['Keep going over the summit for the bigger Tahoe resorts:'],
                 bullets: ['Tahoe Donner', 'Northstar California', 'Palisades Tahoe'],
             },
             {
                 heading: 'Powder days start the night before',
                 paragraphs: [
-                    'The best snow comes with the storms that close the road. Drive up the night before, sleep in Alta, and you are already past the foothill traffic when the summit opens in the morning.',
-                    'The whole house sleeps up to 14, with a full kitchen for packing lunches and cooking big dinners after a day on the mountain.',
+                    'The best snow comes with the storms that close the road. Drive up the night before, sleep in Alta, and you are already past the foothill traffic when the summit opens. If the road stays closed, the group is in a warm house with a full kitchen, not stuck in the car.',
                     'Drive times change a lot with snow, chain controls and closures. Check Caltrans QuickMap (quickmap.dot.ca.gov) before you go, and carry chains.',
                 ],
             },
         ],
         faqs: [
             {
-                q: 'Can a whole ski group stay together?',
-                a: 'Yes. Book the whole house: five bedrooms, four and a half baths and room for up to 14.',
+                q: 'How many skiers can stay?',
+                a: 'Up to 14 in the whole house: five bedrooms, a sofa bed in the living space, and four and a half baths.',
             },
             {
-                q: 'What if a storm closes I-80?',
+                q: 'Is it close to the lifts?',
+                a: 'No, and we won’t pretend it is. Alta is in the foothills below Donner Summit, a drive up I-80 to the resorts. What you get instead is room for the whole group under one roof and a place below the storm traffic.',
+            },
+            {
+                q: 'Can we book just one or two nights?',
+                a: 'Yes. One night is the minimum, which suits a quick storm-chasing trip.',
+            },
+            {
+                q: 'What happens if I-80 closes?',
                 a: 'You are already off the road. Check Caltrans QuickMap and head up when it reopens. See our I-80 closure guide for more.',
             },
+            {
+                q: 'Do we have to book the whole house?',
+                a: 'No. A couple or a small group can book single rooms. The whole house is the way to keep a big group together.',
+            },
         ],
-        ctaHeading: 'Book your ski trip',
-        ctaText: 'Take the whole house for the crew, or a room for two.',
+        ctaHeading: 'Book the house for your ski trip',
+        ctaText: 'Check open dates for the whole house, or call Nora to plan the group’s trip.',
     },
     {
         slug: 'train-watching',
