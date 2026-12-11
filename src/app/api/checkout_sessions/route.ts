@@ -9,6 +9,7 @@ import { notifyAdminOfBooking, NotificationType } from '@/lib/notifications';
 import { getBookableRoomBySlug } from '@/lib/property';
 import { conflictingBookingWhere, conflictingExternalWhere } from '@/lib/availability';
 import { refreshFeedsNow } from '@/lib/ical-sync';
+import { reportFailure } from '@/lib/alerts';
 import { getCheckoutSettings } from '@/lib/checkout-settings';
 import { PROPERTY_DEFAULTS } from '@/config/property';
 import { getProperty } from '@/lib/property';
@@ -277,7 +278,7 @@ export async function POST(request: Request) {
         // booking as paid without any payment, so we refuse instead.
         if (!stripe && isProduction) {
             await releaseBooking(booking.id);
-            console.error('CRITICAL: STRIPE_SECRET_KEY missing or invalid in production — refusing checkout');
+            await reportFailure('Checkout', new Error('STRIPE_SECRET_KEY missing or invalid in production — guests cannot pay'));
             return NextResponse.json(
                 { error: 'Payments are temporarily unavailable. Please contact us to complete your booking.' },
                 { status: 503 }
@@ -461,7 +462,8 @@ export async function POST(request: Request) {
         if (isSerializationFailure(err)) {
             return NextResponse.json({ error: 'Those dates were just booked by someone else. Please choose different dates.' }, { status: 409 });
         }
-        console.error('Checkout error:', err);
+        // A guest who could not pay is a lost booking: tell us, not just the logs.
+        await reportFailure('Checkout', err);
         return NextResponse.json({ error: 'Something went wrong starting your booking. Please try again, or call us to book.' }, { status: 500 });
     }
 }
