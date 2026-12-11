@@ -1,16 +1,19 @@
 name: Scheduled sync
 
-# Every 15 minutes, call each site's /api/cron/ical-sync: it imports the
+# BACKUP for the 15-minute cron in vercel.json, which is what keeps the
+# calendars in sync. Calls each site's /api/cron/ical-sync: it imports the
 # Airbnb/VRBO calendars, cancels abandoned checkouts and alerts the owner
-# about double bookings. Vercel's Hobby plan only runs crons daily, which left
-# up to a day for a channel booking to stay invisible.
+# about double bookings. Extra runs are harmless.
+#
+# Don't rely on this for timing: GitHub skips most scheduled runs. Asked for
+# every 15 minutes, it ran 1 to 4 times a day (Nov 25 - Dec 11, 2026).
 #
 # Sites come from the SYNC_TARGETS secret, a JSON list of
 # {"name","url","secret"} kept up to date by `npm run fleet -- sync-targets --apply`.
 # A failed site fails the run, and GitHub emails the repo owner — that is the
 # "a site is down" alert.
 #
-# GitHub may start scheduled runs a few minutes late, and pauses schedules on a
+# GitHub also pauses schedules on a
 # repository with no activity for 60 days (re-enable from the Actions tab).
 on:
   schedule:

@@ -12,8 +12,9 @@ export const dynamic = 'force-dynamic';
  * Scheduled sync of all iCal feeds, plus cleanup of abandoned checkouts.
  * Protected by CRON_SECRET to prevent unauthorized calls.
  *
- * Runs every 15 minutes from .github/workflows/scheduled-sync.yml, plus the
- * daily `crons` entry in vercel.json as a fallback (the Hobby plan's limit).
+ * Runs every 15 minutes from the `crons` entry in vercel.json, which needs
+ * Vercel's Pro plan. .github/workflows/scheduled-sync.yml is a backup only:
+ * GitHub skips most of its scheduled runs.
  * `/api/availability` also refreshes stale feeds off real guest traffic.
  *
  * After syncing it checks for channel bookings that overlap direct ones and

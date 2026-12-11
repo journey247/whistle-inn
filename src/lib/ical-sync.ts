@@ -15,8 +15,8 @@ import { stayNights, toStayDayUTC } from './stay-dates';
 /**
  * How old a feed may get before a guest visit triggers a refresh.
  *
- * Vercel's Hobby plan caps cron at once per day, so the scheduled job alone
- * leaves a long window where a channel booking is invisible to this site.
+ * The scheduled job runs every 15 minutes; this covers a late or missed run,
+ * which would otherwise leave a channel booking invisible to this site.
  */
 export const DEFAULT_MAX_AGE_MINUTES = (() => {
     const parsed = parseInt(process.env.ICAL_SYNC_MAX_AGE_MINUTES ?? '', 10);
