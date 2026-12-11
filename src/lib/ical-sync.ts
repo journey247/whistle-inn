@@ -1,5 +1,7 @@
 import { prisma } from './prisma';
-import { parseIcalFeed } from './ical-parser';
+import { parseIcalFeed, type ParsedBooking } from './ical-parser';
+import { isReservation } from './conflicts';
+import { stayNights, toStayDayUTC } from './stay-dates';
 
 /**
  * Importing the Airbnb/VRBO iCal feeds.
@@ -70,14 +72,54 @@ export function feedRows(feed: { id: string; name: string; source: string }) {
     };
 }
 
+/**
+ * Drop the nights a channel closed only because we told it to.
+ *
+ * Airbnb imports this site's calendar, closes those nights, and can export them
+ * back as "Not available". Imported blocks are whole-property, so one room sold
+ * here would come back and close every other room. The booking itself already
+ * holds its dates, so nights it covers are cut out of such blocks; any other
+ * nights in the block stay closed, because a channel may merge neighbours.
+ *
+ * Real reservations are never touched: those are double bookings. A block the
+ * owner made by hand on the channel over the same nights looks identical to the
+ * echo and is dropped too; to close the remaining rooms, she blocks them here.
+ */
+function withoutOwnEcho(
+    events: ParsedBooking[],
+    ownStays: { startDate: Date; endDate: Date }[]
+): ParsedBooking[] {
+    const ownNights = new Set(ownStays.flatMap((s) => stayNights(s.startDate, s.endDate).map(toStayDayUTC)));
+
+    return events.flatMap((event) => {
+        if (isReservation(event.guestName)) return [event];
+        const nights = stayNights(event.startDate, event.endDate).map(toStayDayUTC);
+        if (!nights.some((night) => ownNights.has(night))) return [event];
+
+        const kept: ParsedBooking[] = [];
+        let startDate: string | null = null;
+        for (const day of [...nights, event.endDate]) {
+            const closed = day !== event.endDate && !ownNights.has(day);
+            if (closed) {
+                startDate ??= day;
+            } else if (startDate) {
+                kept.push({ ...event, startDate, endDate: day });
+                startDate = null;
+            }
+        }
+        return kept;
+    });
+}
+
 const importNote = (feedName: string) => `Imported from ${feedName} iCal feed`;
 
 async function applyFeed(feed: { id: string; name: string; url: string; source: string }): Promise<number> {
-    const bookings = await parseIcalFeed(feed.url);
+    const events = await parseIcalFeed(feed.url);
     const owned = feedRows(feed);
 
-    await prisma.$transaction(async (tx) => {
-        if (bookings.length === 0) {
+    return prisma.$transaction(async (tx) => {
+        // Judged on the raw feed: one holding nothing but our own echo is not empty.
+        if (events.length === 0) {
             const today = new Date();
             today.setHours(0, 0, 0, 0);
 
@@ -89,6 +131,12 @@ async function applyFeed(feed: { id: string; name: string; url: string; source: 
                 throw new EmptyFeedError(feed.source, heldFutureBlocks);
             }
         }
+
+        const ownStays = await tx.booking.findMany({
+            where: { status: 'paid' },
+            select: { startDate: true, endDate: true },
+        });
+        const bookings = withoutOwnEcho(events, ownStays);
 
         await tx.externalBooking.deleteMany({ where: owned });
 
@@ -109,9 +157,9 @@ async function applyFeed(feed: { id: string; name: string; url: string; source: 
             where: { id: feed.id },
             data: { lastSync: new Date() },
         });
-    });
 
-    return bookings.length;
+        return bookings.length;
+    });
 }
 
 function toResult(feed: { name: string; source: string }, error: unknown): FeedSyncResult {
