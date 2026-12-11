@@ -17,6 +17,7 @@ import { attributionFromCookieHeader, adFeeFor } from '@/lib/attribution';
 import { cardOnFileParams, CARD_ON_FILE_NOTICE } from '@/lib/damage-charge';
 import { checkRulesAgreement } from '@/lib/house-rules';
 import { CHECKOUT_HOLD_MS, checkoutPageExpiresAt } from '@/lib/checkout-hold';
+import { isMissingTermsUrlError, termsConsentParams } from '@/lib/checkout-terms';
 import { formatStayDate, parseStayDate, toStayDayUTC } from '@/lib/stay-dates';
 
 export const dynamic = 'force-dynamic';
@@ -374,8 +375,10 @@ export async function POST(request: Request) {
                 const checkInDate  = formatStayDate(start);
                 const checkOutDate = formatStayDate(end);
 
-                session = await stripe.checkout.sessions.create({
+                const terms = termsConsentParams(origin);
+                const sessionParams: Stripe.Checkout.SessionCreateParams = {
                     payment_method_types: ['card'],
+                    consent_collection: terms.consent_collection,
                     // Saves the card so the owner can charge it for damage later.
                     ...cardOnFileParams(feeParams(chargeAccountId, platformFee)),
                     line_items: lineItems,
@@ -388,6 +391,7 @@ export async function POST(request: Request) {
                     phone_number_collection: { enabled: true },
                     custom_text: {
                         submit: { message: `Check-in: ${checkInDate} · Check-out: ${checkOutDate} · ${nights} night${nights !== 1 ? 's' : ''}. ${CARD_ON_FILE_NOTICE}` },
+                        terms_of_service_acceptance: terms.terms_of_service_acceptance,
                     },
                     metadata: {
                         bookingId: booking.id,
@@ -400,7 +404,20 @@ export async function POST(request: Request) {
                         nights: String(nights),
                         poolHeatDays: String(poolHeatDays),
                     },
-                }, onAccount(chargeAccountId));
+                };
+                try {
+                    session = await stripe.checkout.sessions.create(sessionParams, onAccount(chargeAccountId));
+                } catch (termsErr) {
+                    // No Terms of service URL in the Stripe Dashboard yet: take
+                    // the payment without the checkbox rather than lose the guest.
+                    if (!isMissingTermsUrlError(termsErr)) throw termsErr;
+                    console.error('[Stripe] Terms checkbox refused (set Terms of service URL in Dashboard → Settings → Public details); continuing without it');
+                    const { consent_collection: _c, ...withoutTerms } = sessionParams;
+                    session = await stripe.checkout.sessions.create({
+                        ...withoutTerms,
+                        custom_text: { submit: sessionParams.custom_text!.submit },
+                    }, onAccount(chargeAccountId));
+                }
             } catch (err: any) {
                 const isAuthFailure = err.statusCode === 401 || err.type === 'StripeAuthenticationError';
 
