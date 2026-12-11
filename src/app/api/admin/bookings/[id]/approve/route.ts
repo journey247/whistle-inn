@@ -145,7 +145,7 @@ export async function POST(request: Request) {
                     taxTotal: booking.occupancyTax + booking.assessmentTax,
                 });
                 session = await stripe.checkout.sessions.create({
-                    payment_method_types: ['card'],
+                    allowed_payment_method_types: ['card'],
                     mode: 'payment',
                     // Saves the card so the owner can charge it for damage later.
                     ...cardOnFileParams(feeParams(chargeAccountId, platformFee)),
