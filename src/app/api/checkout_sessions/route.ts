@@ -377,7 +377,7 @@ export async function POST(request: Request) {
 
                 const terms = termsConsentParams(origin);
                 const sessionParams: Stripe.Checkout.SessionCreateParams = {
-                    payment_method_types: ['card'],
+                    allowed_payment_method_types: ['card'],
                     consent_collection: terms.consent_collection,
                     // Saves the card so the owner can charge it for damage later.
                     ...cardOnFileParams(feeParams(chargeAccountId, platformFee)),

@@ -8,7 +8,7 @@ function initializeStripe() {
         throw new Error('Stripe secret key not configured');
     }
     return new Stripe(secretKey, {
-        apiVersion: '2026-01-28.clover',
+        apiVersion: '2026-11-18.endive',
     });
 }
 

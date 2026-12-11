@@ -6,7 +6,7 @@ const findMany = vi.fn();
 vi.mock('./prisma', () => ({ prisma: { contentBlock: { findMany: (...a: unknown[]) => findMany(...a) } } }));
 vi.mock('stripe', () => ({
     default: class {
-        accounts = { retrieve: (...a: unknown[]) => retrieve(...a) };
+        accounts = { retrieveCurrent: (...a: unknown[]) => retrieve(...a) };
     },
 }));
 

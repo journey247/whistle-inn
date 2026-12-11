@@ -13,7 +13,7 @@ import { prisma } from '@/lib/prisma';
  * the key's own account — exactly how the site worked before Connect.
  */
 
-export const STRIPE_API_VERSION = '2026-01-28.clover' as const;
+export const STRIPE_API_VERSION = '2026-11-18.endive' as const;
 
 const CONNECT_KEYS = {
     accountId: 'stripe_connect_account_id',
@@ -70,7 +70,7 @@ export async function getOwnAccount(fresh = false): Promise<Stripe.Account | nul
         return ownAccountCache.account;
     }
     try {
-        const account = await stripe.accounts.retrieve();
+        const account = await stripe.accounts.retrieveCurrent();
         ownAccountCache = { at: Date.now(), account };
         return account;
     } catch (error) {
