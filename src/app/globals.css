@@ -286,3 +286,50 @@ textarea::placeholder {
 .admin-root [class*="bg-slate-50"] [class*="text-white/"] {
   color: #0f172a !important;
 }
+
+/* Guest booking calendar. Booked nights must be impossible to miss: red, boxed
+   and struck through, so they read as taken without relying on colour alone. */
+.booking-calendar.rdp-root {
+  --rdp-accent-color: #DAA520;
+  --rdp-accent-background-color: #FBEFCB;
+  --rdp-day-width: 38px;
+  --rdp-day-height: 44px;
+  --rdp-day_button-width: 36px;
+  --rdp-day_button-height: 40px;
+  /* White on this gold is too faint to read (2.2:1). */
+  --rdp-range_start-color: #0f172a;
+  --rdp-range_end-color: #0f172a;
+}
+@media (min-width: 640px) {
+  .booking-calendar.rdp-root {
+    --rdp-day-width: 46px;
+    --rdp-day-height: 46px;
+    --rdp-day_button-width: 42px;
+    --rdp-day_button-height: 42px;
+  }
+}
+/* Seven 44px-wide buttons (the site-wide touch size) overflow a phone's calendar
+   card, so days keep the 44px height and give up a little width. */
+.booking-calendar .rdp-day {
+  padding: 0;
+}
+.booking-calendar .rdp-day_button {
+  min-width: 0;
+}
+.booking-calendar.rdp-root .booked-night {
+  opacity: 1;
+}
+.booking-calendar .booked-night .rdp-day_button {
+  background-color: #fee2e2;
+  border: 1px solid #fca5a5;
+  border-radius: 6px;
+  color: #991b1b;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.booking-calendar .booked-night-in-the-way .rdp-day_button {
+  background-color: #b91c1c;
+  border: 2px solid #7f1d1d;
+  color: #ffffff;
+  font-weight: 700;
+}

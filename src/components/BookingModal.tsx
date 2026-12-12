@@ -4,7 +4,9 @@ import { useState, useEffect, useEffectEvent, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { isStay, stayDayToPickerDate, stayNights, toStayDay } from "@/lib/stay-dates";
 
-import { DayPicker, DateRange } from "react-day-picker";
+import { bookedNightsInStay, describeNights, firstBookedNightAfter, pickStayDay, shortDay } from "@/lib/stay-picker";
+
+import { DayPicker, DateRange, labelDayButton } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import { loadStripe } from "@stripe/stripe-js/pure";
 import { X, Calendar, Loader2, Users, Info, Tag, User, Home, BedDouble, Phone, Wrench } from "lucide-react";
@@ -91,6 +93,8 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
     const { addToast } = useToast();
     const dialogRef = useModalA11y(isOpen, onClose);
     const [range, setRange] = useState<DateRange | undefined>();
+    // Booked nights in the way of the check-out the guest just tried to pick.
+    const [blockedNights, setBlockedNights] = useState<Date[]>([]);
     const [loading, setLoading] = useState(false);
     const [bookedDates, setBookedDates] = useState<Date[]>([]);
     const [loadingAvailability, setLoadingAvailability] = useState(true);
@@ -268,6 +272,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
     // Availability is per room: the whole house needs every room free, while a
     // single room only cares about its own bookings and any whole-house one.
     useEffect(() => {
+        setBlockedNights([]);
         if (isOpen) loadAvailability();
     }, [isOpen, selectedRoom]);
 
@@ -314,9 +319,8 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
         if (!range?.from || !range?.to) return;
 
         // Check for conflicts on frontend first
-        const hasConflict = checkDateConflict(range.from, range.to);
-        if (hasConflict) {
-            addToast("Those dates are already booked — please pick different dates.", "error");
+        if (hasDateConflict) {
+            addToast(`Already booked: ${describeNights(conflictNights)}. Please pick different dates.`, "error");
             return;
         }
 
@@ -390,13 +394,24 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
         }
     };
 
-    const checkDateConflict = (start: Date, end: Date): boolean => {
-        return bookedDates.some(bookedDate => {
-            return bookedDate >= start && bookedDate < end;
-        });
+    const handlePickDay = (day: Date) => {
+        const pick = pickStayDay(range, day, bookedDates);
+        setRange(pick.range);
+        setBlockedNights(pick.blockedNights);
+    };
+    const clearDates = () => {
+        setRange(undefined);
+        setBlockedNights([]);
     };
 
-    const hasDateConflict = range?.from && range?.to ? checkDateConflict(range.from, range.to) : false;
+    // A finished stay can clash too, after switching to a room with other bookings.
+    const conflictNights = bookedNightsInStay(range, bookedDates);
+    const hasDateConflict = conflictNights.length > 0;
+    const nightsInTheWay = hasDateConflict ? conflictNights : blockedNights;
+    // With only a check-in picked, the first booked night can still be the check-out day.
+    const lastCheckout = range?.from && !range.to ? firstBookedNightAfter(range.from, bookedDates) : undefined;
+    const isLastCheckout = (d: Date) => d.getTime() === lastCheckout?.getTime();
+    const isPickedCheckout = (d: Date) => d.getTime() === range?.to?.getTime();
     const numNights = quote?.nights || 0;
     // A single room has its own capacity and its own, shorter minimum stay.
     const effectiveMinimumNights = selectedRoom ? roomMinimumNights : minimumNights;
@@ -551,65 +566,76 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                 </h3>
 
                                                 <div className="flex justify-center bg-white rounded-xl border border-gray-100 shadow-sm p-3 sm:p-4">
-                                                    <style jsx>{`
-                                                        .rdp {
-                                                            --rdp-cell-size: 38px;
-                                                            --rdp-accent-color: #DAA520;
-                                                            --rdp-background-color: #DAA520;
-                                                            margin: 0;
-                                                        }
-                                                        @media (min-width: 640px) {
-                                                            .rdp { --rdp-cell-size: 44px; }
-                                                        }
-                                                        @media (min-width: 1024px) {
-                                                            .rdp { --rdp-cell-size: 46px; }
-                                                        }
-                                                        .rdp-button:hover:not([disabled]) {
-                                                            background-color: #FFF8E1;
-                                                        }
-                                                        .rdp-day_selected {
-                                                            background-color: #DAA520 !important;
-                                                            color: white !important;
-                                                            font-weight: bold;
-                                                        }
-                                                        .rdp-day_disabled {
-                                                            color: #cbd5e1 !important;
-                                                        }
-                                                    `}</style>
                                                     <DayPicker
                                                         mode="range"
-                                                        // A stay is at least one night: the first click is
-                                                        // check-in only, not a same-day check-in and check-out.
-                                                        min={1}
+                                                        className="booking-calendar"
                                                         selected={range}
-                                                        onSelect={setRange}
+                                                        // pickStayDay decides the stay: the library would
+                                                        // happily select straight across booked nights.
+                                                        onSelect={(_range, day) => handlePickDay(day)}
                                                         disabled={[
                                                             { before: new Date() },
-                                                            ...bookedDates
+                                                            ...bookedDates.filter(d => !isLastCheckout(d))
                                                         ]}
+                                                        // The calendar reloads on a room change: reopen on the stay.
+                                                        defaultMonth={range?.from}
                                                         numberOfMonths={1}
-                                                        modifiers={{ booked: bookedDates }}
-                                                        modifiersStyles={{
-                                                            booked: {
-                                                                color: '#94a3b8',
-                                                                textDecoration: 'line-through',
-                                                                opacity: 0.5
-                                                            }
+                                                        modifiers={{
+                                                            booked: bookedDates.filter(d => !isPickedCheckout(d)),
+                                                            inTheWay: nightsInTheWay,
+                                                        }}
+                                                        modifiersClassNames={{ booked: "booked-night", inTheWay: "booked-night-in-the-way" }}
+                                                        labels={{
+                                                            labelDayButton: (date, modifiers, options, dateLib) => {
+                                                                const label = labelDayButton(date, modifiers, options, dateLib);
+                                                                if (!modifiers.booked) return label;
+                                                                return isLastCheckout(date) ? `${label}, night booked, check-out only` : `${label}, booked`;
+                                                            },
                                                         }}
                                                     />
                                                 </div>
 
                                                 {/* Legend */}
-                                                <div className="flex items-center gap-4 mt-3 text-xs text-slate-500 px-2">
-                                                    <div className="flex items-center gap-1">
-                                                        <div className="w-2 h-2 rounded-full bg-slate-200"></div>
-                                                        <span>Unavailable</span>
+                                                <div className="flex items-center gap-4 mt-3 text-xs text-slate-600 px-2">
+                                                    <div className="flex items-center gap-1.5">
+                                                        <div className="w-4 h-4 rounded bg-red-100 border border-red-300 text-red-800 text-[10px] leading-[14px] text-center line-through">1</div>
+                                                        <span>Booked</span>
                                                     </div>
-                                                    <div className="flex items-center gap-1">
-                                                        <div className="w-2 h-2 rounded-full bg-brand-gold"></div>
-                                                        <span>Selected</span>
+                                                    <div className="flex items-center gap-1.5">
+                                                        <div className="w-4 h-4 rounded bg-brand-gold"></div>
+                                                        <span>Your stay</span>
                                                     </div>
+                                                    {range?.from && (
+                                                        <button type="button" onClick={clearDates} className="ml-auto min-h-[44px] px-2 font-semibold underline text-slate-900">
+                                                            Clear dates
+                                                        </button>
+                                                    )}
                                                 </div>
+
+                                                {/* Always present, so a screen reader announces the warning when it fills. */}
+                                                <div role="alert">
+                                                    {nightsInTheWay.length > 0 && (
+                                                        <div className="mt-2 p-3 bg-red-50 border-2 border-red-300 rounded-lg flex items-start gap-2">
+                                                            <Info className="w-5 h-5 text-red-700 mt-0.5 shrink-0" />
+                                                            <div className="text-sm text-red-900">
+                                                                <p className="font-bold">
+                                                                    {activeRoom ? activeRoom.name : "The whole house"} is already booked for {describeNights(nightsInTheWay)}.
+                                                                </p>
+                                                                <p className="mt-1">
+                                                                    A stay can’t include a booked night.{" "}
+                                                                    {lastCheckout && range?.from
+                                                                        ? `From ${shortDay(range.from)} you can stay until ${shortDay(lastCheckout)}. For later dates, tap “Clear dates” and start again.`
+                                                                        : "Please pick different dates."}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                {nightsInTheWay.length === 0 && lastCheckout && range?.from && (
+                                                    <p className="mt-2 px-2 text-sm text-slate-700">
+                                                        Check-in {shortDay(range.from)}. Latest check-out is <strong>{shortDay(lastCheckout)}</strong>, because that night is booked.
+                                                    </p>
+                                                )}
                                             </div>
 
                                             <div className="mb-2">
@@ -680,7 +706,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                             <div>
                                                 <h3 className="font-serif font-bold text-base sm:text-lg md:text-xl mb-4 sm:mb-6 text-slate-900 border-b pb-2">Reservation Summary</h3>
 
-                                                {range?.from && range?.to && quote && !quote.error ? (
+                                                {range?.from && range?.to && !hasDateConflict && quote && !quote.error ? (
                                                     <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
                                                         <div className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm mb-4">
                                                             <span className="text-slate-500 block text-xs mb-0.5 font-medium">Booking</span>
