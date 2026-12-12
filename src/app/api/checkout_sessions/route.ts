@@ -18,6 +18,7 @@ import { attributionFromCookieHeader, adFeeFor } from '@/lib/attribution';
 import { cardOnFileParams, CARD_ON_FILE_NOTICE } from '@/lib/damage-charge';
 import { checkRulesAgreement } from '@/lib/house-rules';
 import { CHECKOUT_HOLD_MS, checkoutPageExpiresAt } from '@/lib/checkout-hold';
+import { releaseOwnHold, rememberHold } from '@/lib/own-checkout-hold';
 import { isMissingTermsUrlError, termsConsentParams } from '@/lib/checkout-terms';
 import { formatStayDate, parseStayDate, toStayDayUTC } from '@/lib/stay-dates';
 
@@ -176,6 +177,10 @@ export async function POST(request: Request) {
         // Pull Airbnb's calendar fresh before selling dates, so a booking made
         // there minutes ago is caught below (the regular sync can be stale).
         if (!isRequestOnly) await refreshFeedsNow();
+
+        // A guest trying again after leaving Stripe's page must not be blocked
+        // by the hold from their own first try.
+        await releaseOwnHold(request);
 
         // --- Atomic conflict check + booking creation ---
         // Use a serializable transaction so the read + write cannot be interleaved
@@ -447,11 +452,13 @@ export async function POST(request: Request) {
             data: { stripeSessionId: session.id, stripeAccountId: chargeAccountId, platformFee }
         });
 
-        return NextResponse.json({
+        const response = NextResponse.json({
             sessionId: session.id,
             bookingId: booking.id,
             url: session.url
         });
+        rememberHold(response, session.id);
+        return response;
     } catch (err: any) {
         if (err.code === 'CONFLICT') {
             return NextResponse.json({ error: 'These dates are already booked' }, { status: 409 });
