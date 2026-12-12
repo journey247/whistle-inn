@@ -26,9 +26,9 @@ export const dynamic = 'force-dynamic';
  * Pull the Airbnb/VRBO feeds when they have gone stale, on the back of real
  * guest traffic.
  *
- * The scheduled job runs once a day (Vercel's Hobby plan does not allow more),
- * which leaves a long window where a channel booking is invisible here. This
- * closes it where it actually costs money: someone opening the booking
+ * The scheduled job runs every 15 minutes, but a late or missed run would
+ * leave a channel booking invisible here. This
+ * closes that gap where it actually costs money: someone opening the booking
  * calendar is the moment before a double-booking becomes possible, so that is
  * the moment worth spending a fetch on.
  *
