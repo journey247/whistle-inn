@@ -1,35 +1,28 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin, adminErrorResponse } from '@/lib/adminAuth';
 import { buildTestAlert, ownerAlertLanguage } from '@/lib/owner-alerts';
-import { phoneAlertsReady, pushToOwner } from '@/lib/pushover';
+import { pushToOwner } from '@/lib/phone-push';
 
 export const dynamic = 'force-dynamic';
 
-/** Whether phone alerts are set up. */
-export async function GET(request: Request) {
-    try {
-        await requireAdmin(request);
-        return NextResponse.json({ ready: phoneAlertsReady() });
-    } catch (err) {
-        return adminErrorResponse(err, 'Failed to check phone alerts');
-    }
-}
-
-/** Sends a test alert to the owner's phone. */
+/** Sends a test alert to the phone that asked, and no other. */
 export async function POST(request: Request) {
     try {
         await requireAdmin(request);
     } catch (err) {
         return adminErrorResponse(err, 'Not allowed');
     }
+    const { endpoint } = await request.json().catch(() => ({}));
+    if (typeof endpoint !== 'string' || !endpoint) {
+        return NextResponse.json({ error: 'endpoint required' }, { status: 400 });
+    }
     try {
-        const result = await pushToOwner(buildTestAlert(ownerAlertLanguage()));
-        if (result === 'not-set-up') {
-            return NextResponse.json({ error: 'Phone alerts are not set up yet.' }, { status: 409 });
+        if (await pushToOwner(buildTestAlert(ownerAlertLanguage()), endpoint) === 'not-set-up') {
+            return NextResponse.json({ error: 'Alerts are off on this phone. Turn them on first.' }, { status: 409 });
         }
         return NextResponse.json({ success: true });
     } catch (err) {
         console.error('Test alert failed:', err);
-        return NextResponse.json({ error: err instanceof Error ? err.message : 'The test alert did not go out.' }, { status: 502 });
+        return NextResponse.json({ error: 'The test alert did not go out. Turn alerts off and on, then try again.' }, { status: 502 });
     }
 }

@@ -58,10 +58,12 @@
     "ts-node": "^10.9.2",
     "typescript": "^5",
     "uuid": "^13.0.0",
+    "web-push": "^4.0.0",
     "ws": "^8.19.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@types/web-push": "^3.6.4",
     "cross-env": "^7.0.3",
     "puppeteer": "^24.37.3",
     "tsx": "4.23.15",

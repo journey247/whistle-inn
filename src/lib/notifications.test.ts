@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 const sendEmail = vi.fn(), pushToOwner = vi.fn(), reportFailure = vi.fn();
 const feedCount = vi.fn();
 vi.mock('./email', () => ({ sendEmail }));
-vi.mock('./pushover', () => ({ pushToOwner }));
+vi.mock('./phone-push', () => ({ pushToOwner }));
 vi.mock('./alerts', () => ({ reportFailure }));
 vi.mock('./property', () => ({ getProperty: async () => ({ name: 'Inn' }) }));
 vi.mock('./prisma', () => ({
@@ -61,4 +61,11 @@ it('still alerts her phone when the email fails', async () => {
     sendEmail.mockRejectedValue(new Error('down'));
     await notifyAdminOfBooking(NotificationType.BOOKING_CANCELLED, booking);
     expect(pushToOwner).toHaveBeenCalledTimes(1);
+});
+
+it('still sends the Airbnb reminder when the first alert fails on one phone', async () => {
+    pushToOwner.mockRejectedValueOnce(new Error('old phone'));
+    await notifyAdminOfPayment(NotificationType.PAYMENT_SUCCESS, booking, 108);
+    expect(titles()).toEqual(['🟢 NUEVA RESERVA: PAGADA', '🟠 BLOQUEA ESTAS FECHAS EN AIRBNB']);
+    expect(reportFailure).toHaveBeenCalledTimes(1);
 });

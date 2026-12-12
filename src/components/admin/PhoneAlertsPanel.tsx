@@ -1,56 +1,156 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BellRing, Loader2 } from "lucide-react";
 import { authHeaders, jsonAuthHeaders } from "@/lib/adminToken";
+import { phoneAlertState, type PhoneAlertState } from "@/lib/phone-alert-state";
 
 type AddToast = (message: string, type?: "success" | "error" | "info") => void;
 
-export function PhoneAlertsPanel({ addToast }: { addToast: AddToast }) {
-    const [ready, setReady] = useState<boolean | null>(null);
-    const [sending, setSending] = useState(false);
+const API = "/api/admin/notifications/phone";
+const BUTTON = "w-full min-h-[48px] flex items-center justify-center gap-2 rounded-xl text-base font-semibold transition disabled:opacity-50";
+const GOLD = `${BUTTON} bg-brand-gold text-slate-900 hover:bg-yellow-500`;
 
-    useEffect(() => {
-        fetch("/api/admin/notifications/test-alert", { headers: authHeaders() })
-            .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-            .then(d => setReady(d.ready === true))
-            .catch(() => addToast("Could not check phone alerts", "error"));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+function isIos() {
+    // An iPad calls itself a Mac, but no Mac has a touch screen.
+    return /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+}
+
+function isStandalone() {
+    return window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+}
+
+async function call(path: string, method: string, body: unknown) {
+    const res = await fetch(path, { method, headers: jsonAuthHeaders(), body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Something went wrong. Try again.");
+}
+
+function usePhoneAlerts() {
+    const [state, setState] = useState<PhoneAlertState | "loading" | "error">("loading");
+    const publicKey = useRef("");
+
+    const refresh = useCallback(async () => {
+        try {
+            const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+            const permission = "Notification" in window ? Notification.permission : "default";
+            let subscription: PushSubscription | null = null;
+            if (supported) {
+                const worker = await navigator.serviceWorker.register("/admin-sw.js", { scope: "/admin" });
+                // Loaded before she taps: an iPhone shows its question only straight after a tap.
+                const res = await fetch(API, { headers: authHeaders() });
+                if (!res.ok) throw new Error(String(res.status));
+                publicKey.current = (await res.json()).publicKey;
+                subscription = await worker.pushManager.getSubscription();
+                // Saved again on every visit, in case the server lost this phone.
+                if (subscription && permission === "granted") await call(API, "POST", subscription);
+            }
+            setState(phoneAlertState({ isIos: isIos(), standalone: isStandalone(), supported, permission, subscribed: !!subscription }));
+        } catch (err) {
+            console.error("Phone alerts:", err);
+            setState("error");
+        }
     }, []);
 
+    useEffect(() => { void refresh(); }, [refresh]);
+
+    const turnOn = async () => {
+        const allowed = await Notification.requestPermission() === "granted";
+        if (allowed) {
+            const worker = await navigator.serviceWorker.ready;
+            const subscription = await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey.current });
+            await call(API, "POST", subscription);
+        }
+        await refresh();
+        return allowed;
+    };
+
+    const current = async () => (await navigator.serviceWorker.ready).pushManager.getSubscription();
+
+    const turnOff = async () => {
+        const subscription = await current();
+        if (subscription) {
+            await call(API, "DELETE", { endpoint: subscription.endpoint });
+            await subscription.unsubscribe();
+        }
+        await refresh();
+    };
+
     const sendTest = async () => {
-        setSending(true);
+        const subscription = await current();
+        await call("/api/admin/notifications/test-alert", "POST", { endpoint: subscription?.endpoint });
+    };
+
+    return { state, refresh, turnOn, turnOff, sendTest };
+}
+
+export function PhoneAlertsPanel({ addToast, promptOnly = false }: {
+    addToast: AddToast;
+    /** Show only the "turn on" step, and only in the Home Screen app. */
+    promptOnly?: boolean;
+}) {
+    const { state, refresh, turnOn, turnOff, sendTest } = usePhoneAlerts();
+    const [busy, setBusy] = useState(false);
+
+    const run = (action: () => Promise<void>, done?: string) => async () => {
+        setBusy(true);
         try {
-            const res = await fetch("/api/admin/notifications/test-alert", { method: "POST", headers: jsonAuthHeaders(), body: "{}" });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.error || "The test alert did not go out.");
-            addToast("Test sent. Look at your phone.", "success");
+            await action();
+            if (done) addToast(done, "success");
         } catch (err) {
-            addToast(err instanceof Error ? err.message : "The test alert did not go out.", "error");
+            addToast(err instanceof Error ? err.message : "Something went wrong. Try again.", "error");
         } finally {
-            setSending(false);
+            setBusy(false);
         }
     };
 
+    if (promptOnly && (state !== "off" || !isStandalone())) return null;
+
     return (
-        <div className="bg-white rounded-2xl border border-gray-100 p-5 space-y-4">
+        <div className={`bg-white rounded-2xl border border-gray-100 p-5 space-y-4 ${promptOnly ? "mb-4" : ""}`}>
             <h3 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                 <BellRing className="w-5 h-5 text-brand-gold-dark" /> Phone alerts
             </h3>
-            <p className="text-sm text-gray-700">Your phone makes a sound when a guest pays or cancels.</p>
-            {ready === false && (
-                <p className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3">
-                    Not set up yet. You still get an email for every booking.
-                </p>
+            <p className="text-base text-gray-700">Get a message on this phone when a guest pays or cancels.</p>
+
+            {state === "loading" && <Loader2 className="w-5 h-5 animate-spin text-brand-gold-dark" aria-label="Loading" />}
+            {state === "needs-home-screen" && (
+                <ol className="list-decimal pl-5 space-y-2 text-base text-gray-900">
+                    <li>Open this page in <strong>Safari</strong>.</li>
+                    <li>Tap the <strong>Share</strong> button (a square with an arrow).</li>
+                    <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+                    <li>Open the new icon and sign in.</li>
+                    <li>Tap <strong>Turn on alerts</strong>.</li>
+                </ol>
             )}
-            <button
-                onClick={sendTest}
-                disabled={!ready || sending}
-                className="w-full min-h-[48px] flex items-center justify-center gap-2 bg-brand-gold text-slate-900 rounded-xl text-base font-semibold hover:bg-yellow-500 transition disabled:opacity-50"
-            >
-                {sending && <Loader2 className="w-4 h-4 animate-spin" />}
-                {sending ? "Sending…" : "Send a test alert"}
-            </button>
+            {state === "unsupported" && (
+                <p className="text-base text-gray-900">This phone or browser can’t show alerts. On an iPhone, update it first: Settings → General → Software Update.</p>
+            )}
+            {state === "blocked" && (
+                <p className="text-base text-gray-900">Alerts are blocked. Open your phone’s Settings → Notifications, choose this app, and turn on Allow Notifications.</p>
+            )}
+            {state === "error" && (
+                <>
+                    <p className="text-base text-gray-900">Phone alerts didn’t load. You still get an email for every booking.</p>
+                    <button onClick={run(refresh)} disabled={busy} className={GOLD}>Try again</button>
+                </>
+            )}
+            {state === "off" && (
+                <button onClick={run(async () => { if (await turnOn()) addToast("Alerts are on", "success"); })} disabled={busy} className={GOLD}>
+                    {busy && <Loader2 className="w-4 h-4 animate-spin" />} Turn on alerts
+                </button>
+            )}
+            {state === "on" && (
+                <>
+                    <p className="text-base font-semibold text-green-800">✅ Alerts are on</p>
+                    <button onClick={run(sendTest, "Test sent. Look for the message.")} disabled={busy} className={GOLD}>
+                        {busy && <Loader2 className="w-4 h-4 animate-spin" />} Send a test alert
+                    </button>
+                    <button onClick={run(turnOff)} disabled={busy} className={`${BUTTON} border border-gray-200 text-gray-700 hover:bg-gray-50`}>
+                        Turn off on this phone
+                    </button>
+                </>
+            )}
         </div>
     );
 }

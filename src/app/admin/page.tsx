@@ -18,6 +18,7 @@ const CalendarView    = dynamic(() => import('@/components/admin/CalendarView').
 const EarningsView    = dynamic(() => import('@/components/admin/EarningsView').then(m => m.EarningsView), { ssr: false });
 const SettingsView    = dynamic(() => import('@/components/admin/SettingsView').then(m => m.SettingsView), { ssr: false });
 const TwoFactorCard   = dynamic(() => import('@/components/admin/SecurityPanel').then(m => m.TwoFactorCard), { ssr: false });
+const PhoneAlertsPanel = dynamic(() => import('@/components/admin/PhoneAlertsPanel').then(m => m.PhoneAlertsPanel), { ssr: false });
 const NotificationsPanel = dynamic(() => import('@/components/admin/NotificationsPanel').then(m => m.NotificationsPanel), { ssr: false });
 
 // ─── Shared types (exported for sub-components) ───────────────────────────────
@@ -357,6 +358,7 @@ function AdminPanelContent() {
                             </button>
                         </div>
                     )}
+                    {activeTab !== "settings" && <PhoneAlertsPanel addToast={addToast} promptOnly />}
                     {activeTab === "today" && (
                         <TodayView {...sharedProps} setTab={setActiveTab} />
                     )}
@@ -376,7 +378,7 @@ function AdminPanelContent() {
             </main>
 
             {/* Mobile bottom tab bar */}
-            <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-gray-100 z-40 flex">
+            <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-gray-100 z-40 flex pb-[env(safe-area-inset-bottom)]">
                 {TABS.map(tab => {
                     const Icon = tab.icon;
                     const active = activeTab === tab.id;

@@ -1,6 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { buildOwnerAlert, buildAirbnbReminder, ownerAlertLanguage } from './owner-alerts';
-import { pushToOwner } from './pushover';
 
 const stay = {
     id: 'b1', guestName: 'Maria Lopez', guestCount: 2, amount: 108, roomName: 'Tree House Room',
@@ -54,34 +53,4 @@ it('uses English unless the owner’s language is Spanish', () => {
     expect(ownerAlertLanguage('es')).toBe('es');
     expect(ownerAlertLanguage(undefined)).toBe('en');
     expect(ownerAlertLanguage('fr')).toBe('en');
-});
-
-describe('pushToOwner', () => {
-    const fetchMock = vi.fn();
-    beforeEach(() => {
-        vi.stubGlobal('fetch', fetchMock);
-        fetchMock.mockReset().mockResolvedValue(new Response('{"status":1}', { status: 200 }));
-        vi.stubEnv('PUSHOVER_APP_TOKEN', 'app');
-        vi.stubEnv('PUSHOVER_USER_KEY', 'nora');
-    });
-    afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
-    const alert = { title: 'T', lines: ['a', 'b'], url: 'https://x.test/admin', linkText: 'Ver', html: '' };
-
-    it('sends one line per fact with a tap-through link', async () => {
-        expect(await pushToOwner(alert)).toBe('sent');
-        const [url, init] = fetchMock.mock.calls[0];
-        expect(url).toBe('https://api.pushover.net/1/messages.json');
-        expect(JSON.parse(init.body)).toEqual({ token: 'app', user: 'nora', title: 'T', message: 'a\nb', url: 'https://x.test/admin', url_title: 'Ver' });
-    });
-
-    it('does nothing until it is set up', async () => {
-        vi.stubEnv('PUSHOVER_USER_KEY', '');
-        expect(await pushToOwner(alert)).toBe('not-set-up');
-        expect(fetchMock).not.toHaveBeenCalled();
-    });
-
-    it('throws with Pushover’s reason, without leaking the keys', async () => {
-        fetchMock.mockResolvedValue(new Response('{"status":0,"errors":["user identifier is invalid"]}', { status: 400 }));
-        await expect(pushToOwner(alert)).rejects.toThrow(/user identifier is invalid/);
-    });
 });

@@ -1,6 +1,6 @@
 import { prisma } from './prisma';
 import { sendEmail } from './email';
-import { pushToOwner } from './pushover';
+import { pushToOwner } from './phone-push';
 import { reportFailure } from './alerts';
 import {
   buildAirbnbReminder, buildOwnerAlert, ownerAlertLanguage,
@@ -47,8 +47,11 @@ async function deliver(type: BookingEvent, bookingId: string, alerts: OwnerAlert
   const [main] = alerts;
 
   const pushAll = async () => {
-    // One after the other, so they arrive in order.
-    for (const alert of alerts) await pushToOwner(alert);
+    // One after the other, so they arrive in order. A failure on one phone
+    // must not keep the next alert from the others.
+    const errors: unknown[] = [];
+    for (const alert of alerts) await pushToOwner(alert).catch(err => errors.push(err));
+    if (errors.length) throw errors[0];
   };
 
   const channels: [string, Promise<unknown>][] = [
