@@ -2,6 +2,7 @@ import { NextResponse, after } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getBookableRoomBySlug } from '@/lib/property';
 import { syncStaleFeeds } from '@/lib/ical-sync';
+import { ownHoldSession } from '@/lib/own-checkout-hold';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,13 +66,20 @@ export async function GET(request: Request) {
             : null;
 
         const now = new Date();
+        const ownSession = ownHoldSession(request);
 
         // Paid bookings always block. Pending bookings only block while they
         // haven't expired — expired pending means the guest abandoned checkout
         // and those dates are free again.
         const activeHold = [
             { status: 'paid' as const },
-            { status: 'pending' as const, expiresAt: { gt: now } },
+            {
+                status: 'pending' as const,
+                expiresAt: { gt: now },
+                // This guest's own unfinished checkout: trying again releases
+                // it. null is listed because SQL's `<>` never matches null.
+                ...(ownSession && { OR: [{ stripeSessionId: null }, { stripeSessionId: { not: ownSession } }] }),
+            },
         ];
 
         const [siteBookings, externalBookings] = await Promise.all([
