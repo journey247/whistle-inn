@@ -135,7 +135,8 @@ export async function PATCH(request: Request) {
         const updated = await prisma.booking.update({ where: { id }, data: updateData });
 
         // ── Post-update side effects ─────────────────────────────────────────
-        if (status === 'cancelled') {
+        // Unpaid holds are not bookings to the owner: she was never told of them.
+        if (status === 'cancelled' && existing.status === 'paid') {
             try {
                 await notifyAdminOfBooking(NotificationType.BOOKING_CANCELLED, updated);
             } catch (notifyErr) {

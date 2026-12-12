@@ -6,7 +6,7 @@ import { getProperty } from '@/lib/property';
 /**
  * Plain-language privacy notice. Describes only what this site actually does
  * (checked against the code 2026-12-08): booking details in our database,
- * payments and saved cards at Stripe, emails via Resend, cookieless Vercel
+ * payments and saved cards at Stripe, emails via Resend, encrypted owner phone alerts via Apple/Google push, cookieless Vercel
  * Web Analytics, and a 30-day `book_src` cookie only after a tracked link, and a 36-minute
  * `checkout_hold` cookie once a guest starts paying.
  * Update it whenever any of that changes. Not legal advice.
@@ -69,6 +69,7 @@ export default async function PrivacyPage() {
                     <ul className={list}>
                         <li><strong>Stripe</strong> processes payments and keeps the card on file.</li>
                         <li><strong>Resend</strong> delivers our emails.</li>
+                        <li><strong>Apple and Google</strong> carry booking alerts to our phones. The alerts are encrypted, so they can’t read them.</li>
                         <li><strong>Vercel</strong> hosts this website, and <strong>Neon</strong> hosts our booking database.</li>
                     </ul>
                     <p className={`${para} mt-2`}>They handle your information only to provide these services to us.</p>

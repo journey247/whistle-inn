@@ -8,6 +8,7 @@ let bookings: Row[] = [];
 const expire = vi.fn();
 const retrieve = vi.fn();
 const create = vi.fn();
+const notifyAdminOfBooking = vi.fn();
 
 /** Enough of Prisma's `where` to run the routes' real filters on `bookings`. */
 function matches(row: Row, where: Row): boolean {
@@ -50,7 +51,7 @@ vi.mock('next/server', async orig => ({ ...(await orig<object>()), after: () => 
 vi.mock('@/lib/prisma', () => ({ get prisma() { return prisma; } }));
 vi.mock('@/lib/rateLimit', () => ({ rateLimit: async () => true }));
 vi.mock('@/lib/adminAuth', () => ({ getClientIp: () => '1.1.1.1' }));
-vi.mock('@/lib/notifications', () => ({ notifyAdminOfBooking: async () => {}, NotificationType: {} }));
+vi.mock('@/lib/notifications', () => ({ notifyAdminOfBooking: (...a: unknown[]) => notifyAdminOfBooking(...a), NotificationType: {} }));
 vi.mock('@/lib/alerts', () => ({ reportFailure: async (_: string, e: unknown) => { throw e; } }));
 vi.mock('@/lib/ical-sync', () => ({ refreshFeedsNow: async () => 'refreshed', syncStaleFeeds: async () => {} }));
 vi.mock('@/lib/checkout-settings', () => ({ getCheckoutSettings: async () => ({ onlineCheckoutEnabled: true }) }));
@@ -166,4 +167,10 @@ it('keeps blocking a held booking whose Stripe page is still being created', asy
     const mine = cookieFrom(await book());
     bookings.push({ ...bookings[0], id: 'other', stripeSessionId: null });
     expect(await blocked(mine)).toHaveLength(1);
+});
+
+it('does not tell the owner about a booking nobody has paid for', async () => {
+    notifyAdminOfBooking.mockClear();
+    expect((await book()).status).toBe(200);
+    expect(notifyAdminOfBooking).not.toHaveBeenCalled();
 });
