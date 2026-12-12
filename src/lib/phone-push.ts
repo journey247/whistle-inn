@@ -63,6 +63,11 @@ export async function forgetPhone(endpoint: string): Promise<void> {
     await prisma.phoneSubscription.deleteMany({ where: { endpoint } });
 }
 
+/** Whether this phone has alerts on. */
+export async function hasAlerts(endpoint: string): Promise<boolean> {
+    return (await prisma.phoneSubscription.findMany({ where: { endpoint } })).length > 0;
+}
+
 /** Links to this site go out without the address, so they open inside the app she installed. */
 function linkFor(url: string): string {
     return url.startsWith(`${SITE_URL}/`) ? url.slice(SITE_URL.length) : url;

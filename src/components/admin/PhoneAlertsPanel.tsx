@@ -143,9 +143,10 @@ export function PhoneAlertsPanel({ addToast, promptOnly = false }: {
             {state === "on" && (
                 <>
                     <p className="text-base font-semibold text-green-800">✅ Alerts are on</p>
-                    <button onClick={run(sendTest, "Test sent. Look for the message.")} disabled={busy} className={GOLD}>
+                    <button onClick={run(sendTest, "Lock your phone now. The test comes in 10 seconds.")} disabled={busy} className={GOLD}>
                         {busy && <Loader2 className="w-4 h-4 animate-spin" />} Send a test alert
                     </button>
+                    <p className="text-sm text-gray-700">Tap it, then lock your phone. The test comes in 10 seconds.</p>
                     <button onClick={run(turnOff)} disabled={busy} className={`${BUTTON} border border-gray-200 text-gray-700 hover:bg-gray-50`}>
                         Turn off on this phone
                     </button>
