@@ -207,6 +207,8 @@ function AdminPanelContent() {
     const [activeTab, setActiveTab]       = useState<TabId>("today");
     // Which Settings sub-tab opens; bumping the key re-mounts it there.
     const [settingsEntry, setSettingsEntry] = useState<{ tab: SettingsTab; key: number }>({ tab: "pricing", key: 0 });
+    // /admin?booking=<id>: where the owner's phone alerts and emails point.
+    const [openBookingId, setOpenBookingId] = useState<string | null>(null);
     const [bookings, setBookings]         = useState<Booking[]>([]);
     const [analytics, setAnalytics]       = useState<Analytics | null>(null);
     const [dataLoading, setDataLoading]   = useState(false);
@@ -216,6 +218,11 @@ function AdminPanelContent() {
     // The session cookie is httpOnly, so only the server can say whether it is
     // valid. Ask it on mount rather than trusting anything held client-side.
     useEffect(() => {
+        const linked = new URLSearchParams(window.location.search).get("booking");
+        if (linked) {
+            setOpenBookingId(linked);
+            setActiveTab("reservations");
+        }
         clearLegacyTokens(); // drop tokens left behind by the old localStorage scheme
         fetch("/api/admin/auth/me")
             .then(async res => {
@@ -354,7 +361,7 @@ function AdminPanelContent() {
                         <TodayView {...sharedProps} setTab={setActiveTab} />
                     )}
                     {activeTab === "reservations" && (
-                        <ReservationsView {...sharedProps} />
+                        <ReservationsView {...sharedProps} openBookingId={openBookingId} onOpened={() => setOpenBookingId(null)} />
                     )}
                     {activeTab === "calendar" && (
                         <CalendarView />

@@ -265,13 +265,8 @@ export async function POST(request: Request) {
             });
         }
 
-        // Send admin notification for new booking (outside transaction — non-critical)
-        try {
-            await notifyAdminOfBooking(NotificationType.BOOKING_CREATED, booking);
-        } catch (notificationError) {
-            console.error(`Failed to send new booking notification for booking ${booking.id}:`, notificationError);
-            // Continue — don't fail checkout because notification failed
-        }
+        // The owner is not told yet: the guest has only opened the payment page.
+        // The Stripe webhook alerts her once the booking is paid.
 
         // Create Stripe Checkout Session
         let session: any;

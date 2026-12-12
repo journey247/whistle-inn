@@ -1,5 +1,5 @@
 "use client";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useEffectEvent } from "react";
 import { getAdminToken } from "@/lib/adminToken";
 import { SharedProps, Booking } from "@/app/admin/page";
 import { Search, X, ChevronDown, Mail, Calendar, DollarSign, FileText, RefreshCw, Check, Inbox, Copy, Loader2, Power } from "lucide-react";
@@ -610,7 +610,11 @@ function Row({ icon, label, value, bold }: { icon: React.ReactNode; label: strin
 }
 
 // ── Main view ────────────────────────────────────────────────────────────────
-export function ReservationsView({ bookings: rawBookings, refreshData, dataLoading, addToast }: SharedProps) {
+export function ReservationsView({ bookings: rawBookings, refreshData, dataLoading, addToast, openBookingId, onOpened }: SharedProps & {
+    /** Open this booking once the list has loaded (from a phone alert or email link). */
+    openBookingId?: string | null;
+    onOpened?: () => void;
+}) {
     const [search, setSearch]     = useState("");
     const [filter, setFilter]     = useState<FilterStatus>("all");
     const [selected, setSelected] = useState<Booking | null>(null);
@@ -625,6 +629,15 @@ export function ReservationsView({ bookings: rawBookings, refreshData, dataLoadi
         setPrevRaw(rawBookings);
         setBookings(rawBookings);
     }
+
+    const openLinked = useEffectEvent((booking: Booking) => {
+        setSelected(booking);
+        onOpened?.();
+    });
+    useEffect(() => {
+        const linked = openBookingId && rawBookings.find(b => b.id === openBookingId);
+        if (linked) openLinked(linked);
+    }, [openBookingId, rawBookings]);
 
     const filtered = useMemo(() => {
         let list = bookings;
