@@ -1,5 +1,6 @@
 "use client";
 
+import { FREE_NIGHTS_HEADLINE, parseFreeNightsSettings } from '@/lib/free-nights';
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -83,6 +84,7 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
     const opacityHero = useTransform(scrollY, [0, 400], [1, 0]);
     const [isBookingOpen, setIsBookingOpen] = useState(false);
     const { content } = useContent();
+    const freeNightsDeal = parseFreeNightsSettings(content).enabled;
     const property = useProperty();
     const images = property.heroImages;
     const { currentImage } = useHeroSlider(images);
@@ -145,6 +147,12 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
                             <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                         </button>
                     </motion.div>
+                    {freeNightsDeal && (
+                        <p className="mt-5 text-white drop-shadow-lg">
+                            <strong className="block text-lg sm:text-xl">{FREE_NIGHTS_HEADLINE}</strong>
+                            <span className="text-sm sm:text-base">Whole house. Some dates are excluded.</span>
+                        </p>
+                    )}
                 </motion.div>
 
                 {/* Photo Attribution */}
@@ -156,7 +164,7 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
                     </div>
                 )}
 
-                <div className="absolute bottom-10 left-1/2 -translate-x-1/2 text-white/50 animate-bounce">
+                <div className={`absolute bottom-10 left-1/2 -translate-x-1/2 text-white/50 animate-bounce ${freeNightsDeal ? "hidden sm:block" : ""}`}>
                     <div className="w-[1px] h-12 bg-white/30 mx-auto" />
                 </div>
             </section>

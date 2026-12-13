@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BrandHomeLink } from '@/components/BrandHomeLink';
 import { getProperty } from '@/lib/property';
 import { jsonLdString } from '@/lib/request-helpers';
+import { getFreeNightsSettings } from '@/lib/pricing-server';
 import { buildFaq } from '@/content/faq';
 
 // Answers come from the property profile; refresh with admin edits.
@@ -18,8 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function FaqPage() {
-    const property = await getProperty();
-    const faq = buildFaq(property);
+    const [property, freeNights] = await Promise.all([getProperty(), getFreeNightsSettings()]);
+    const faq = buildFaq(property, { freeNights: freeNights.enabled });
 
     const jsonLd = {
         '@context': 'https://schema.org',

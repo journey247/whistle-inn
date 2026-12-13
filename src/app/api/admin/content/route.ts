@@ -4,6 +4,8 @@ import { requireAdmin } from '@/lib/adminAuth';
 import { updatePricingAndStripe } from '@/lib/stripe-products';
 import { notifyAdminOfChange, NotificationType } from '@/lib/notifications';
 import { getLaunchGate } from '@/lib/checkout-settings';
+import { revalidatePath } from 'next/cache';
+import { FREE_NIGHTS_KEYS } from '@/lib/free-nights';
 import { settingValueError } from '@/lib/setting-values';
 
 export const dynamic = 'force-dynamic';
@@ -70,6 +72,9 @@ export async function PUT(request: Request) {
                 category: category || 'General'
             }
         });
+
+        // The deal is advertised on cached pages: switching it must show right away.
+        if (Object.values<string>(FREE_NIGHTS_KEYS).includes(key)) revalidatePath('/', 'layout');
 
         // Base pricing changed: tell the owner and keep Stripe's products in step
         if (['base_weekday_price', 'base_weekend_price', 'cleaning_fee', 'minimum_nights'].includes(key)) {

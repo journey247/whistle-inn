@@ -6,6 +6,7 @@
  */
 import type { Property } from '@/lib/property-schema';
 import { policyHeadline } from '@/lib/cancellationPolicy';
+import { FREE_NIGHTS_DETAIL } from '@/lib/free-nights';
 import { quietHours } from '@/lib/house-facts';
 
 export const FAQ_UPDATED = '2026-12-12';
@@ -19,7 +20,7 @@ export function formatTime(hhmm: string): string {
     return `${hour}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
 }
 
-export function buildFaq(p: Property): FaqItem[] {
+export function buildFaq(p: Property, offers: { freeNights?: boolean } = {}): FaqItem[] {
     const noPets = /\bno pets\b/i.test(p.houseRules);
     return [
         {
@@ -31,6 +32,10 @@ export function buildFaq(p: Property): FaqItem[] {
             a: `Either. Book one room, or take the whole house for your group: it sleeps up to ${p.maxGuests}.`,
             link: { href: '/rooms', label: 'See the rooms' },
         },
+        ...(offers.freeNights ? [{
+            q: 'Is there a deal for longer stays?',
+            a: `Yes: stay 7 nights, pay for 5. ${FREE_NIGHTS_DETAIL} You don’t need a code. It can’t be combined with a promo code; you get whichever saves more.`,
+        }] : []),
         {
             q: 'Is breakfast included?',
             a: 'No, breakfast isn’t served. Guests share a full kitchen for their own meals.',
