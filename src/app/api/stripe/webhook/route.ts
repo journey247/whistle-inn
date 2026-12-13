@@ -400,7 +400,7 @@ export async function POST(request: Request) {
                                 },
                                 bookingId,
                                 fallbackSubject: `Your ${property.name} booking is confirmed! 🎉`,
-                                appendHtml: policyEmailBlock(property.cancellation, existingBooking.startDate, property.siteUrl),
+                                appendHtml: policyEmailBlock(property.cancellation, { day: existingBooking.startDate, time: property.checkinTime }, property.siteUrl),
                                 fallbackHtml: `
                                     <p>Hi ${escapeHtml(guestName)},</p>
                                     <p>Your stay at <strong>${escapeHtml(property.name)}</strong> is confirmed!</p>

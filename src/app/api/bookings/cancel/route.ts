@@ -43,7 +43,7 @@ export async function GET(request: Request) {
         const property = await getProperty();
         const refund = calculateRefund(
             await paidBreakdown(booking),
-            booking.startDate,
+            { day: booking.startDate, time: property.checkinTime },
             booking.createdAt,
             new Date(),
             property.cancellation,
@@ -98,7 +98,7 @@ export async function POST(request: Request) {
         const property = await getProperty();
         const refund = calculateRefund(
             await paidBreakdown(booking),
-            booking.startDate,
+            { day: booking.startDate, time: property.checkinTime },
             booking.createdAt,
             new Date(),
             property.cancellation,
