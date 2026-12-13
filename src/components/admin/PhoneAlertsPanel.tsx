@@ -4,16 +4,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BellRing, Loader2 } from "lucide-react";
 import { authHeaders, jsonAuthHeaders } from "@/lib/adminToken";
 import { phoneAlertState, type PhoneAlertState } from "@/lib/phone-alert-state";
+import { IPhoneSetupGuide } from "./IPhoneSetupGuide";
 
 type AddToast = (message: string, type?: "success" | "error" | "info") => void;
 
 const API = "/api/admin/notifications/phone";
 const BUTTON = "w-full min-h-[48px] flex items-center justify-center gap-2 rounded-xl text-base font-semibold transition disabled:opacity-50";
+const OUTLINE = `${BUTTON} border border-gray-300 text-gray-700 hover:bg-gray-50`;
 const GOLD = `${BUTTON} bg-brand-gold text-slate-900 hover:bg-yellow-500`;
 
 function isIos() {
     // An iPad calls itself a Mac, but no Mac has a touch screen.
     return /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+}
+
+function isComputer() {
+    return !isIos() && !/Android|Mobile/.test(navigator.userAgent);
 }
 
 function isStandalone() {
@@ -111,18 +117,14 @@ export function PhoneAlertsPanel({ addToast, promptOnly = false }: {
             <h3 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                 <BellRing className="w-5 h-5 text-brand-gold-dark" /> Phone alerts
             </h3>
-            <p className="text-base text-gray-700">Get a message on this phone when a guest pays or cancels.</p>
+            <p className="text-base text-gray-700">Get a message on your phone when a guest pays or cancels.</p>
+
+            {!promptOnly && isComputer() && (
+                <div className="border-b border-gray-200 pb-5"><IPhoneSetupGuide onThisPhone={false} /></div>
+            )}
 
             {state === "loading" && <Loader2 className="w-5 h-5 animate-spin text-brand-gold-dark" aria-label="Loading" />}
-            {state === "needs-home-screen" && (
-                <ol className="list-decimal pl-5 space-y-2 text-base text-gray-900">
-                    <li>Open this page in <strong>Safari</strong>.</li>
-                    <li>Tap the <strong>Share</strong> button (a square with an arrow).</li>
-                    <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
-                    <li>Open the new icon and sign in.</li>
-                    <li>Tap <strong>Turn on alerts</strong>.</li>
-                </ol>
-            )}
+            {state === "needs-home-screen" && <IPhoneSetupGuide onThisPhone />}
             {state === "unsupported" && (
                 <p className="text-base text-gray-900">This phone or browser can’t show alerts. On an iPhone, update it first: Settings → General → Software Update.</p>
             )}
@@ -136,19 +138,19 @@ export function PhoneAlertsPanel({ addToast, promptOnly = false }: {
                 </>
             )}
             {state === "off" && (
-                <button onClick={run(async () => { if (await turnOn()) addToast("Alerts are on", "success"); })} disabled={busy} className={GOLD}>
-                    {busy && <Loader2 className="w-4 h-4 animate-spin" />} Turn on alerts
+                <button onClick={run(async () => { if (await turnOn()) addToast("Alerts are on", "success"); })} disabled={busy} className={isComputer() ? OUTLINE : GOLD}>
+                    {busy && <Loader2 className="w-4 h-4 animate-spin" />} {isComputer() ? "Turn on alerts on this computer" : "Turn on alerts"}
                 </button>
             )}
             {state === "on" && (
                 <>
-                    <p className="text-base font-semibold text-green-800">✅ Alerts are on</p>
+                    <p className="text-base font-semibold text-green-800">✅ Alerts are on{isComputer() && " for this computer"}</p>
                     <button onClick={run(sendTest, "Lock your phone now. The test comes in 10 seconds.")} disabled={busy} className={GOLD}>
                         {busy && <Loader2 className="w-4 h-4 animate-spin" />} Send a test alert
                     </button>
                     <p className="text-sm text-gray-700">Tap it, then lock your phone. The test comes in 10 seconds.</p>
                     <button onClick={run(turnOff)} disabled={busy} className={`${BUTTON} border border-gray-200 text-gray-700 hover:bg-gray-50`}>
-                        Turn off on this phone
+                        {isComputer() ? "Turn off on this computer" : "Turn off on this phone"}
                     </button>
                 </>
             )}
