@@ -18,6 +18,8 @@ type Block = {
 const SECTIONS: { key: string; icon: string; desc: string }[] = [
     { key: "Hero Section",   icon: "🏔️", desc: "Main banner — headline, tagline, button" },
     { key: "Intro",          icon: "✨", desc: "Welcome text and property intro" },
+    { key: "Reviews",        icon: "💬", desc: "Copy these from Google and Airbnb. Blank = not shown" },
+    { key: "Meet the Host",  icon: "👋", desc: "Your photo and a few sentences. Blank = not shown" },
     { key: "Highlights",     icon: "⭐", desc: "Property stats and feature callouts" },
     { key: "Adventures",     icon: "🎒", desc: "Outdoor adventures section header" },
     { key: "Skiing",         icon: "⛷️", desc: "Winter / ski resort content" },
@@ -36,7 +38,7 @@ const IMAGE_KEYS = [
     "hero_image", "hero_slider_1", "hero_slider_2", "hero_slider_3",
     "adventure_img_0", "adventure_img_1", "adventure_img_2",
     "fishing_img", "resort_img",
-    "footer_img",
+    "footer_img", "host_photo",
 ];
 
 function fieldIcon(type: string) {

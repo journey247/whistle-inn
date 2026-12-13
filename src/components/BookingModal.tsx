@@ -14,6 +14,7 @@ import { addDays, format } from "date-fns";
 import { useToast } from "@/components/ui/toast-context";
 import { useProperty } from '@/components/PropertyProvider';
 import { FREE_NIGHTS_HEADLINE, freeNightsLabel } from '@/lib/free-nights';
+import { TrustStrip } from '@/components/TrustStrip';
 import { CancellationPolicyDialog } from '@/components/CancellationPolicyDialog';
 import { policyHeadline } from '@/lib/cancellationPolicy';
 import { useModalA11y } from "@/lib/use-modal-a11y";
@@ -988,11 +989,8 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                             : "Nothing is charged now — Nora confirms your request first"}
                                                     </p>
                                                 )}
-                                                {property.permits.strPermit && (
-                                                    <p className="text-center text-xs text-slate-400">
-                                                        Short-term rental permit {property.permits.strPermit}
-                                                    </p>
-                                                )}
+                                                {/* The policy box above covers cancellation once dates are picked. */}
+                                                <TrustStrip checkoutOnline={onlineCheckoutEnabled} showCancellation={!range?.from} className="pt-2" />
                                             </div>
                                         </div>
                                     </div>
