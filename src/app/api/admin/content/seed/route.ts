@@ -20,6 +20,23 @@ const SEED_BLOCKS = [
     { key: 'intro_desc',         label: 'Intro Description',  type: 'textarea', section: 'Intro', value: "Immerse yourself in beauty all around you. Whether it's the thrill of winter ski resorts, the rush of spring fishing, or the excitement of summer gold prospecting, Whistle Inn is your perfect basecamp. With the rhythmic symphony of passing trains as your soundtrack. Without the crowds. Just pure, unadulterated adventure in nature's embrace." },
 
     // ── Highlights ──────────────────────────────────────────────────────────
+    // Reviews and host: blank until the owner fills them in; blank is not shown.
+    { key: 'google_rating', label: 'Google rating (like 5.0)', type: 'text', section: 'Reviews', value: '' },
+    { key: 'google_review_count', label: 'Google number of reviews', type: 'text', section: 'Reviews', value: '' },
+    { key: 'airbnb_rating', label: 'Airbnb rating (like 5.0)', type: 'text', section: 'Reviews', value: '' },
+    { key: 'airbnb_review_count', label: 'Airbnb number of reviews', type: 'text', section: 'Reviews', value: '' },
+    { key: 'review_1_text', label: 'Review 1: exact words (ask the guest first)', type: 'textarea', section: 'Reviews', value: '' },
+    { key: 'review_1_name', label: 'Review 1: first name', type: 'text', section: 'Reviews', value: '' },
+    { key: 'review_1_source', label: 'Review 1: from (Google or Airbnb)', type: 'text', section: 'Reviews', value: '' },
+    { key: 'review_2_text', label: 'Review 2: exact words (ask the guest first)', type: 'textarea', section: 'Reviews', value: '' },
+    { key: 'review_2_name', label: 'Review 2: first name', type: 'text', section: 'Reviews', value: '' },
+    { key: 'review_2_source', label: 'Review 2: from (Google or Airbnb)', type: 'text', section: 'Reviews', value: '' },
+    { key: 'review_3_text', label: 'Review 3: exact words (ask the guest first)', type: 'textarea', section: 'Reviews', value: '' },
+    { key: 'review_3_name', label: 'Review 3: first name', type: 'text', section: 'Reviews', value: '' },
+    { key: 'review_3_source', label: 'Review 3: from (Google or Airbnb)', type: 'text', section: 'Reviews', value: '' },
+    { key: 'host_bio', label: 'About you', type: 'textarea', section: 'Meet the Host', value: '' },
+    { key: 'host_photo', label: 'Your photo', type: 'image_url', section: 'Meet the Host', value: '' },
+
     { key: 'highlights_title',   label: 'Highlights Title',   type: 'text',     section: 'Highlights', value: 'Highlights of the Estate' },
 
     // ── Adventures ──────────────────────────────────────────────────────────

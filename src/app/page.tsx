@@ -103,7 +103,7 @@ export default async function Page() {
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: jsonLdString(lodgingJsonLd(property, priceRange)) }}
             />
-            <PageClient content={content} bookingStatus={bookingStatus} />
+            <PageClient content={content} bookingStatus={bookingStatus} googleUrl={PROPERTY_DEFAULTS.links?.googleMaps} />
         </>
     );
 }
