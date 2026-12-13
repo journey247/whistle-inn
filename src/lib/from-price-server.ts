@@ -1,7 +1,7 @@
 import { prisma } from './prisma';
 import { getProperty } from './property';
 import { bookableRooms } from './property-schema';
-import { getBasePricing } from './pricing-server';
+import { readBasePricing } from './pricing-server';
 import { cheapestRoomPrice, stayPrice, type FromPrices } from './from-price';
 
 /**
@@ -13,7 +13,7 @@ export async function getFromPrices(roomSlug?: string): Promise<FromPrices> {
         const [rows, property, base] = await Promise.all([
             prisma.room.findMany({ where: { isActive: true } }),
             getProperty(),
-            getBasePricing(),
+            readBasePricing(),
         ]);
         // Same rule as /api/rooms: in the profile, bookable, and with an active row.
         const bookable = new Set(bookableRooms(property).map(r => r.slug));

@@ -9,7 +9,7 @@ export function FromPriceLine({ prices, className = "" }: { prices: FromPrices; 
     if (lines.length === 0) return null;
 
     return (
-        <div className={className}>
+        <div data-from-prices className={className}>
             {lines.map(({ label, price }) => (
                 <p key={label}>
                     <strong className="font-semibold">{label} {formatDollars(price.amount)}</strong> {price.terms}

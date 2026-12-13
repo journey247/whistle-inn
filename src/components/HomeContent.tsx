@@ -83,7 +83,7 @@ const FadeIn = ({ children, delay = 0, className }: { children: React.ReactNode,
 export default function Home({ bookingStatus = null, fromPrices }: { bookingStatus?: BookingStatus | null; fromPrices: FromPrices }) {
     const { scrollY } = useScroll();
     const y1 = useTransform(scrollY, [0, 500], [0, 150]);
-    const opacityHero = useTransform(scrollY, [0, 400], [1, 0]);
+    const opacityHero = useTransform(scrollY, [0, 800], [1, 0]);
     const [isBookingOpen, setIsBookingOpen] = useState(false);
     const { content } = useContent();
     const property = useProperty();
@@ -97,7 +97,7 @@ export default function Home({ bookingStatus = null, fromPrices }: { bookingStat
             <AdminControls />
 
             {/* Hero Section */}
-            <section className="relative min-h-screen sm:h-[95vh] flex items-center justify-center overflow-hidden">
+            <section className="relative min-h-screen sm:min-h-[95vh] flex items-center justify-center overflow-hidden">
                 <motion.div
                     className="absolute inset-0 z-0"
                     style={{ y: y1 }}
@@ -107,7 +107,8 @@ export default function Home({ bookingStatus = null, fromPrices }: { bookingStat
 
                 {/* No entrance animation: it kept the headline invisible until JavaScript loaded. */}
                 <motion.div
-                    className="relative z-10 text-center max-w-5xl px-4 sm:px-6"
+                    // Bottom padding clears the stats card, which is pulled up over the hero.
+                    className="relative z-10 text-center max-w-5xl px-4 sm:px-6 pt-8 pb-20 sm:pb-28"
                     style={{ opacity: opacityHero }}
                 >
                     <div className="mb-4 inline-block px-4 py-1.5 rounded-full border border-white/30 bg-white/10 backdrop-blur-md text-white/90 text-sm font-medium tracking-wider uppercase">
@@ -169,7 +170,7 @@ export default function Home({ bookingStatus = null, fromPrices }: { bookingStat
             </section>
 
             {/* Quick Stats - Floating Card */}
-            <div className="relative z-20 -mt-12 sm:-mt-20 max-w-6xl mx-auto px-4">
+            <div data-stats-card className="relative z-20 -mt-12 sm:-mt-20 max-w-6xl mx-auto px-4">
                 <FadeIn delay={0.4}>
                     <div className="bg-white/90 backdrop-blur-xl rounded-2xl shadow-xl p-4 sm:p-6 lg:p-8 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 lg:divide-x divide-gray-100 border border-white/40">
                         {[

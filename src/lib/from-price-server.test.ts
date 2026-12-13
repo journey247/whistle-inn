@@ -4,6 +4,7 @@ const db = vi.hoisted(() => ({
     rooms: [] as { slug: string; weekdayPrice: number; weekendPrice: number }[],
     settings: {} as Record<string, string>,
     fail: false,
+    failSettings: false,
 }));
 
 vi.mock('./prisma', () => ({
@@ -11,8 +12,10 @@ vi.mock('./prisma', () => ({
         room: { findMany: async () => { if (db.fail) throw new Error('db down'); return db.rooms; } },
         contentBlock: {
             findMany: async () => [],
-            findUnique: async ({ where }: { where: { key: string } }) =>
-                where.key in db.settings ? { key: where.key, value: db.settings[where.key] } : null,
+            findUnique: async ({ where }: { where: { key: string } }) => {
+                if (db.failSettings) throw new Error('db down');
+                return where.key in db.settings ? { key: where.key, value: db.settings[where.key] } : null;
+            },
         },
     },
 }));
@@ -29,6 +32,7 @@ import { getFromPrices } from './from-price-server';
 
 beforeEach(() => {
     db.fail = false;
+    db.failSettings = false;
     db.rooms = [
         { slug: 'conductors', weekdayPrice: 180, weekendPrice: 180 },
         { slug: 'tree', weekdayPrice: 110, weekendPrice: 110 },
@@ -59,6 +63,12 @@ describe('getFromPrices', () => {
     it('charges rooms the house fee until a room fee is set, as checkout does', async () => {
         delete db.settings.room_cleaning_fee;
         expect((await getFromPrices()).room?.amount).toBe(410);
+    });
+
+    it('shows no price, not the built-in defaults, when only the settings fail to load', async () => {
+        db.failSettings = true;
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        expect(await getFromPrices()).toEqual({ room: null, house: null });
     });
 
     it('shows no price at all when the database is down', async () => {

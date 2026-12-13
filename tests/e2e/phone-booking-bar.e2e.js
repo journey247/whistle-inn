@@ -94,6 +94,34 @@ async function shot(page, name) {
             await page.close();
         }
 
+        step('the home page prices stay clear of the card below them on every screen size');
+        for (const [width, height] of [[320, 568], [375, 667], [390, 664], [375, 812], [768, 1024], [1280, 720], [1366, 650], [1440, 900]]) {
+            for (const paused of [false, true]) {
+                const home = await open(browser, '/', { paused, viewport: { ...PHONE, width, height, isMobile: width < 640 } });
+                await home.waitForFunction(p => document.body.innerText.includes('Online booking is paused') === p, { timeout: 10000 }, paused);
+                const gap = await home.evaluate(() =>
+                    document.querySelector('[data-stats-card]').getBoundingClientRect().top
+                    - document.querySelector('[data-from-prices]').getBoundingClientRect().bottom);
+                assert(gap >= 0, `${width}x${height}${paused ? ', paused' : ''}: the card covers ${Math.round(-gap)}px of the prices`);
+                await home.close();
+            }
+        }
+
+        step('scrolling down the home page never leaves a guest without a booking button');
+        const home = await open(browser, '/');
+        for (let y = 0; y <= 1000; y += 100) {
+            await scrollTo(home, y);
+            await new Promise(r => setTimeout(r, 500));
+            const reachable = await home.evaluate(() => {
+                if (getComputedStyle(document.querySelector('[data-phone-bar]')).visibility === 'visible') return true;
+                let opacity = 1;
+                for (let el = document.querySelector('[data-booking-button]'); el; el = el.parentElement) opacity *= Number(getComputedStyle(el).opacity);
+                return opacity >= 0.2;
+            });
+            assert(reachable, `Scrolled ${y}px: the page's button has faded out and the bar is not up`);
+        }
+        await home.close();
+
         step('pressing the bar opens the booking window, and closing it returns to the bar');
         const page = await open(browser, '/stay/couples-getaway');
         await scrollTo(page, await middle(page));
