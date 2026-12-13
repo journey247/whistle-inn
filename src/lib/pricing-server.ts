@@ -15,6 +15,15 @@ import {
     poolHeatFee,
     type PoolHeatSettings,
 } from './add-ons';
+import {
+    FREE_NIGHTS_KEYS,
+    dealApplies,
+    extraFreeNights,
+    freeNightCount,
+    isFreeNight,
+    parseFreeNightsSettings,
+    type FreeNightsSettings,
+} from './free-nights';
 
 /** Dollars to whole cents, rounded the way the Stripe line items are. */
 const toCents = (dollars: number) => Math.round(dollars * 100);
@@ -152,6 +161,20 @@ export async function getPoolHeatSettings(): Promise<PoolHeatSettings> {
     }
 }
 
+/** The "stay 7, pay for 5" deal. Fails closed: if it can't be read, stays are full price. */
+export async function getFreeNightsSettings(): Promise<FreeNightsSettings> {
+    try {
+        const blocks = await prisma.contentBlock.findMany({
+            where: { key: { in: Object.values(FREE_NIGHTS_KEYS) } },
+            select: { key: true, value: true },
+        });
+        return parseFreeNightsSettings(Object.fromEntries(blocks.map(b => [b.key, b.value])));
+    } catch (error) {
+        console.error('Failed to load the free nights deal — quoting full price:', error);
+        return { enabled: false, blackouts: [] };
+    }
+}
+
 /** Booking constraints that go with a quote, so callers need not re-read them. */
 export interface QuoteConstraints {
     minimumNights: number;
@@ -181,8 +204,15 @@ export interface PriceBreakdown {
     nights: number;
     weekdayNights: number;
     weekendNights: number;
+    /** What comes off the rent: the free nights or the coupon, never both. */
     discountAmount: number;
     couponId?: string;
+    /** Nights this stay gets free (0 = no deal, or a coupon saved more). */
+    freeNights: number;
+    /** Nights that could be added to the end of this stay at no extra rent. */
+    extraFreeNights: number;
+    /** The guest's coupon is valid, but the free nights save at least as much. */
+    couponBeaten: boolean;
     currency: string;
     /** Null for a whole-property booking. */
     roomId: string | null;
@@ -248,11 +278,12 @@ export async function calculateQuote(
     const nights = days.length;
 
     // Get cached pricing data and base pricing
-    const [pricingData, basePricing, taxSettings, poolHeatSettings] = await Promise.all([
+    const [pricingData, basePricing, taxSettings, poolHeatSettings, freeNightsSettings] = await Promise.all([
         getPricingData(),
         getBasePricing(),
         getTaxSettings(),
         getPoolHeatSettings(),
+        getFreeNightsSettings(),
     ]);
 
     const heat = parsePoolHeatDays(rawPoolHeatDays, nights, poolHeatSettings);
@@ -278,11 +309,15 @@ export async function calculateQuote(
         ? overlapping.filter(rate => rate.roomId === room.id)
         : [];
 
+    // Whole house only: one booked room closes the house to everyone else.
+    const getsFreeNights = !room && dealApplies(days, freeNightsSettings);
+    let freeNightsValue = 0;
+
     let accommodationTotal = 0;
     let weekdayNights = 0;
     let weekendNights = 0;
 
-    for (const day of days) {
+    for (const [index, day] of days.entries()) {
         const covers = (rate: any) => isWithinInterval(day, { start: rate.startDate, end: rate.endDate });
         const roomRate = roomRates.find(covers);
         const propertyRate = propertyRates.find(covers);
@@ -313,6 +348,7 @@ export async function calculateQuote(
         }
 
         accommodationTotal += nightlyPrice;
+        if (getsFreeNights && isFreeNight(index)) freeNightsValue += nightlyPrice;
 
         if (isWeekend) weekendNights++;
         else weekdayNights++;
@@ -352,6 +388,16 @@ export async function calculateQuote(
     // Cap discount at accommodation total
     discountAmount = Math.min(toCents(discountAmount), toCents(accommodationTotal)) / 100;
 
+    // One discount per stay, whichever saves more. On a tie the free nights
+    // win, so the guest's coupon is not used up for nothing.
+    freeNightsValue = toCents(freeNightsValue) / 100;
+    const freeNightsWin = freeNightsValue > 0 && freeNightsValue >= discountAmount;
+    const couponBeaten = freeNightsWin && validCouponId !== undefined;
+    if (freeNightsWin) {
+        discountAmount = freeNightsValue;
+        validCouponId = undefined;
+    }
+
     // One cleaning fee per booking: the whole-house fee for a buyout, the
     // single-room fee for a room. Coupons discount rent only, never fees.
     const cleaningFee = toCents(cleaningFeeFor(!!room, {
@@ -387,6 +433,10 @@ export async function calculateQuote(
         weekendNights,
         discountAmount,
         couponId: validCouponId,
+        freeNights: freeNightsWin ? freeNightCount(nights) : 0,
+        // With a coupon on, the next nights would change which discount wins.
+        extraFreeNights: room || validCouponId ? 0 : extraFreeNights(days, freeNightsSettings),
+        couponBeaten,
         currency: 'usd',
         roomId: room?.id ?? null,
         roomSlug: room?.slug ?? null,

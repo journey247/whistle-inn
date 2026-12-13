@@ -1,5 +1,6 @@
 "use client";
 
+import { FREE_NIGHTS_HEADLINE, parseFreeNightsSettings } from '@/lib/free-nights';
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -88,6 +89,7 @@ export default function Home({ bookingStatus = null, fromPrices, googleUrl }: { 
     const opacityHero = useTransform(scrollY, [0, 800], [1, 0]);
     const [isBookingOpen, setIsBookingOpen] = useState(false);
     const { content } = useContent();
+    const freeNightsDeal = parseFreeNightsSettings(content).enabled;
     const property = useProperty();
     const images = property.heroImages;
     const { currentImage } = useHeroSlider(images);
@@ -153,6 +155,12 @@ export default function Home({ bookingStatus = null, fromPrices, googleUrl }: { 
                         </button>
                     </motion.div>
                     <FromPriceLine prices={fromPrices} className="mt-4 text-sm sm:text-base text-white drop-shadow-lg" />
+                    {freeNightsDeal && (
+                        <p className="mt-5 text-white drop-shadow-lg">
+                            <strong className="block text-lg sm:text-xl">{FREE_NIGHTS_HEADLINE}</strong>
+                            <span className="text-sm sm:text-base">Whole house. Some dates are excluded.</span>
+                        </p>
+                    )}
                     <GoogleRating href={googleUrl} tone="dark" className="mt-5" />
                     <TrustStrip checkoutOnline={bookingStatus?.paused === false} tone="dark" className="mt-5 drop-shadow-lg" />
                 </motion.div>

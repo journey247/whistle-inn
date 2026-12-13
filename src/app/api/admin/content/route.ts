@@ -5,6 +5,7 @@ import { requireAdmin } from '@/lib/adminAuth';
 import { updatePricingAndStripe } from '@/lib/stripe-products';
 import { notifyAdminOfChange, NotificationType } from '@/lib/notifications';
 import { getLaunchGate } from '@/lib/checkout-settings';
+import { FREE_NIGHTS_KEYS } from '@/lib/free-nights';
 import { settingValueError } from '@/lib/setting-values';
 
 export const dynamic = 'force-dynamic';
@@ -75,6 +76,8 @@ export async function PUT(request: Request) {
             }
         });
 
+        // The deal is advertised on cached pages: switching it must show right away.
+        if (Object.values<string>(FREE_NIGHTS_KEYS).includes(key)) revalidatePath('/', 'layout');
         // Cached pages advertise these; don't leave an old price up.
         if (PRICE_KEYS.includes(key)) revalidatePath('/', 'layout');
 
