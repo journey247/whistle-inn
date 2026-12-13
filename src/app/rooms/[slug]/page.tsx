@@ -8,6 +8,7 @@ import { prisma } from '@/lib/prisma';
 import { getProperty } from '@/lib/property';
 import { getBookingStatus } from '@/lib/checkout-settings';
 import { absoluteImageUrl } from '@/lib/property-schema';
+import { getFromPrices } from '@/lib/from-price-server';
 import { RoomBookingCta } from '@/components/RoomBookingCta';
 import { AmenityList } from '@/components/AmenityList';
 import { CancellationTimeline } from '@/components/CancellationTimeline';
@@ -80,9 +81,10 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
     if (position === -1) notFound();
 
     const room = rooms[position];
-    const [pricing, bookingStatus] = await Promise.all([
+    const [pricing, bookingStatus, fromPrices] = await Promise.all([
         room.bookable ? getRoomPricing(room.slug) : null,
         getBookingStatus(),
+        getFromPrices(room.slug),
     ]);
 
     // Previous / next for walking through the rooms without going back to the index
@@ -199,7 +201,13 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
                             ? `Book this room on its own from $${pricing.weekdayPrice} a night, or take the whole house.`
                             : 'Rooms are booked together as the whole house — check which dates are open.'}
                     </p>
-                    <RoomBookingCta roomSlug={pricing ? room.slug : null} bookingStatus={bookingStatus} />
+                    <RoomBookingCta
+                        roomSlug={pricing ? room.slug : null}
+                        bookingStatus={bookingStatus}
+                        barPrice={pricing
+                            ? { label: 'This room from', price: fromPrices.room }
+                            : { label: 'House from', price: fromPrices.house }}
+                    />
                 </div>
 
                 <section aria-labelledby="room-cancellation-heading" className="mt-10 p-5 bg-white border border-slate-200 rounded-xl">

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Phone } from "lucide-react";
-import { toBookingStatus, type BookingStatus } from "@/lib/booking-status";
+import { useBookingStatus } from "@/lib/use-booking-status";
+import type { BookingStatus } from "@/lib/booking-status";
 
 /**
  * Tells guests to call before they press a booking button, while online
@@ -20,28 +20,8 @@ import { toBookingStatus, type BookingStatus } from "@/lib/booking-status";
  * fail to — a missing banner is better than a wrong one.
  */
 
-type Status = BookingStatus;
-
-// One request per page, however many buttons the page has.
-let pending: Promise<Status | null> | null = null;
-
-function loadStatus(): Promise<Status | null> {
-    pending ??= fetch("/api/settings/public")
-        .then(r => (r.ok ? r.json() : null))
-        .then(s => (s ? toBookingStatus(s) : null))
-        .catch(() => null);
-    return pending;
-}
-
-export function BookingContactBanner({ tone = "light", className = "", initial = null }: { tone?: "light" | "dark"; className?: string; initial?: Status | null }) {
-    const [status, setStatus] = useState<Status | null>(initial);
-
-    useEffect(() => {
-        let live = true;
-        // Keep the server's answer if the re-check fails.
-        loadStatus().then(s => { if (live && s) setStatus(s); });
-        return () => { live = false; };
-    }, []);
+export function BookingContactBanner({ tone = "light", className = "", initial = null }: { tone?: "light" | "dark"; className?: string; initial?: BookingStatus | null }) {
+    const status = useBookingStatus(initial);
 
     if (!status?.paused || !status.phone) return null;
 

@@ -69,39 +69,43 @@ export async function getTaxSettings(): Promise<TaxSettings> {
     }
 }
 
-// Get base pricing from content management system
+/** Base pricing from the owner's settings. Throws if they can't be read. */
+export async function readBasePricing() {
+    const weekdayBlock = await prisma.contentBlock.findUnique({
+        where: { key: 'base_weekday_price' }
+    });
+    const weekendBlock = await prisma.contentBlock.findUnique({
+        where: { key: 'base_weekend_price' }
+    });
+    const cleaningBlock = await prisma.contentBlock.findUnique({
+        where: { key: 'cleaning_fee' }
+    });
+    const minNightsBlock = await prisma.contentBlock.findUnique({
+        where: { key: 'minimum_nights' }
+    });
+    const roomMinNightsBlock = await prisma.contentBlock.findUnique({
+        where: { key: 'room_minimum_nights' }
+    });
+    const roomCleaningBlock = await prisma.contentBlock.findUnique({
+        where: { key: ADD_ON_SETTING_KEYS.roomCleaningFee }
+    });
+    const cleaningFee = readSettingNumber('cleaning_fee', cleaningBlock?.value, PRICING.CLEANING_FEE);
+
+    return {
+        WEEKDAY_NIGHT: readSettingNumber('base_weekday_price', weekdayBlock?.value, PRICING.WEEKDAY_NIGHT),
+        WEEKEND_NIGHT: readSettingNumber('base_weekend_price', weekendBlock?.value, PRICING.WEEKEND_NIGHT),
+        CLEANING_FEE: cleaningFee,
+        // Until the owner sets a single-room fee, rooms keep paying the
+        // one cleaning fee every booking paid before the two were split.
+        ROOM_CLEANING_FEE: readSettingNumber(ADD_ON_SETTING_KEYS.roomCleaningFee, roomCleaningBlock?.value, cleaningFee),
+        MINIMUM_NIGHTS: readSettingNumber('minimum_nights', minNightsBlock?.value, PRICING.MINIMUM_NIGHTS),
+        ROOM_MINIMUM_NIGHTS: readSettingNumber('room_minimum_nights', roomMinNightsBlock?.value, PRICING.ROOM_MINIMUM_NIGHTS),
+    };
+}
+
 async function getBasePricing() {
     try {
-        const weekdayBlock = await prisma.contentBlock.findUnique({
-            where: { key: 'base_weekday_price' }
-        });
-        const weekendBlock = await prisma.contentBlock.findUnique({
-            where: { key: 'base_weekend_price' }
-        });
-        const cleaningBlock = await prisma.contentBlock.findUnique({
-            where: { key: 'cleaning_fee' }
-        });
-        const minNightsBlock = await prisma.contentBlock.findUnique({
-            where: { key: 'minimum_nights' }
-        });
-        const roomMinNightsBlock = await prisma.contentBlock.findUnique({
-            where: { key: 'room_minimum_nights' }
-        });
-        const roomCleaningBlock = await prisma.contentBlock.findUnique({
-            where: { key: ADD_ON_SETTING_KEYS.roomCleaningFee }
-        });
-        const cleaningFee = readSettingNumber('cleaning_fee', cleaningBlock?.value, PRICING.CLEANING_FEE);
-
-        return {
-            WEEKDAY_NIGHT: readSettingNumber('base_weekday_price', weekdayBlock?.value, PRICING.WEEKDAY_NIGHT),
-            WEEKEND_NIGHT: readSettingNumber('base_weekend_price', weekendBlock?.value, PRICING.WEEKEND_NIGHT),
-            CLEANING_FEE: cleaningFee,
-            // Until the owner sets a single-room fee, rooms keep paying the
-            // one cleaning fee every booking paid before the two were split.
-            ROOM_CLEANING_FEE: readSettingNumber(ADD_ON_SETTING_KEYS.roomCleaningFee, roomCleaningBlock?.value, cleaningFee),
-            MINIMUM_NIGHTS: readSettingNumber('minimum_nights', minNightsBlock?.value, PRICING.MINIMUM_NIGHTS),
-            ROOM_MINIMUM_NIGHTS: readSettingNumber('room_minimum_nights', roomMinNightsBlock?.value, PRICING.ROOM_MINIMUM_NIGHTS),
-        };
+        return await readBasePricing();
     } catch (error) {
         // Fall back to the property's defaults if content blocks don't exist
         return { ...PRICING };

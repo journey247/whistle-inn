@@ -215,6 +215,22 @@ textarea::placeholder {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* Room for the phone booking bar, so it never covers the end of a page or a focused link */
+@media (max-width: 639px) {
+  html:has([data-phone-bar]) {
+    scroll-padding-bottom: 7rem;
+  }
+
+  body:has([data-phone-bar]):not(:has([data-phone-bar-space])) {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+
+  /* A page that ends in a coloured section makes the room inside it instead */
+  [data-phone-bar-space] {
+    padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* Mobile-optimized animations */
 @media (prefers-reduced-motion: reduce) {
 
