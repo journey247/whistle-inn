@@ -51,6 +51,7 @@ export function CalendarView() {
     const [range, setRange] = useState<DateRange | undefined>();
     const [isBlocking, setIsBlocking] = useState(false);
     const [blockNotes, setBlockNotes] = useState('');
+    const [removingId, setRemovingId] = useState<string | null>(null);
 
     // Selection for viewing details
     const [selectedDate, setSelectedDate] = useState<Date | undefined>();
@@ -108,6 +109,28 @@ export function CalendarView() {
             addToast("Failed to block dates", "error");
         } finally {
             setIsBlocking(false);
+        }
+    };
+
+    const handleRemoveBlock = async (block: CalendarEvent) => {
+        const dates = `${formatStayDate(block.start)} to ${formatStayDate(block.end)}`;
+        if (!window.confirm(`Remove the block from ${dates}? Guests will be able to book these nights.`)) return;
+        setRemovingId(block.id);
+        try {
+            const res = await fetch(`/api/admin/external-bookings?id=${encodeURIComponent(block.id)}`, {
+                method: "DELETE",
+                headers: { Authorization: `Bearer ${getAdminToken()}` }
+            });
+            if (!res.ok) throw new Error('Failed to remove block');
+            addToast("Block removed", "success");
+            setSelectedDate(undefined);
+            setActiveEvents([]);
+            setRange(undefined);
+            fetchEvents();
+        } catch {
+            addToast("Failed to remove the block", "error");
+        } finally {
+            setRemovingId(null);
         }
     };
 
@@ -245,6 +268,15 @@ export function CalendarView() {
                                                 "{evt.notes}"
                                             </div>
                                         )}
+                                        {evt.type === 'blocked' && (
+                                            <button
+                                                onClick={() => handleRemoveBlock(evt)}
+                                                disabled={removingId !== null}
+                                                className="mt-3 w-full min-h-11 rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white transition hover:bg-slate-700 disabled:opacity-50"
+                                            >
+                                                {removingId === evt.id ? 'Removing...' : 'Remove block'}
+                                            </button>
+                                        )}
                                     </div>
                                 </div>
                             ))}
@@ -304,7 +336,7 @@ export function CalendarView() {
                     </div>
                     <h3 className="text-slate-900 font-medium mb-1">Property Calendar</h3>
                     <p className="text-sm text-slate-500 max-w-[200px] mx-auto">
-                        Select dates to block them off, or click existing bookings to see guest details.
+                        Select dates to block them off, or click a booking or block to see it. Blocks can be removed there.
                     </p>
                 </div>
             </div>

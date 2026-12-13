@@ -5,16 +5,22 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const calculateQuote = vi.fn(async (start: Date, end: Date) => ({ start, end }));
 const createExternal = vi.fn(async ({ data }: { data: unknown }) => data);
+const deleteExternal = vi.fn(async (_args: { where: unknown }) => ({ count: 1 }));
 
 vi.mock('@/lib/pricing-server', () => ({ calculateQuote: (...a: [Date, Date]) => calculateQuote(...a) }));
 vi.mock('@/lib/property', () => ({ getBookableRoomBySlug: async () => null }));
 vi.mock('@/lib/adminAuth', () => ({ requireAdmin: async () => ({ id: 'admin' }) }));
 vi.mock('@/lib/prisma', () => ({
-    prisma: { externalBooking: { create: (...a: [{ data: unknown }]) => createExternal(...a) } },
+    prisma: {
+        externalBooking: {
+            create: (...a: [{ data: unknown }]) => createExternal(...a),
+            deleteMany: (...a: [{ where: unknown }]) => deleteExternal(...a),
+        },
+    },
 }));
 
 import { POST as quote } from '@/app/api/quote/route';
-import { POST as blockDates } from '@/app/api/admin/external-bookings/route';
+import { DELETE as removeBlock, POST as blockDates } from '@/app/api/admin/external-bookings/route';
 
 const post = (body: unknown) =>
     new Request('http://test/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -32,6 +38,7 @@ const BERLIN = { startDate: `${year}-02-01T23:00:00.000Z`, endDate: `${year}-02-
 beforeEach(() => {
     calculateQuote.mockClear();
     createExternal.mockClear();
+    deleteExternal.mockClear();
 });
 
 describe('/api/quote', () => {
@@ -62,5 +69,25 @@ describe('/api/admin/external-bookings (block dates)', () => {
         expect(res.status).toBe(200);
         const { data } = createExternal.mock.calls[0][0] as { data: { startDate: Date; endDate: Date } };
         expect([iso(data.startDate), iso(data.endDate)]).toEqual([`${START}T00:00:00.000Z`, `${END}T00:00:00.000Z`]);
+    });
+});
+
+describe('/api/admin/external-bookings (remove a block)', () => {
+    const remove = (query: string) => removeBlock(new Request(`http://test/api${query}`, { method: 'DELETE' }));
+
+    it('only ever removes dates blocked by hand, never an Airbnb or VRBO stay', async () => {
+        const res = await remove('?id=b1');
+        expect(res.status).toBe(200);
+        expect(deleteExternal).toHaveBeenCalledWith({ where: { id: 'b1', source: 'Blocked' } });
+    });
+
+    it('says so when there is no such block', async () => {
+        deleteExternal.mockResolvedValueOnce({ count: 0 });
+        expect((await remove('?id=airbnb-row')).status).toBe(404);
+    });
+
+    it('needs an id', async () => {
+        expect((await remove('')).status).toBe(400);
+        expect(deleteExternal).not.toHaveBeenCalled();
     });
 });
