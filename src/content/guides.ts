@@ -5,6 +5,10 @@
  *
  * Keep every claim checkable. No drive times, train schedules or claim rules
  * are stated here on purpose: they change, and a wrong one costs trust.
+ *
+ * Check-in, check-out and quiet hours are the owner's to change in admin, so
+ * write {checkin}, {checkout} and {quietHours} ("Quiet hours are {quietHours}").
+ * The page fills them in (lib/house-facts).
  */
 
 export type Guide = {
@@ -39,7 +43,7 @@ export type Guide = {
 export const GUIDES: Guide[] = [
     {
         slug: 'i-80-road-closure-lodging',
-        updated: '2026-12-09',
+        updated: '2026-12-12',
         label: 'I-80 closed? Stay the night',
         metaTitle: 'I-80 Closed at Donner Summit? A Room Tonight in Alta, CA',
         metaDescription:
@@ -94,7 +98,7 @@ export const GUIDES: Guide[] = [
             },
             {
                 q: 'What time is check-in?',
-                a: 'Check-in is from 4 pm and check-out is at 11 am. Call Nora if you are arriving late or need something different.',
+                a: 'Check-in is from {checkin} and check-out is by {checkout}. Call Nora if you are arriving late or need something different.',
             },
         ],
         ctaHeading: 'Get off the road',
@@ -312,7 +316,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'events',
-        updated: '2026-12-10',
+        updated: '2026-12-12',
         label: 'Parties & events',
         metaTitle: 'Private Party House with Saltwater Pool, Sleeps 14 | Alta, CA',
         metaDescription:
@@ -328,7 +332,7 @@ export const GUIDES: Guide[] = [
                 paragraphs: [],
                 bullets: [
                     'Fenced private backyard',
-                    'Saltwater pool, with heating available',
+                    'Saltwater pool, with heating available for an extra charge',
                     'Outdoor bar',
                     'Outdoor shower and restroom, so swimmers never track through the house',
                     'The whole house: five bedrooms, four and a half baths, sleeps up to 14',
@@ -344,7 +348,7 @@ export const GUIDES: Guide[] = [
             {
                 heading: 'Plan it with Nora first',
                 paragraphs: [
-                    'Every party or event needs Nora’s written OK before you book, so call her first and talk through your plans and guest count. Quiet hours are 10 pm to 10 am, as set out in the house rules. It keeps the neighbors happy and the house available for the next celebration.',
+                    'Every party or event needs Nora’s written OK before you book, so call her first and talk through your plans and guest count. Quiet hours are {quietHours}. It keeps the neighbors happy and the house available for the next celebration.',
                 ],
             },
         ],
@@ -359,11 +363,11 @@ export const GUIDES: Guide[] = [
             },
             {
                 q: 'Is the pool heated?',
-                a: 'Heating is available. Ask Nora about it when you book.',
+                a: 'It can be. Heating is by request and costs extra, so ask Nora about it when you book.',
             },
             {
                 q: 'How late can the party go?',
-                a: 'Quiet hours are 10 pm to 10 am.',
+                a: 'Quiet hours are {quietHours}.',
             },
         ],
         ctaHeading: 'Start planning',
@@ -428,7 +432,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'large-group-lodging',
-        updated: '2026-12-10',
+        updated: '2026-12-12',
         label: 'Whole house for groups',
         metaTitle: 'Large Group Lodging Sleeps 14 | The Whistle Inn, Alta CA',
         metaDescription:
@@ -454,7 +458,7 @@ export const GUIDES: Guide[] = [
             {
                 heading: 'Space to be together',
                 paragraphs: [
-                    'Cook big meals in the full kitchen and sit everyone down at the dining table. Outside, the fenced private backyard has a saltwater pool (heating available), an outdoor bar, and an outdoor shower and restroom.',
+                    'Cook big meals in the full kitchen and sit everyone down at the dining table. Outside, the fenced private backyard has a saltwater pool (heating available for an extra charge), an outdoor bar, and an outdoor shower and restroom.',
                 ],
             },
             {
@@ -480,7 +484,7 @@ export const GUIDES: Guide[] = [
             },
             {
                 q: 'Can we have a party?',
-                a: 'Parties and events need Nora’s written OK first, and quiet hours are 10 pm to 10 am. Call her to talk through your plans.',
+                a: 'Parties and events need Nora’s written OK first, and quiet hours are {quietHours}. Call her to talk through your plans.',
             },
         ],
         ctaHeading: 'Book the whole house',
@@ -488,7 +492,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'lodging-near-dutch-flat-colfax',
-        updated: '2026-12-10',
+        updated: '2026-12-12',
         label: 'Near Dutch Flat, Gold Run & Colfax',
         metaTitle: 'Lodging Near Dutch Flat, Gold Run & Colfax, CA | The Whistle Inn',
         metaDescription:
@@ -517,7 +521,7 @@ export const GUIDES: Guide[] = [
                     'Single rooms or the whole house (sleeps 14)',
                     'Saltwater pool, outdoor bar and fenced backyard',
                     'Full kitchen and Wifi',
-                    'Check-in 4 pm, check-out 11 am',
+                    'Check-in {checkin}, check-out {checkout}',
                 ],
                 paragraphs: [],
             },
@@ -636,7 +640,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'summer-pool-weekends',
-        updated: '2026-12-10',
+        updated: '2026-12-12',
         label: 'Summer pool weekends',
         metaTitle: 'Summer Pool Weekend Rental in Alta, CA | The Whistle Inn',
         metaDescription:
@@ -651,7 +655,7 @@ export const GUIDES: Guide[] = [
                 heading: 'The backyard',
                 paragraphs: [],
                 bullets: [
-                    'Saltwater pool, with heating available',
+                    'Saltwater pool, with heating available for an extra charge',
                     'Outdoor bar for drinks by the water',
                     'Fenced private backyard and garden',
                     'Outdoor shower and restroom, so swimmers stay outside',
@@ -667,7 +671,7 @@ export const GUIDES: Guide[] = [
             {
                 heading: 'Good to know',
                 paragraphs: [
-                    'There is no lifeguard, and children must be supervised at all times. Parties and events need Nora’s written OK first, and quiet hours are 10 pm to 10 am. Ask Nora about pool heating when you book.',
+                    'There is no lifeguard, and children must be supervised at all times. Parties and events need Nora’s written OK first, and quiet hours are {quietHours}. Pool heating is by request and costs extra, so ask Nora when you book.',
                 ],
             },
         ],
@@ -678,7 +682,7 @@ export const GUIDES: Guide[] = [
             },
             {
                 q: 'Is the pool heated?',
-                a: 'Heating is available. Ask Nora about it when you book.',
+                a: 'It can be. Heating is by request and costs extra, so ask Nora about it when you book.',
             },
             {
                 q: 'Is there a lifeguard?',
