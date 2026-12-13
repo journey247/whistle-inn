@@ -25,6 +25,13 @@ async function open(browser, url, { paused = false, viewport = PHONE } = {}) {
     await page.setViewport(viewport);
     await page.setRequestInterception(true);
     page.on('request', async req => {
+        // The window lists the house only beside rooms, and CI's database has none.
+        if (req.url().endsWith('/api/rooms')) {
+            return req.respond({
+                contentType: 'application/json',
+                body: JSON.stringify([{ slug: 'test-room', name: 'Test Room', beds: '1 Queen', weekdayPrice: 110, weekendPrice: 110, maxGuests: 2 }]),
+            });
+        }
         if (!req.url().endsWith('/api/settings/public')) return req.continue();
         const settings = await fetch(req.url()).then(r => r.json());
         return req.respond({
@@ -133,6 +140,19 @@ async function shot(page, name) {
         await page.keyboard.press('Escape');
         await page.waitForFunction(() => document.activeElement?.closest('[data-phone-bar]'), { timeout: 5000 });
         await page.close();
+
+        step('the booking window shows the same all-in whole-house price as the home page');
+        const front = await open(browser, '/');
+        const advertised = (await front.$eval('[data-from-prices]', e => e.innerText)).match(/Whole house from (\$[\d,.]+)/)[1];
+        await front.evaluate(() => document.querySelector('[data-booking-button]').click());
+        await front.waitForSelector('[data-house-prices]', { timeout: 20000 });
+        const option = await front.$eval('[data-house-option]', e => e.innerText);
+        assert(option.includes(advertised), `The page says ${advertised} but the window says: ${option}`);
+        assert(!/per night/i.test(option), `The window shows a nightly rate without the cleaning fee: ${option}`);
+        const overflow = await front.$eval('[data-house-option]', e => e.scrollWidth > e.clientWidth);
+        assert(!overflow, 'The whole-house price runs out of its box');
+        await shot(front, 'window-house-price');
+        await front.close();
 
         step('while booking is paused the bar offers the phone call instead');
         const pausedPage = await open(browser, '/stay/couples-getaway', { paused: true });

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cheapestRoomPrice, stayPrice } from './from-price';
+import { cheapestRoomPrice, stayPrice, stayPrices } from './from-price';
 
 const house = { weekday: 600, weekend: 650, cleaningFee: 300, minNights: 1 };
 
@@ -36,6 +36,29 @@ describe('stayPrice', () => {
     it('shows nothing for a missing or zero rate', () => {
         expect(stayPrice({ ...house, weekday: 0 })).toBeNull();
         expect(stayPrice({ ...house, weekend: NaN })).toBeNull();
+    });
+});
+
+describe('stayPrices', () => {
+    it('prices a weekday and a weekend stay, each with the cleaning fee inside', () => {
+        expect(stayPrices(house)).toEqual([
+            { amount: 900, terms: 'for 1 night Mon–Thu, cleaning included, before tax' },
+            { amount: 950, terms: 'for 1 night Fri–Sun, cleaning included, before tax' },
+        ]);
+    });
+
+    it('gives one price when every night costs the same', () => {
+        expect(stayPrices({ ...house, weekend: 600 }))
+            .toEqual([{ amount: 900, terms: 'for 1 night, cleaning included, before tax' }]);
+    });
+
+    it('leaves out nights the shortest stay cannot fit in', () => {
+        expect(stayPrices({ ...house, minNights: 4 }).map(p => p.amount)).toEqual([2700]);
+        expect(stayPrices({ ...house, minNights: 5 })).toEqual([]);
+    });
+
+    it('shows nothing for a missing rate', () => {
+        expect(stayPrices({ ...house, weekend: 0 })).toEqual([]);
     });
 });
 
