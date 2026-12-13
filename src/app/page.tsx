@@ -4,6 +4,7 @@ import { jsonLdString } from '@/lib/request-helpers';
 import PageClient from "@/components/PageClient";
 import { PROPERTY_DEFAULTS, SITE_URL } from '@/config/property';
 import { getWholeHouseRates } from '@/lib/pricing-server';
+import { getFromPrices } from '@/lib/from-price-server';
 import { getProperty } from '@/lib/property';
 import { getBookingStatus } from '@/lib/checkout-settings';
 import { photoSrc } from '@/lib/photos';
@@ -95,7 +96,7 @@ async function getPriceRange(): Promise<string | null> {
 }
 
 export default async function Page() {
-    const [content, property, bookingStatus, priceRange] = await Promise.all([getContent(), getProperty(), getBookingStatus(), getPriceRange()]);
+    const [content, property, bookingStatus, priceRange, fromPrices] = await Promise.all([getContent(), getProperty(), getBookingStatus(), getPriceRange(), getFromPrices()]);
 
     return (
         <>
@@ -103,7 +104,7 @@ export default async function Page() {
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: jsonLdString(lodgingJsonLd(property, priceRange)) }}
             />
-            <PageClient content={content} bookingStatus={bookingStatus} googleUrl={PROPERTY_DEFAULTS.links?.googleMaps} />
+            <PageClient content={content} bookingStatus={bookingStatus} fromPrices={fromPrices} googleUrl={PROPERTY_DEFAULTS.links?.googleMaps} />
         </>
     );
 }

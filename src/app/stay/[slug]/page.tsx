@@ -6,9 +6,11 @@ import { Phone } from 'lucide-react';
 import { BrandHomeLink } from '@/components/BrandHomeLink';
 import { getProperty } from '@/lib/property';
 import { getBookingStatus } from '@/lib/checkout-settings';
+import { getFromPrices } from '@/lib/from-price-server';
 import { fillHouseFacts } from '@/lib/house-facts';
 import { jsonLdString } from '@/lib/request-helpers';
 import { RoomBookingCta } from '@/components/RoomBookingCta';
+import { FromPriceLine } from '@/components/FromPriceLine';
 import { AmenityList } from '@/components/AmenityList';
 import { getFreeNightsSettings } from '@/lib/pricing-server';
 import { FREE_NIGHTS_DETAIL, FREE_NIGHTS_HEADLINE } from '@/lib/free-nights';
@@ -46,7 +48,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     const { slug } = await params;
     const copy = getGuide(slug);
     if (!copy) notFound();
-    const [property, bookingStatus, freeNights] = await Promise.all([getProperty(), getBookingStatus(), getFreeNightsSettings()]);
+    const [property, bookingStatus, fromPrices, freeNights] = await Promise.all([getProperty(), getBookingStatus(), getFromPrices(), getFreeNightsSettings()]);
     const guide = fillHouseFacts(copy, property);
     const others = GUIDES.filter(g => g.slug !== guide.slug);
 
@@ -101,6 +103,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
                         <Phone className="w-4 h-4" aria-hidden="true" /> Call {property.hostName}: {property.phone}
                     </a>
                 </p>
+                <FromPriceLine prices={fromPrices} className="mt-4 text-slate-700" />
 
                 {guide.freeNightsDeal && freeNights.enabled && (
                     <aside className="mt-8 rounded-xl border-2 border-green-700 bg-green-50 p-5">
@@ -149,7 +152,13 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
                 <div className="mt-12 pt-8 border-t border-slate-200 text-center">
                     <h2 className="font-serif text-2xl font-bold text-slate-900 mb-2">{guide.ctaHeading}</h2>
                     <p className="text-slate-600 mb-6">{guide.ctaText}</p>
-                    <RoomBookingCta bookingStatus={bookingStatus} />
+                    <RoomBookingCta
+                        bookingStatus={bookingStatus}
+                        barPrice={guide.bar === 'house'
+                            ? { label: 'House from', price: fromPrices.house }
+                            : { label: 'Rooms from', price: fromPrices.room }}
+                        callFirst={guide.bar === 'call'}
+                    />
                 </div>
 
                 <nav aria-label="More about staying here" className="mt-12">

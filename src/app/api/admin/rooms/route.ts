@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin, AdminAuthError } from '@/lib/adminAuth';
 import { getBookableRoomBySlug, getProperty, getRoomBySlug, updateRoomContent, PropertySaveError } from '@/lib/property';
@@ -172,6 +173,8 @@ export async function PUT(request: Request) {
             },
         });
 
+        // Cached pages advertise room prices; don't leave an old one up.
+        revalidatePath('/', 'layout');
 
         console.log(`Room ${slug} updated by admin ${admin.email}`);
 

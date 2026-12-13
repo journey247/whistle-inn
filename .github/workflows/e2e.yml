@@ -84,6 +84,9 @@ jobs:
       - name: Admin sign-in and 2FA
         run: npm run test:e2e
 
+      - name: Phone booking bar
+        run: node tests/e2e/phone-booking-bar.e2e.js
+
       - name: Scheduled sync and double-booking alert
         run: npx tsx tests/e2e/sync-conflict.e2e.js
 

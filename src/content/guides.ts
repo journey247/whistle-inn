@@ -21,6 +21,11 @@ export type Guide = {
      * lastmod on a site whose dates don't match real changes.
      */
     updated: string;
+    /**
+     * What the phone booking bar leads with: 'call' for guests who need a bed
+     * tonight, 'house' for groups. Left out, it shows the cheapest room.
+     */
+    bar?: 'call' | 'house';
     /** Short label for links. */
     label: string;
     /** <title>, ~60 characters. */
@@ -45,6 +50,7 @@ export type Guide = {
 export const GUIDES: Guide[] = [
     {
         slug: 'i-80-road-closure-lodging',
+        bar: 'call',
         updated: '2026-12-12',
         label: 'I-80 closed? Stay the night',
         metaTitle: 'I-80 Closed at Donner Summit? A Room Tonight in Alta, CA',
@@ -319,6 +325,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'events',
+        bar: 'house',
         updated: '2026-12-12',
         label: 'Parties & events',
         metaTitle: 'Private Party House with Saltwater Pool, Sleeps 14 | Alta, CA',
@@ -436,6 +443,7 @@ export const GUIDES: Guide[] = [
     {
         slug: 'large-group-lodging',
         freeNightsDeal: true,
+        bar: 'house',
         updated: '2026-12-12',
         label: 'Whole house for groups',
         metaTitle: 'Large Group Lodging Sleeps 14 | The Whistle Inn, Alta CA',
@@ -594,6 +602,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'holiday-stays',
+        bar: 'house',
         updated: '2026-12-10',
         label: 'Holiday stays',
         metaTitle: 'Christmas & New Year Group Stays, Sleeps 14 | The Whistle Inn',

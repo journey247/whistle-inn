@@ -13,12 +13,15 @@ import { HeroImageSlider, useHeroSlider } from "@/components/HeroImageSlider";
 import { useContent } from "@/components/content/ContentProvider";
 import { useProperty } from "@/components/PropertyProvider";
 import { BookingContactBanner } from "@/components/BookingContactBanner";
+import { PhoneBookingBar, bookingButtonProps } from "@/components/PhoneBookingBar";
+import { FromPriceLine } from "@/components/FromPriceLine";
 import { GoogleRating, TrustSections } from "@/components/TrustSections";
 import { TrustStrip } from "@/components/TrustStrip";
 import { AmenityList } from "@/components/AmenityList";
 import { formatAddress } from "@/lib/property-schema";
 import { GUIDES } from "@/content/guides";
 import type { BookingStatus } from "@/lib/booking-status";
+import type { FromPrices } from "@/lib/from-price";
 import { tileSrc } from "@/lib/photos";
 
 // Helper to render editable content
@@ -55,7 +58,7 @@ const AdminControls = () => {
     return (
         <button
             onClick={toggleEditMode}
-            className={`fixed bottom-4 right-4 z-50 p-3 rounded-full shadow-lg transition-all ${isEditMode ? 'bg-brand-gold text-slate-900' : 'bg-white text-slate-800 border border-slate-200'}`}
+            className={`fixed bottom-24 sm:bottom-4 right-4 z-50 p-3 rounded-full shadow-lg transition-all ${isEditMode ? 'bg-brand-gold text-slate-900' : 'bg-white text-slate-800 border border-slate-200'}`}
             title="Toggle Edit Mode"
         >
             <Edit2 size={24} />
@@ -80,10 +83,10 @@ const FadeIn = ({ children, delay = 0, className }: { children: React.ReactNode,
     );
 };
 
-export default function Home({ bookingStatus = null, googleUrl }: { bookingStatus?: BookingStatus | null; googleUrl?: string }) {
+export default function Home({ bookingStatus = null, fromPrices, googleUrl }: { bookingStatus?: BookingStatus | null; fromPrices: FromPrices; googleUrl?: string }) {
     const { scrollY } = useScroll();
     const y1 = useTransform(scrollY, [0, 500], [0, 150]);
-    const opacityHero = useTransform(scrollY, [0, 400], [1, 0]);
+    const opacityHero = useTransform(scrollY, [0, 800], [1, 0]);
     const [isBookingOpen, setIsBookingOpen] = useState(false);
     const { content } = useContent();
     const freeNightsDeal = parseFreeNightsSettings(content).enabled;
@@ -94,9 +97,10 @@ export default function Home({ bookingStatus = null, googleUrl }: { bookingStatu
     return (
         <main className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-brand-gold selection:text-slate-900">
             <LazyBookingModal isOpen={isBookingOpen} onClose={() => setIsBookingOpen(false)} />
+            <PhoneBookingBar onBook={() => setIsBookingOpen(true)} price={{ label: "Rooms from", price: fromPrices.room }} bookingStatus={bookingStatus} />
             <AdminControls />
 
-            {/* Hero Section */}
+            {/* Hero Section. Bottom padding clears the stats card, which is pulled up over it. */}
             <section className="relative min-h-screen sm:min-h-[95vh] pt-12 pb-20 sm:pt-8 sm:pb-28 flex items-center justify-center overflow-hidden">
                 <motion.div
                     className="absolute inset-0 z-0"
@@ -142,6 +146,7 @@ export default function Home({ bookingStatus = null, googleUrl }: { bookingStatu
                     >
                         <button
                             {...preloadOnIntent}
+                            {...bookingButtonProps}
                             onClick={() => setIsBookingOpen(true)}
                             className="group relative inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-4 text-slate-900 font-semibold transition-all duration-300 ease-in-out bg-brand-gold rounded-full hover:bg-yellow-500 hover:shadow-[0_0_20px_rgba(218,165,32,0.5)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-gold active:scale-95 touch-manipulation min-h-[48px]"
                         >
@@ -149,6 +154,7 @@ export default function Home({ bookingStatus = null, googleUrl }: { bookingStatu
                             <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                         </button>
                     </motion.div>
+                    <FromPriceLine prices={fromPrices} className="mt-4 text-sm sm:text-base text-white drop-shadow-lg" />
                     {freeNightsDeal && (
                         <p className="mt-5 text-white drop-shadow-lg">
                             <strong className="block text-lg sm:text-xl">{FREE_NIGHTS_HEADLINE}</strong>
@@ -171,7 +177,7 @@ export default function Home({ bookingStatus = null, googleUrl }: { bookingStatu
             </section>
 
             {/* Quick Stats - Floating Card */}
-            <div className="relative z-20 -mt-12 sm:-mt-20 max-w-6xl mx-auto px-4">
+            <div data-stats-card className="relative z-20 -mt-12 sm:-mt-20 max-w-6xl mx-auto px-4">
                 <FadeIn delay={0.4}>
                     <div className="bg-white/90 backdrop-blur-xl rounded-2xl shadow-xl p-4 sm:p-6 lg:p-8 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 lg:divide-x divide-gray-100 border border-white/40">
                         {[
@@ -481,7 +487,7 @@ export default function Home({ bookingStatus = null, googleUrl }: { bookingStatu
             </section>
 
             {/* CTA / Footer */}
-            <section className="py-24 bg-slate-900 text-center px-6 relative overflow-hidden">
+            <section data-phone-bar-space className="py-24 bg-slate-900 text-center px-6 relative overflow-hidden">
                 <Image
                     src={content['footer_img'] || "/patio.webp"}
                     alt="Footer Background"
@@ -499,6 +505,7 @@ export default function Home({ bookingStatus = null, googleUrl }: { bookingStatu
                         </div>
                         <button
                             {...preloadOnIntent}
+                            {...bookingButtonProps}
                             onClick={() => setIsBookingOpen(true)}
                             className="inline-block bg-brand-gold text-slate-900 font-bold py-5 px-10 rounded-full text-lg hover:bg-white transition-all transform hover:scale-105 shadow-2xl mt-6"
                         >
