@@ -14,6 +14,8 @@ import { useProperty } from "@/components/PropertyProvider";
 import { BookingContactBanner } from "@/components/BookingContactBanner";
 import { PhoneBookingBar, bookingButtonProps } from "@/components/PhoneBookingBar";
 import { FromPriceLine } from "@/components/FromPriceLine";
+import { GoogleRating, TrustSections } from "@/components/TrustSections";
+import { TrustStrip } from "@/components/TrustStrip";
 import { AmenityList } from "@/components/AmenityList";
 import { formatAddress } from "@/lib/property-schema";
 import { GUIDES } from "@/content/guides";
@@ -80,7 +82,7 @@ const FadeIn = ({ children, delay = 0, className }: { children: React.ReactNode,
     );
 };
 
-export default function Home({ bookingStatus = null, fromPrices }: { bookingStatus?: BookingStatus | null; fromPrices: FromPrices }) {
+export default function Home({ bookingStatus = null, fromPrices, googleUrl }: { bookingStatus?: BookingStatus | null; fromPrices: FromPrices; googleUrl?: string }) {
     const { scrollY } = useScroll();
     const y1 = useTransform(scrollY, [0, 500], [0, 150]);
     const opacityHero = useTransform(scrollY, [0, 800], [1, 0]);
@@ -96,8 +98,8 @@ export default function Home({ bookingStatus = null, fromPrices }: { bookingStat
             <PhoneBookingBar onBook={() => setIsBookingOpen(true)} price={{ label: "Rooms from", price: fromPrices.room }} bookingStatus={bookingStatus} />
             <AdminControls />
 
-            {/* Hero Section */}
-            <section className="relative min-h-screen sm:min-h-[95vh] flex items-center justify-center overflow-hidden">
+            {/* Hero Section. Bottom padding clears the stats card, which is pulled up over it. */}
+            <section className="relative min-h-screen sm:min-h-[95vh] pt-12 pb-20 sm:pt-8 sm:pb-28 flex items-center justify-center overflow-hidden">
                 <motion.div
                     className="absolute inset-0 z-0"
                     style={{ y: y1 }}
@@ -107,8 +109,7 @@ export default function Home({ bookingStatus = null, fromPrices }: { bookingStat
 
                 {/* No entrance animation: it kept the headline invisible until JavaScript loaded. */}
                 <motion.div
-                    // Bottom padding clears the stats card, which is pulled up over the hero.
-                    className="relative z-10 text-center max-w-5xl px-4 sm:px-6 pt-8 pb-20 sm:pb-28"
+                    className="relative z-10 text-center max-w-5xl px-4 sm:px-6"
                     style={{ opacity: opacityHero }}
                 >
                     <div className="mb-4 inline-block px-4 py-1.5 rounded-full border border-white/30 bg-white/10 backdrop-blur-md text-white/90 text-sm font-medium tracking-wider uppercase">
@@ -122,7 +123,7 @@ export default function Home({ bookingStatus = null, fromPrices }: { bookingStat
                                 width={property.logos.full.width}
                                 height={property.logos.full.height}
                                 priority
-                                className="mx-auto h-auto w-[min(86vw,560px)] drop-shadow-[0_4px_18px_rgba(0,0,0,0.55)]"
+                                className="mx-auto h-auto w-[min(86vw,560px,64vh)] drop-shadow-[0_4px_18px_rgba(0,0,0,0.55)]"
                             />
                         ) : (
                             <EditableText id="hero_title" fallback={property.name} />
@@ -131,7 +132,7 @@ export default function Home({ bookingStatus = null, fromPrices }: { bookingStat
                             <EditableText id="hero_subtitle" fallback="Live Your Sierra Dream" />
                         </span>
                     </h1>
-                    <p className="text-base sm:text-lg md:text-xl text-white/90 mb-8 sm:mb-10 max-w-2xl mx-auto leading-relaxed drop-shadow-lg font-light px-2">
+                    <p className="text-base sm:text-lg md:text-xl text-white/90 mb-8 max-w-2xl mx-auto leading-relaxed drop-shadow-lg font-light px-2">
                         <EditableText id="hero_desc" fallback="A thrilling sanctuary nestled in the Alta mountains. Where gold rushes meet powder days, and pure luxury meets the rhythmic pulse of passing trains. Vibrant, private, picture-perfect." />
                     </p>
                     <div className="mb-5 flex justify-center">
@@ -152,6 +153,8 @@ export default function Home({ bookingStatus = null, fromPrices }: { bookingStat
                         </button>
                     </motion.div>
                     <FromPriceLine prices={fromPrices} className="mt-4 text-sm sm:text-base text-white drop-shadow-lg" />
+                    <GoogleRating href={googleUrl} tone="dark" className="mt-5" />
+                    <TrustStrip checkoutOnline={bookingStatus?.paused === false} tone="dark" className="mt-5 drop-shadow-lg" />
                 </motion.div>
 
                 {/* Photo Attribution */}
@@ -163,10 +166,6 @@ export default function Home({ bookingStatus = null, fromPrices }: { bookingStat
                     </div>
                 )}
 
-                {/* On phones it would run through the prices. */}
-                <div className="hidden sm:block absolute bottom-10 left-1/2 -translate-x-1/2 text-white/50 animate-bounce">
-                    <div className="w-[1px] h-12 bg-white/30 mx-auto" />
-                </div>
             </section>
 
             {/* Quick Stats - Floating Card */}
@@ -216,6 +215,8 @@ export default function Home({ bookingStatus = null, fromPrices }: { bookingStat
                     </FadeIn>
                 </div>
             </section>
+
+            <TrustSections googleUrl={googleUrl} />
 
             {/* Parallax Gallery Strip */}
             <section className="py-8 sm:py-10 bg-black overflow-hidden relative">
@@ -502,6 +503,7 @@ export default function Home({ bookingStatus = null, fromPrices }: { bookingStat
                         >
                             <EditableText id="footer_button" fallback="Reserve Your Dates" />
                         </button>
+                        <TrustStrip checkoutOnline={bookingStatus?.paused === false} tone="dark" className="mt-6" />
                         {/*
                           * Visible contact details. These mirror the
                           * LodgingBusiness JSON-LD in app/page.tsx — Google

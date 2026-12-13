@@ -1,25 +1,21 @@
-import { GRACE_SENTENCE, policyTimeline } from '@/lib/cancellationPolicy';
+import { GRACE_SENTENCE, policyTimeline, type CheckIn } from '@/lib/cancellationPolicy';
 import type { CancellationPolicy } from '@/lib/property-schema';
 
 /**
  * Airbnb-style cancellation timeline: "Before Dec 10 — Full refund",
- * "From Dec 10 — Partial refund". With no check-in date it speaks in days
+ * "Before Dec 11 — Partial refund". With no check-in date it speaks in days
  * before check-in. Plain markup so it renders on the server or the client.
  */
 export function CancellationTimeline({
     policy,
     checkIn,
-    compact = false,
 }: {
     policy: CancellationPolicy;
-    checkIn?: Date;
-    /** Smaller text for the booking window. */
-    compact?: boolean;
+    checkIn?: CheckIn;
 }) {
     const steps = policyTimeline(policy, checkIn);
-    const text = compact ? 'text-xs' : 'text-sm';
     return (
-        <ol className={`relative space-y-3 border-l-2 border-stone-200 pl-4 ${text}`}>
+        <ol className="relative space-y-3 border-l-2 border-stone-200 pl-4 text-sm">
             {steps.map((step, i) => (
                 <li key={step.when} className="relative">
                     <span
@@ -34,7 +30,7 @@ export function CancellationTimeline({
                     </p>
                 </li>
             ))}
-            {!compact && <li className="text-stone-600">{GRACE_SENTENCE}</li>}
+            <li className="text-stone-600">{GRACE_SENTENCE}</li>
         </ol>
     );
 }

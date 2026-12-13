@@ -100,7 +100,7 @@ export const GUIDES: Guide[] = [
             },
             {
                 q: 'What if the road reopens and I don’t need the room?',
-                a: 'Our cancellation policy gives a full refund up to 48 hours before check-in. A booking for tonight is already inside that window, so the first night is not refundable. We would rather tell you now than surprise you later.',
+                a: 'Our cancellation policy gives a full refund up to {freeCancellation} before check-in. A booking for tonight is already inside that window, so the first night is not refundable. We would rather tell you now than surprise you later.',
             },
             {
                 q: 'What time is check-in?',

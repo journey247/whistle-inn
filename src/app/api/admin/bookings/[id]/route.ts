@@ -175,7 +175,7 @@ export async function PATCH(request: Request) {
                     },
                     bookingId: updated.id,
                     fallbackSubject: `Your ${property.name} booking is confirmed! 🎉`,
-                    appendHtml: policyEmailBlock(property.cancellation, updated.startDate, property.siteUrl),
+                    appendHtml: policyEmailBlock(property.cancellation, { day: updated.startDate, time: property.checkinTime }, property.siteUrl),
                     fallbackHtml: `
                         <p>Hi ${escapeHtml(updated.guestName)},</p>
                         <p>Your stay at <strong>${escapeHtml(property.name)}</strong> is confirmed!</p>

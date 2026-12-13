@@ -13,7 +13,8 @@ import { X, Calendar, Loader2, Users, Info, Tag, User, Home, BedDouble, Phone, W
 import { format } from "date-fns";
 import { useToast } from "@/components/ui/toast-context";
 import { useProperty } from '@/components/PropertyProvider';
-import { CancellationTimeline } from '@/components/CancellationTimeline';
+import { TrustStrip } from '@/components/TrustStrip';
+import { CancellationPolicyDialog } from '@/components/CancellationPolicyDialog';
 import { policyHeadline } from '@/lib/cancellationPolicy';
 import { useModalA11y } from "@/lib/use-modal-a11y";
 
@@ -852,13 +853,13 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                             {range?.from && range?.to && meetsMinimum && (
                                                 <section aria-labelledby="booking-cancellation-heading" className="mt-6 p-4 bg-white border border-slate-200 rounded-xl">
                                                     <h3 id="booking-cancellation-heading" className="font-serif font-bold text-slate-900">Cancellation policy</h3>
-                                                    <p className="text-sm text-slate-700 mt-1 mb-3">
-                                                        {policyHeadline(property.cancellation, stayDayDate(range.from))}
+                                                    <p className="text-sm text-slate-700 mt-1">
+                                                        {policyHeadline(property.cancellation, { day: stayDayDate(range.from), time: property.checkinTime })}
                                                     </p>
-                                                    <CancellationTimeline compact policy={property.cancellation} checkIn={stayDayDate(range.from)} />
-                                                    <a href="/cancellation-policy" target="_blank" rel="noopener" className="inline-block mt-3 text-xs font-semibold underline text-slate-900">
-                                                        Read the full cancellation policy
-                                                    </a>
+                                                    <CancellationPolicyDialog
+                                                        policy={property.cancellation}
+                                                        checkIn={{ day: stayDayDate(range.from), time: property.checkinTime }}
+                                                    />
                                                 </section>
                                             )}
 
@@ -941,11 +942,8 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                             : "Nothing is charged now — Nora confirms your request first"}
                                                     </p>
                                                 )}
-                                                {property.permits.strPermit && (
-                                                    <p className="text-center text-xs text-slate-400">
-                                                        Short-term rental permit {property.permits.strPermit}
-                                                    </p>
-                                                )}
+                                                {/* The policy box above covers cancellation once dates are picked. */}
+                                                <TrustStrip checkoutOnline={onlineCheckoutEnabled} showCancellation={!range?.from} className="pt-2" />
                                             </div>
                                         </div>
                                     </div>
