@@ -28,11 +28,11 @@ export const whistleInn: PropertyConfig = {
         country: 'US',
     },
     locationLabel: 'Alta, California',
-    checkinTime: '16:00',
+    checkinTime: '15:00',
     checkoutTime: '11:00',
     bedrooms: 5,
     maxGuests: 14,
-    amenities: ['Pool', 'Full kitchen', 'Balcony', 'Wifi'],
+    amenities: ['Saltwater pool', 'Outdoor bar', 'Fenced private backyard', 'Outdoor shower & restroom', 'Full kitchen', 'Balcony', 'Wifi', 'Free parking', 'Washer & dryer', 'Trackside train views'],
 
     // Fallbacks only: the live values are edited in Admin → Settings → Pricing.
     pricingDefaults: {

@@ -74,7 +74,7 @@ https://thewhistleinn.com/stay/i-80-road-closure-lodging
 ```
 Ring in 2027 with your people. 🎉
 
-The whole Whistle Inn: five bedrooms, room for 14, a full kitchen and space to celebrate. Quiet hours are 10 pm to 10 am, so plan the countdown indoors. Events need Nora's OK first.
+The whole Whistle Inn: five bedrooms, room for 14, a full kitchen and space to celebrate. Quiet hours are 10 pm to 7 am, so plan the countdown indoors. Events need Nora's OK first.
 
 https://thewhistleinn.com/stay/large-group-lodging
 ```

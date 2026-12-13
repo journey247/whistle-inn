@@ -6,6 +6,7 @@ import { Phone } from 'lucide-react';
 import { BrandHomeLink } from '@/components/BrandHomeLink';
 import { getProperty } from '@/lib/property';
 import { getBookingStatus } from '@/lib/checkout-settings';
+import { fillHouseFacts } from '@/lib/house-facts';
 import { jsonLdString } from '@/lib/request-helpers';
 import { RoomBookingCta } from '@/components/RoomBookingCta';
 import { AmenityList } from '@/components/AmenityList';
@@ -41,9 +42,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
-    const guide = getGuide(slug);
-    if (!guide) notFound();
+    const copy = getGuide(slug);
+    if (!copy) notFound();
     const [property, bookingStatus] = await Promise.all([getProperty(), getBookingStatus()]);
+    const guide = fillHouseFacts(copy, property);
     const others = GUIDES.filter(g => g.slug !== guide.slug);
 
     const breadcrumbs = {

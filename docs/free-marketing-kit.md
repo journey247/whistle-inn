@@ -60,7 +60,7 @@ Google's map ranking weighs review count and recency, and right now the inn has 
 - Phone: (530) 448-6242
 - Web: https://thewhistleinn.com
 
-**Check-in 4 PM · Check-out 11 AM · No breakfast served (full kitchen).**
+**Check-in 3 PM · Check-out 11 AM · No breakfast served (full kitchen).**
 
 ## Who does what
 | Item | Needs | Time |

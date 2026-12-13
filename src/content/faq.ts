@@ -6,8 +6,9 @@
  */
 import type { Property } from '@/lib/property-schema';
 import { policyHeadline } from '@/lib/cancellationPolicy';
+import { quietHours } from '@/lib/house-facts';
 
-export const FAQ_UPDATED = '2026-12-08';
+export const FAQ_UPDATED = '2026-12-12';
 
 export type FaqItem = { q: string; a: string; link?: { href: string; label: string } };
 
@@ -48,12 +49,20 @@ export function buildFaq(p: Property): FaqItem[] {
         },
         {
             q: 'Is the pool heated?',
-            a: `The saltwater pool can be heated. Ask ${p.hostName} about heating when you book. There is no lifeguard, and children must be supervised at all times.`,
+            a: `The saltwater pool can be heated by request, for an extra charge. Ask ${p.hostName} about heating when you book. There is no lifeguard, and children must be supervised at all times.`,
             link: { href: '/stay/summer-pool-weekends', label: 'The pool and backyard' },
         },
         {
+            q: 'Is there parking?',
+            a: 'Yes, parking on site is free.',
+        },
+        {
+            q: 'Is there air conditioning?',
+            a: 'No, the house doesn’t have air conditioning. Keep that in mind for a summer stay if you feel the heat.',
+        },
+        {
             q: 'Can I host a party or event?',
-            a: `Only with written OK from The Whistle Inn ahead of time. Call ${p.hostName} to talk through your plans. Quiet hours are 10 pm to 10 am.`,
+            a: `Only with written OK from The Whistle Inn ahead of time. Call ${p.hostName} to talk through your plans. Quiet hours are ${quietHours(p.houseRules)}.`,
             link: { href: '/stay/events', label: 'Parties and events' },
         },
         {
