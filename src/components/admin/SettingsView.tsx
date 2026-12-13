@@ -10,6 +10,7 @@ import { EmailLogsPanel } from "./EmailLogsPanel";
 import { TaxSettingsCard } from "./TaxSettings";
 import { ADD_ON_SETTING_KEYS, DEFAULT_POOL_HEAT_SETTINGS } from "@/lib/add-ons";
 import { StripeConnectCard } from "./StripeConnectCard";
+import { FreeNightsCard } from "./FreeNightsCard";
 import { GuestFollowupsCard } from "./GuestFollowupsCard";
 import { SecurityPanel } from "./SecurityPanel";
 import { PropertySetup } from "./PropertySetup";
@@ -207,6 +208,8 @@ function PricingTab({ addToast }: { addToast: AddToast }) {
                     {saving ? <><RefreshCw className="w-3.5 h-3.5 animate-spin" /> Saving…</> : <><Save className="w-3.5 h-3.5" /> Save Base Rates</>}
                 </button>
             </div>
+
+            <FreeNightsCard addToast={addToast} />
 
             {/* Pool heating add-on */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-4">

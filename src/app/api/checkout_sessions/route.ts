@@ -5,6 +5,7 @@ import Stripe from 'stripe';
 import { prisma } from '@/lib/prisma';
 import { calculateQuote, QuoteError } from '@/lib/pricing-server';
 import { publicOrigin, isSerializationFailure } from '@/lib/request-helpers';
+import { freeNightsLabel } from '@/lib/free-nights';
 import { notifyAdminOfBooking, NotificationType } from '@/lib/notifications';
 import { getBookableRoomBySlug } from '@/lib/property';
 import { conflictingBookingWhere, conflictingExternalWhere } from '@/lib/availability';
@@ -135,7 +136,7 @@ export async function POST(request: Request) {
             throw quoteErr;
         }
 
-        const { nights, accommodationTotal, cleaningFee, poolHeatDays, poolHeatFee, total, discountAmount, couponId, tax } = quote;
+        const { nights, accommodationTotal, cleaningFee, poolHeatDays, poolHeatFee, total, discountAmount, freeNights, couponId, tax } = quote;
 
         // Where the guest came from — set by AttributionCapture on an ad click.
         const attribution = attributionFromCookieHeader(request.headers.get('cookie'));
@@ -305,7 +306,9 @@ export async function POST(request: Request) {
             try {
                 // Calculate line items handling discounts
                 const finalAccommodationPrice = Math.max(0, accommodationTotal - discountAmount);
-                const accommodationDescription = discountAmount > 0
+                const accommodationDescription = freeNights > 0
+                    ? `${nights} nights stay (${freeNightsLabel(freeNights)}: -$${discountAmount})`
+                    : discountAmount > 0
                     ? `${nights} nights stay (Discount applied: -$${discountAmount})`
                     : `${nights} nights stay`;
 

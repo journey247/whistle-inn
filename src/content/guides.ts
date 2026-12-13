@@ -13,6 +13,8 @@
 
 export type Guide = {
     slug: string;
+    /** Show "stay 7 nights, pay for 5" here while the owner offers it. */
+    freeNightsDeal?: boolean;
     /**
      * Day this page's wording last changed (YYYY-MM-DD). Bump it whenever you
      * edit the guide: it is the sitemap's lastmod, and Google stops trusting
@@ -112,6 +114,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'ski-resorts-near-alta-ca',
+        freeNightsDeal: true,
         updated: '2026-12-10',
         label: 'Ski group lodging',
         metaTitle: 'Ski Group Lodging Near Donner Summit, Sleeps 14 | Whistle Inn',
@@ -439,6 +442,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'large-group-lodging',
+        freeNightsDeal: true,
         bar: 'house',
         updated: '2026-12-12',
         label: 'Whole house for groups',
