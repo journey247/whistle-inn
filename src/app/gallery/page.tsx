@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
-import Link from "next/link";
 import { BrandHomeLink } from "@/components/BrandHomeLink";
+import { RoomBookingCta } from "@/components/RoomBookingCta";
 import Image from "next/image";
 import { useProperty } from '@/components/PropertyProvider';
 import { useModalA11y } from "@/lib/use-modal-a11y";
@@ -122,12 +122,7 @@ export default function GalleryPage() {
                 <div className="text-center mt-16 py-12 border-t border-slate-200">
                     <h2 className="text-2xl font-bold text-slate-900 font-serif mb-3">Ready to book your stay?</h2>
                     <p className="text-slate-500 mb-6">Up to {property.maxGuests} guests · {property.bedrooms} bedrooms · {property.locationLabel}</p>
-                    <Link
-                        href="/"
-                        className="inline-flex items-center px-8 py-4 bg-brand-gold hover:bg-yellow-500 text-slate-900 font-semibold rounded-full transition-all shadow-lg hover:shadow-brand-gold/30 hover:scale-[1.02]"
-                    >
-                        Check Availability & Book
-                    </Link>
+                    <RoomBookingCta />
                 </div>
             </main>
 

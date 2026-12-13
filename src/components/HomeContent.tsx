@@ -12,10 +12,13 @@ import { HeroImageSlider, useHeroSlider } from "@/components/HeroImageSlider";
 import { useContent } from "@/components/content/ContentProvider";
 import { useProperty } from "@/components/PropertyProvider";
 import { BookingContactBanner } from "@/components/BookingContactBanner";
+import { PhoneBookingBar, bookingButtonProps } from "@/components/PhoneBookingBar";
+import { FromPriceLine } from "@/components/FromPriceLine";
 import { AmenityList } from "@/components/AmenityList";
 import { formatAddress } from "@/lib/property-schema";
 import { GUIDES } from "@/content/guides";
 import type { BookingStatus } from "@/lib/booking-status";
+import type { FromPrices } from "@/lib/from-price";
 import { tileSrc } from "@/lib/photos";
 
 // Helper to render editable content
@@ -52,7 +55,7 @@ const AdminControls = () => {
     return (
         <button
             onClick={toggleEditMode}
-            className={`fixed bottom-4 right-4 z-50 p-3 rounded-full shadow-lg transition-all ${isEditMode ? 'bg-brand-gold text-slate-900' : 'bg-white text-slate-800 border border-slate-200'}`}
+            className={`fixed bottom-24 sm:bottom-4 right-4 z-50 p-3 rounded-full shadow-lg transition-all ${isEditMode ? 'bg-brand-gold text-slate-900' : 'bg-white text-slate-800 border border-slate-200'}`}
             title="Toggle Edit Mode"
         >
             <Edit2 size={24} />
@@ -77,7 +80,7 @@ const FadeIn = ({ children, delay = 0, className }: { children: React.ReactNode,
     );
 };
 
-export default function Home({ bookingStatus = null }: { bookingStatus?: BookingStatus | null }) {
+export default function Home({ bookingStatus = null, fromPrices }: { bookingStatus?: BookingStatus | null; fromPrices: FromPrices }) {
     const { scrollY } = useScroll();
     const y1 = useTransform(scrollY, [0, 500], [0, 150]);
     const opacityHero = useTransform(scrollY, [0, 400], [1, 0]);
@@ -90,6 +93,7 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
     return (
         <main className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-brand-gold selection:text-slate-900">
             <LazyBookingModal isOpen={isBookingOpen} onClose={() => setIsBookingOpen(false)} />
+            <PhoneBookingBar onBook={() => setIsBookingOpen(true)} price={{ label: "Rooms from", price: fromPrices.room }} bookingStatus={bookingStatus} />
             <AdminControls />
 
             {/* Hero Section */}
@@ -138,6 +142,7 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
                     >
                         <button
                             {...preloadOnIntent}
+                            {...bookingButtonProps}
                             onClick={() => setIsBookingOpen(true)}
                             className="group relative inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-4 text-slate-900 font-semibold transition-all duration-300 ease-in-out bg-brand-gold rounded-full hover:bg-yellow-500 hover:shadow-[0_0_20px_rgba(218,165,32,0.5)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-gold active:scale-95 touch-manipulation min-h-[48px]"
                         >
@@ -145,6 +150,7 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
                             <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                         </button>
                     </motion.div>
+                    <FromPriceLine prices={fromPrices} className="mt-4 text-sm sm:text-base text-white drop-shadow-lg" />
                 </motion.div>
 
                 {/* Photo Attribution */}
@@ -156,7 +162,8 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
                     </div>
                 )}
 
-                <div className="absolute bottom-10 left-1/2 -translate-x-1/2 text-white/50 animate-bounce">
+                {/* On phones it would run through the prices. */}
+                <div className="hidden sm:block absolute bottom-10 left-1/2 -translate-x-1/2 text-white/50 animate-bounce">
                     <div className="w-[1px] h-12 bg-white/30 mx-auto" />
                 </div>
             </section>
@@ -470,7 +477,7 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
             </section>
 
             {/* CTA / Footer */}
-            <section className="py-24 bg-slate-900 text-center px-6 relative overflow-hidden">
+            <section data-phone-bar-space className="py-24 bg-slate-900 text-center px-6 relative overflow-hidden">
                 <Image
                     src={content['footer_img'] || "/patio.webp"}
                     alt="Footer Background"
@@ -488,6 +495,7 @@ export default function Home({ bookingStatus = null }: { bookingStatus?: Booking
                         </div>
                         <button
                             {...preloadOnIntent}
+                            {...bookingButtonProps}
                             onClick={() => setIsBookingOpen(true)}
                             className="inline-block bg-brand-gold text-slate-900 font-bold py-5 px-10 rounded-full text-lg hover:bg-white transition-all transform hover:scale-105 shadow-2xl mt-6"
                         >

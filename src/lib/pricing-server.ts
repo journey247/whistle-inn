@@ -70,7 +70,7 @@ export async function getTaxSettings(): Promise<TaxSettings> {
 }
 
 // Get base pricing from content management system
-async function getBasePricing() {
+export async function getBasePricing() {
     try {
         const weekdayBlock = await prisma.contentBlock.findUnique({
             where: { key: 'base_weekday_price' }
