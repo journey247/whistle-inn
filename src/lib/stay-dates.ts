@@ -101,6 +101,28 @@ export function parseStayDate(input: unknown): Date | null {
     return isNaN(instant.getTime()) ? null : normalizeStayDate(instant);
 }
 
+/** The inn's clock. Check-in times and cancellation deadlines are local to the property. */
+export const PROPERTY_TIME_ZONE = 'America/Los_Angeles';
+
+/** The instant a wall-clock time ("15:00") falls on a stored stay day at the property. */
+export function propertyInstant(day: Date, hhmm: string, timeZone = PROPERTY_TIME_ZONE): Date {
+    const [h, m] = hhmm.split(':').map(Number);
+    const wall = normalizeStayDate(day).getTime() + h * HOUR_MS + m * 60_000;
+    // What the property's clock reads at `t`, written as if it were UTC.
+    const clockAt = (t: number) => {
+        const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric',
+            hour: 'numeric', minute: 'numeric', second: 'numeric',
+        }).formatToParts(new Date(t));
+        const v = (type: string) => Number(parts.find(p => p.type === type)!.value);
+        return Date.UTC(v('year'), v('month') - 1, v('day'), v('hour'), v('minute'), v('second'));
+    };
+    // The second pass settles times close to a daylight-saving change.
+    let t = wall - (clockAt(wall) - wall);
+    t -= clockAt(t) - wall;
+    return new Date(t);
+}
+
 /** Each night of a stay, as midnight UTC: check-in day up to, not including, check-out day. */
 export function stayNights(startDate: Date | string, endDate: Date | string): Date[] {
     const start = normalizeStayDate(new Date(startDate)).getTime();

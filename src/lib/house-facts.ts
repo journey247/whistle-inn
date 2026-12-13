@@ -6,8 +6,9 @@
  * to 10 am after admin had moved to 3 pm and 7 am.)
  */
 import type { Property } from '@/lib/property-schema';
+import { freeCancellationWindow } from '@/lib/cancellationPolicy';
 
-type HouseFacts = Pick<Property, 'checkinTime' | 'checkoutTime' | 'houseRules'>;
+type HouseFacts = Pick<Property, 'checkinTime' | 'checkoutTime' | 'houseRules' | 'cancellation'>;
 
 /** "15:00" → "3 pm", "09:30" → "9:30 am" */
 export function shortTime(hhmm: string): string {
@@ -31,12 +32,13 @@ export function quietHours(houseRules: string): string {
     return `${time(m[1], m[2], m[3])} to ${time(m[4], m[5], m[6])}`;
 }
 
-/** Replace {checkin}, {checkout} and {quietHours} in every string of a piece of copy. */
+/** Replace {checkin}, {checkout}, {quietHours} and {freeCancellation} in every string of a piece of copy. */
 export function fillHouseFacts<T>(copy: T, p: HouseFacts): T {
     const values: Record<string, string> = {
         checkin: shortTime(p.checkinTime),
         checkout: shortTime(p.checkoutTime),
         quietHours: quietHours(p.houseRules),
+        freeCancellation: freeCancellationWindow(p.cancellation),
     };
     const fill = (v: unknown): unknown => {
         if (typeof v === 'string') return v.replace(/\{(\w+)\}/g, (all, key) => values[key] ?? all);

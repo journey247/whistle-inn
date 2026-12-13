@@ -5,6 +5,7 @@ import { fillHouseFacts, quietHours, shortTime } from './house-facts';
 const live = {
     checkinTime: '15:00',
     checkoutTime: '11:00',
+    cancellation: { tier: 'flexible' as const },
     houseRules: '## The basics\n- No pets.\n- Quiet hours are 10:00 pm to 07:00 am.\n- Pool: no lifeguard.',
 };
 

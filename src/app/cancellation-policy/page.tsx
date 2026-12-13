@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { BrandHomeLink } from '@/components/BrandHomeLink';
 import { getProperty } from '@/lib/property';
+import { formatTime } from '@/content/faq';
 import { TIERS } from '@/lib/cancellationPolicy';
 import { CancellationTimeline } from '@/components/CancellationTimeline';
 
@@ -38,7 +39,7 @@ export default async function CancellationPolicyPage() {
 
                 <h2 className="text-xl font-bold text-slate-900 font-serif mb-3">The details</h2>
                 <ul className="list-disc pl-6 space-y-2 mb-8">
-                    <li>Times are counted from check-in on your arrival date.</li>
+                    <li>Deadlines fall at check-in time, {formatTime(property.checkinTime)} in {property.address.locality}, {property.address.region}.</li>
                     <li>The cleaning fee and pool heating are refunded whenever you cancel before check-in.</li>
                     <li>Occupancy tax is refunded on every night that is refunded.</li>
                     <li>&ldquo;One night&rdquo; means the average nightly rate of your stay.</li>
