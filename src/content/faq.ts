@@ -49,7 +49,7 @@ export function buildFaq(p: Property, offers: { freeNights?: boolean } = {}): Fa
         },
         {
             q: 'Will I hear the trains?',
-            a: 'Yes. The inn sits beside a working main line over Donner Pass, and trains run day and night. Most guests love it; light sleepers may want earplugs.',
+            a: 'Yes. The inn has great views of a working main line over Donner Pass, and trains run day and night. Most guests love it; light sleepers may want earplugs.',
             link: { href: '/stay/train-watching', label: 'Train watching at the inn' },
         },
         {
