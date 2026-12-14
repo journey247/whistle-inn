@@ -191,13 +191,13 @@ export const GUIDES: Guide[] = [
     {
         slug: 'train-watching',
         updated: '2026-12-09',
-        label: 'Trackside train watching',
+        label: 'Great train watching',
         metaTitle: 'Trackside Lodging on Donner Pass | Train Watching in Alta, CA',
         metaDescription:
             'Watch Union Pacific freight and Amtrak’s California Zephyr on the Donner Pass main line from a trackside Victorian inn in Alta, CA. Book a room or the whole house.',
         heading: 'Trackside on the Donner Pass main line',
         intro:
-            'The Whistle Inn sits beside Union Pacific’s Roseville Subdivision in Alta, California: the line over Donner Pass that began as the first transcontinental railroad. Trains work the grade day and night. You watch them from the house and the yard, then walk back inside to a hot shower and a real bed.',
+            'The Whistle Inn has great views of Union Pacific’s Roseville Subdivision in Alta, California: the line over Donner Pass that began as the first transcontinental railroad. Trains work the grade day and night. You watch them from the house and the yard, then walk back inside to a hot shower and a real bed.',
         image: '/balcony.webp',
         imageAlt: 'View from the balcony at The Whistle Inn',
         sections: [
@@ -246,7 +246,7 @@ export const GUIDES: Guide[] = [
         faqs: [
             {
                 q: 'Can I watch trains without leaving the property?',
-                a: 'Yes. The inn sits right beside the line, and you can watch trains from the house and the yard.',
+                a: 'Yes. The inn has great train views, from both the house and the yard.',
             },
             {
                 q: 'How many trains go by?',
@@ -272,14 +272,14 @@ export const GUIDES: Guide[] = [
         slug: 'train-trip-for-kids',
         updated: '2026-12-09',
         label: 'Train trip for kids',
-        metaTitle: 'A Train Lover’s Trip for Kids | Trackside Stay in Alta, CA',
+        metaTitle: 'A Train Lover’s Trip for Kids | Great Train Views in Alta, CA',
         metaDescription:
-            'Have a child who loves trains? Stay beside the Donner Pass main line in Alta, CA and watch real freight trains roll past. Rooms or a whole house for the family.',
+            'Have a child who loves trains? Stay in Alta, CA with great views of real freight trains on the Donner Pass main line. Rooms or a whole house for the family.',
         heading: 'For the kid who can’t stop talking about trains',
         intro:
-            'If your child lines up toy trains on the kitchen floor and knows a tank car from a boxcar, bring them somewhere the trains are real. The Whistle Inn sits beside the main line over Donner Pass in Alta, California, and big freight trains rumble past day and night.',
+            'If your child lines up toy trains on the kitchen floor and knows a tank car from a boxcar, bring them somewhere the trains are real. The Whistle Inn in Alta, California has great views of the main line over Donner Pass, and big freight trains rumble past day and night.',
         image: '/Exterior.webp',
-        imageAlt: 'The Whistle Inn, a Victorian farmhouse beside the railroad in Alta, California',
+        imageAlt: 'The Whistle Inn, a Victorian farmhouse with train views in Alta, California',
         sections: [
             {
                 heading: 'Real trains, right outside',
@@ -313,7 +313,7 @@ export const GUIDES: Guide[] = [
         faqs: [
             {
                 q: 'Can kids see trains from the inn?',
-                a: 'Yes. The inn is right beside the main line, and you can watch trains from the house and the yard.',
+                a: 'Yes. The inn has great train views, from both the house and the yard.',
             },
             {
                 q: 'Are the trains loud at night?',
@@ -478,7 +478,7 @@ export const GUIDES: Guide[] = [
                 bullets: [
                     'Family reunions and holiday gatherings',
                     'Ski and snowboard crews heading up I-80 to Donner Summit',
-                    'Railroad clubs and railfan trips, with the Donner Pass main line right beside the house',
+                    'Railroad clubs and railfan trips, with great views of the Donner Pass main line',
                     'Birthday weekends and milestone celebrations',
                     'Friends’ getaways and small retreats',
                 ],
@@ -750,7 +750,7 @@ export const GUIDES: Guide[] = [
         faqs: [
             {
                 q: 'What is closest to the inn?',
-                a: 'The trains, right beside the house. After that, Dutch Flat’s historic Main Street next door.',
+                a: 'The trains, with great views from the house and yard. After that, Dutch Flat’s historic Main Street next door.',
             },
             {
                 q: 'Who can give us local tips?',

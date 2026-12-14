@@ -32,7 +32,7 @@ export const whistleInn: PropertyConfig = {
     checkoutTime: '11:00',
     bedrooms: 5,
     maxGuests: 14,
-    amenities: ['Saltwater pool', 'Outdoor bar', 'Fenced private backyard', 'Outdoor shower & restroom', 'Full kitchen', 'Balcony', 'Wifi', 'Free parking', 'Washer & dryer', 'Trackside train views'],
+    amenities: ['Saltwater pool', 'Outdoor bar', 'Fenced private backyard', 'Outdoor shower & restroom', 'Full kitchen', 'Balcony', 'Wifi', 'Free parking', 'Washer & dryer', 'Great train views'],
 
     // Fallbacks only: the live values are edited in Admin → Settings → Pricing.
     pricingDefaults: {
