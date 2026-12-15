@@ -57,6 +57,8 @@ export const whistleInn: PropertyConfig = {
         googleMaps: 'https://www.google.com/maps/search/?api=1&query=The+Whistle+Inn&query_place_id=ChIJ_-pZiWafm4ARgOHFeW4xjqM',
         // From the Airbnb calendar feed's listing ID; the page answered 200 on 2026-12-07.
         airbnb: 'https://www.airbnb.com/rooms/1607609855266314651',
+        // The Facebook link set on the Google Business Profile (read 2026-12-14).
+        facebook: 'https://www.facebook.com/122107091835570477',
     },
 
     // Logos from the green-and-gold concept (2026-12-08). Print files: docs/brand/.

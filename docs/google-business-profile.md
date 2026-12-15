@@ -9,6 +9,8 @@ Google currently shows "Bonnynook". Edit profile → Contact → Business locati
 
 ## 2. Business description (under 750 characters; no links or phone numbers, per Google's rules)
 
+**Not usable (checked 2026-12-14): Google refuses a description on lodging listings.** Kept for other directories.
+
 > The Whistle Inn is a Victorian inn in Alta, California, just off I-80 below Donner Summit. Book a single room or the whole house, which sleeps up to 14 across five bedrooms. It suits family reunions, birthdays, retreats and snow trips. Outside you'll find a saltwater pool (heating by request, extra charge), an outdoor bar, a fenced private backyard and garden, an outdoor shower and restroom, and front-row views of the passing trains. Inside there's a full kitchen for your own meals (breakfast isn't served), dining and living space, a balcony and Wi-Fi. Check-in is 3 PM, check-out 11 AM, and one-night stays are welcome, so it's an easy stop when I-80 closes over the summit. Book direct on our website, or call Nora with questions.
 
 ## 3. Categories

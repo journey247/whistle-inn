@@ -7,7 +7,7 @@ export async function generateMetadata(): Promise<Metadata> {
     const property = await getProperty();
     return {
         title: `Photo gallery | ${property.name}, ${property.address.locality} ${property.address.region}`,
-        description: `Photos of ${property.name}: the rooms, the pool, the grounds and the views.`,
+        description: `Photos of ${property.name} in ${property.locationLabel}: all ${property.bedrooms} bedrooms, the kitchen, the pool, the outdoor bar, the garden and the trains.`,
         // The root layout used to set every page's canonical to the home page,
         // which told search engines this page was a duplicate of it.
         alternates: { canonical: '/gallery' },

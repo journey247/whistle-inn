@@ -9,7 +9,7 @@ import { getProperty } from '@/lib/property';
 import { getBookingStatus } from '@/lib/checkout-settings';
 import { photoSrc } from '@/lib/photos';
 import type { Metadata } from 'next';
-import type { Property } from '@/lib/property-schema';
+import { absoluteImageUrl, type Property } from '@/lib/property-schema';
 
 // ISR: rebuild the page at most once a minute so admin content edits appear
 // without making every visit a server render. Previously this was overridden
@@ -46,14 +46,14 @@ async function getContent() {
  */
 function lodgingJsonLd(property: Property, priceRange: string | null) {
     const links = PROPERTY_DEFAULTS.links ?? {};
-    const sameAs = [links.airbnb].filter((u): u is string => Boolean(u));
+    const sameAs = [links.facebook, links.airbnb].filter((u): u is string => Boolean(u));
     return {
         '@context': 'https://schema.org',
         '@type': PROPERTY_DEFAULTS.schemaType ?? 'LodgingBusiness',
         name: property.name,
         description: property.description,
         url: SITE_URL,
-        image: `${SITE_URL}/og-image.jpg`,
+        image: [`${SITE_URL}/og-image.jpg`, ...property.heroImages.slice(0, 5).map(img => absoluteImageUrl(img.src, SITE_URL))],
         telephone: property.phoneE164,
         address: {
             '@type': 'PostalAddress',
@@ -71,7 +71,8 @@ function lodgingJsonLd(property: Property, priceRange: string | null) {
         ...(priceRange && { priceRange }),
         checkinTime: property.checkinTime,
         checkoutTime: property.checkoutTime,
-        // Add `petsAllowed` once confirmed.
+        // Same test as the FAQ: only stated when the house rules say so.
+        ...(/\bno pets\b/i.test(property.houseRules) && { petsAllowed: false }),
         numberOfRooms: property.bedrooms,
         amenityFeature: property.amenities.map(name => (
             { '@type': 'LocationFeatureSpecification', name, value: true }
