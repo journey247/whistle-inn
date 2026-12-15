@@ -14,6 +14,21 @@ const nextConfig = {
         ],
     },
 
+    // www served a full second copy of the site, and Google listed some pages
+    // under it. Guest pages go to the bare domain for good (308). Left alone:
+    // /api (webhooks, calendar feeds), /admin (Nora's login and phone alerts
+    // belong to the address they were set up on) and files.
+    async redirects() {
+        return [
+            {
+                source: '/:path((?!api(?:/|$)|admin(?:/|$)|_next/|.*\\.).*)',
+                has: [{ type: 'host', value: 'www\\.(?<domain>.+)' }],
+                destination: 'https://:domain/:path',
+                permanent: true,
+            },
+        ];
+    },
+
     // Security headers
     async headers() {
         return [

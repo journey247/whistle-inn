@@ -63,7 +63,7 @@ export default async function RoomsIndexPage() {
             <div className="max-w-6xl mx-auto px-6 py-12 sm:py-16">
                 <div className="text-center max-w-2xl mx-auto mb-12">
                     <h1 className="font-serif text-3xl sm:text-4xl font-bold text-slate-900">
-                        Where you&rsquo;ll sleep
+                        Rooms at {property.name} in {property.locationLabel}
                     </h1>
                     <p className="mt-3 text-slate-600">
                         Five bedrooms and a shared living space, sleeping up to 14. Book a single

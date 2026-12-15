@@ -72,7 +72,7 @@ export type PropertyConfig = {
      * The same business elsewhere, for search engines (schema.org sameAs /
      * hasMap). Only real, checked URLs; leave out what doesn't exist.
      */
-    links?: { googleMaps?: string; airbnb?: string };
+    links?: { googleMaps?: string; airbnb?: string; facebook?: string };
     /**
      * schema.org business type in the structured data search engines read.
      * Match the category on the Google Business Profile. Default LodgingBusiness.
