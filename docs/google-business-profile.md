@@ -9,7 +9,7 @@ Google currently shows "Bonnynook". Edit profile → Contact → Business locati
 
 ## 2. Business description (741 / 750 characters; no links or phone numbers, per Google's rules)
 
-> The Whistle Inn is a Victorian inn in Alta, California, just off I-80 below Donner Summit. Book a single room or the whole house, which sleeps up to 14 across five bedrooms. It suits family reunions, birthdays, retreats and snow trips. Outside you'll find a saltwater pool (heating available), an outdoor bar, a fenced private backyard and garden, an outdoor shower and restroom, and front-row views of the passing trains. Inside there's a full kitchen for your own meals (breakfast isn't served), dining and living space, a balcony and Wi-Fi. Check-in is 4 PM, check-out 11 AM, and one-night stays are welcome, so it's an easy stop when I-80 closes over the summit. Book direct on our website for the best rate, or call Nora with questions.
+> The Whistle Inn is a Victorian inn in Alta, California, just off I-80 below Donner Summit. Book a single room or the whole house, which sleeps up to 14 across five bedrooms. It suits family reunions, birthdays, retreats and snow trips. Outside you'll find a saltwater pool (heating available), an outdoor bar, a fenced private backyard and garden, an outdoor shower and restroom, and front-row views of the passing trains. Inside there's a full kitchen for your own meals (breakfast isn't served), dining and living space, a balcony and Wi-Fi. Check-in is 3 PM, check-out 11 AM, and one-night stays are welcome, so it's an easy stop when I-80 closes over the summit. Book direct on our website for the best rate, or call Nora with questions.
 
 ## 3. Categories
 - Primary: **Bed & breakfast** (already set; the site's structured data matches). Keep it even though **no breakfast is served** (owner, 2026-12-08). Google defines this category as a small property with the owner or manager on site, which Nora is. "Inn" is wrong: Google means a restaurant or pub with rooms.
@@ -26,7 +26,7 @@ Tick only what's true:
 - [ ] Pet-friendly: **CONFIRM** (the site doesn't say)
 - [ ] Wheelchair accessible: **CONFIRM** (don't tick unless true; it's a Victorian house)
 - [ ] Hot tub, EV charger, air conditioning: **CONFIRM** each
-- Check-in 4:00 PM / Check-out 11:00 AM
+- Check-in 3:00 PM / Check-out 11:00 AM
 
 ## 5. Hours
 Lodging: set **Open 24 hours**, or leave hours empty. Don't list office hours; they make it look closed at night.

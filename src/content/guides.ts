@@ -517,7 +517,7 @@ export const GUIDES: Guide[] = [
                     'Single rooms or the whole house (sleeps 14)',
                     'Saltwater pool, outdoor bar and fenced backyard',
                     'Full kitchen and Wifi',
-                    'Check-in 4 pm, check-out 11 am',
+                    'Check-in 3 pm, check-out 11 am',
                 ],
                 paragraphs: [],
             },

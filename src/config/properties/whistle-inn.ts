@@ -28,7 +28,7 @@ export const whistleInn: PropertyConfig = {
         country: 'US',
     },
     locationLabel: 'Alta, California',
-    checkinTime: '16:00',
+    checkinTime: '15:00',
     checkoutTime: '11:00',
     bedrooms: 5,
     maxGuests: 14,

@@ -7,6 +7,7 @@ import { CheckCircle, Calendar, Mail, Loader2, Home, XCircle } from "lucide-reac
 import Link from "next/link";
 import { useProperty } from '@/components/PropertyProvider';
 import { formatStayDate } from "@/lib/stay-dates";
+import { formatTime } from "@/content/faq";
 
 interface BookingDetails {
     id: string;
@@ -246,7 +247,7 @@ export default function SuccessContent() {
                             <div>
                                 <h3 className="font-medium text-slate-800">Prepare for Your Stay</h3>
                                 <p className="text-slate-600 text-sm">
-                                    Check-in is at 4 PM · Check-out is at 11 AM · {formatStayDate(startDate, "long")} to {formatStayDate(endDate, "long")}
+                                    Check-in is at {formatTime(property.checkinTime)} · Check-out is at {formatTime(property.checkoutTime)} · {formatStayDate(startDate, "long")} to {formatStayDate(endDate, "long")}
                                 </p>
                             </div>
                         </div>
