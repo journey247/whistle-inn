@@ -15,6 +15,15 @@ import {
     poolHeatFee,
     type PoolHeatSettings,
 } from './add-ons';
+import {
+    FREE_NIGHTS_KEYS,
+    dealApplies,
+    extraFreeNights,
+    freeNightCount,
+    isFreeNight,
+    parseFreeNightsSettings,
+    type FreeNightsSettings,
+} from './free-nights';
 
 /** Dollars to whole cents, rounded the way the Stripe line items are. */
 const toCents = (dollars: number) => Math.round(dollars * 100);
@@ -69,39 +78,43 @@ export async function getTaxSettings(): Promise<TaxSettings> {
     }
 }
 
-// Get base pricing from content management system
+/** Base pricing from the owner's settings. Throws if they can't be read. */
+export async function readBasePricing() {
+    const weekdayBlock = await prisma.contentBlock.findUnique({
+        where: { key: 'base_weekday_price' }
+    });
+    const weekendBlock = await prisma.contentBlock.findUnique({
+        where: { key: 'base_weekend_price' }
+    });
+    const cleaningBlock = await prisma.contentBlock.findUnique({
+        where: { key: 'cleaning_fee' }
+    });
+    const minNightsBlock = await prisma.contentBlock.findUnique({
+        where: { key: 'minimum_nights' }
+    });
+    const roomMinNightsBlock = await prisma.contentBlock.findUnique({
+        where: { key: 'room_minimum_nights' }
+    });
+    const roomCleaningBlock = await prisma.contentBlock.findUnique({
+        where: { key: ADD_ON_SETTING_KEYS.roomCleaningFee }
+    });
+    const cleaningFee = readSettingNumber('cleaning_fee', cleaningBlock?.value, PRICING.CLEANING_FEE);
+
+    return {
+        WEEKDAY_NIGHT: readSettingNumber('base_weekday_price', weekdayBlock?.value, PRICING.WEEKDAY_NIGHT),
+        WEEKEND_NIGHT: readSettingNumber('base_weekend_price', weekendBlock?.value, PRICING.WEEKEND_NIGHT),
+        CLEANING_FEE: cleaningFee,
+        // Until the owner sets a single-room fee, rooms keep paying the
+        // one cleaning fee every booking paid before the two were split.
+        ROOM_CLEANING_FEE: readSettingNumber(ADD_ON_SETTING_KEYS.roomCleaningFee, roomCleaningBlock?.value, cleaningFee),
+        MINIMUM_NIGHTS: readSettingNumber('minimum_nights', minNightsBlock?.value, PRICING.MINIMUM_NIGHTS),
+        ROOM_MINIMUM_NIGHTS: readSettingNumber('room_minimum_nights', roomMinNightsBlock?.value, PRICING.ROOM_MINIMUM_NIGHTS),
+    };
+}
+
 async function getBasePricing() {
     try {
-        const weekdayBlock = await prisma.contentBlock.findUnique({
-            where: { key: 'base_weekday_price' }
-        });
-        const weekendBlock = await prisma.contentBlock.findUnique({
-            where: { key: 'base_weekend_price' }
-        });
-        const cleaningBlock = await prisma.contentBlock.findUnique({
-            where: { key: 'cleaning_fee' }
-        });
-        const minNightsBlock = await prisma.contentBlock.findUnique({
-            where: { key: 'minimum_nights' }
-        });
-        const roomMinNightsBlock = await prisma.contentBlock.findUnique({
-            where: { key: 'room_minimum_nights' }
-        });
-        const roomCleaningBlock = await prisma.contentBlock.findUnique({
-            where: { key: ADD_ON_SETTING_KEYS.roomCleaningFee }
-        });
-        const cleaningFee = readSettingNumber('cleaning_fee', cleaningBlock?.value, PRICING.CLEANING_FEE);
-
-        return {
-            WEEKDAY_NIGHT: readSettingNumber('base_weekday_price', weekdayBlock?.value, PRICING.WEEKDAY_NIGHT),
-            WEEKEND_NIGHT: readSettingNumber('base_weekend_price', weekendBlock?.value, PRICING.WEEKEND_NIGHT),
-            CLEANING_FEE: cleaningFee,
-            // Until the owner sets a single-room fee, rooms keep paying the
-            // one cleaning fee every booking paid before the two were split.
-            ROOM_CLEANING_FEE: readSettingNumber(ADD_ON_SETTING_KEYS.roomCleaningFee, roomCleaningBlock?.value, cleaningFee),
-            MINIMUM_NIGHTS: readSettingNumber('minimum_nights', minNightsBlock?.value, PRICING.MINIMUM_NIGHTS),
-            ROOM_MINIMUM_NIGHTS: readSettingNumber('room_minimum_nights', roomMinNightsBlock?.value, PRICING.ROOM_MINIMUM_NIGHTS),
-        };
+        return await readBasePricing();
     } catch (error) {
         // Fall back to the property's defaults if content blocks don't exist
         return { ...PRICING };
@@ -148,6 +161,20 @@ export async function getPoolHeatSettings(): Promise<PoolHeatSettings> {
     }
 }
 
+/** The "stay 7, pay for 5" deal. Fails closed: if it can't be read, stays are full price. */
+export async function getFreeNightsSettings(): Promise<FreeNightsSettings> {
+    try {
+        const blocks = await prisma.contentBlock.findMany({
+            where: { key: { in: Object.values(FREE_NIGHTS_KEYS) } },
+            select: { key: true, value: true },
+        });
+        return parseFreeNightsSettings(Object.fromEntries(blocks.map(b => [b.key, b.value])));
+    } catch (error) {
+        console.error('Failed to load the free nights deal — quoting full price:', error);
+        return { enabled: false, blackouts: [] };
+    }
+}
+
 /** Booking constraints that go with a quote, so callers need not re-read them. */
 export interface QuoteConstraints {
     minimumNights: number;
@@ -177,8 +204,15 @@ export interface PriceBreakdown {
     nights: number;
     weekdayNights: number;
     weekendNights: number;
+    /** What comes off the rent: the free nights or the coupon, never both. */
     discountAmount: number;
     couponId?: string;
+    /** Nights this stay gets free (0 = no deal, or a coupon saved more). */
+    freeNights: number;
+    /** Nights that could be added to the end of this stay at no extra rent. */
+    extraFreeNights: number;
+    /** The guest's coupon is valid, but the free nights save at least as much. */
+    couponBeaten: boolean;
     currency: string;
     /** Null for a whole-property booking. */
     roomId: string | null;
@@ -244,11 +278,12 @@ export async function calculateQuote(
     const nights = days.length;
 
     // Get cached pricing data and base pricing
-    const [pricingData, basePricing, taxSettings, poolHeatSettings] = await Promise.all([
+    const [pricingData, basePricing, taxSettings, poolHeatSettings, freeNightsSettings] = await Promise.all([
         getPricingData(),
         getBasePricing(),
         getTaxSettings(),
         getPoolHeatSettings(),
+        getFreeNightsSettings(),
     ]);
 
     const heat = parsePoolHeatDays(rawPoolHeatDays, nights, poolHeatSettings);
@@ -274,11 +309,15 @@ export async function calculateQuote(
         ? overlapping.filter(rate => rate.roomId === room.id)
         : [];
 
+    // Whole house only: one booked room closes the house to everyone else.
+    const getsFreeNights = !room && dealApplies(days, freeNightsSettings);
+    let freeNightsValue = 0;
+
     let accommodationTotal = 0;
     let weekdayNights = 0;
     let weekendNights = 0;
 
-    for (const day of days) {
+    for (const [index, day] of days.entries()) {
         const covers = (rate: any) => isWithinInterval(day, { start: rate.startDate, end: rate.endDate });
         const roomRate = roomRates.find(covers);
         const propertyRate = propertyRates.find(covers);
@@ -309,6 +348,7 @@ export async function calculateQuote(
         }
 
         accommodationTotal += nightlyPrice;
+        if (getsFreeNights && isFreeNight(index)) freeNightsValue += nightlyPrice;
 
         if (isWeekend) weekendNights++;
         else weekdayNights++;
@@ -348,6 +388,16 @@ export async function calculateQuote(
     // Cap discount at accommodation total
     discountAmount = Math.min(toCents(discountAmount), toCents(accommodationTotal)) / 100;
 
+    // One discount per stay, whichever saves more. On a tie the free nights
+    // win, so the guest's coupon is not used up for nothing.
+    freeNightsValue = toCents(freeNightsValue) / 100;
+    const freeNightsWin = freeNightsValue > 0 && freeNightsValue >= discountAmount;
+    const couponBeaten = freeNightsWin && validCouponId !== undefined;
+    if (freeNightsWin) {
+        discountAmount = freeNightsValue;
+        validCouponId = undefined;
+    }
+
     // One cleaning fee per booking: the whole-house fee for a buyout, the
     // single-room fee for a room. Coupons discount rent only, never fees.
     const cleaningFee = toCents(cleaningFeeFor(!!room, {
@@ -383,6 +433,10 @@ export async function calculateQuote(
         weekendNights,
         discountAmount,
         couponId: validCouponId,
+        freeNights: freeNightsWin ? freeNightCount(nights) : 0,
+        // With a coupon on, the next nights would change which discount wins.
+        extraFreeNights: room || validCouponId ? 0 : extraFreeNights(days, freeNightsSettings),
+        couponBeaten,
         currency: 'usd',
         roomId: room?.id ?? null,
         roomSlug: room?.slug ?? null,

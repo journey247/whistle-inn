@@ -169,6 +169,7 @@ model AdminUser {
   totpLastStep      Int?
   // sha256 of each unused one-time recovery code.
   recoveryCodes     String[] @default([])
+  phones            PhoneSubscription[]
   createdAt      DateTime @default(now())
 }
 
@@ -215,6 +216,28 @@ model SmsLog {
   type      String?
   bookingId String?
   createdAt DateTime @default(now())
+}
+
+// A phone that gets booking alerts (src/lib/phone-push.ts). Removed with its
+// admin account, so a former admin stops getting them.
+model PhoneSubscription {
+  endpoint  String    @id
+  p256dh    String
+  auth      String
+  adminId   String
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@index([adminId])
+}
+
+// The key pair that signs phone alerts: one row, made on first use.
+// privateKey is AES-GCM encrypted. Phones stop accepting alerts if it changes.
+model PushKey {
+  id         String   @id
+  publicKey  String
+  privateKey String
+  createdAt  DateTime @default(now())
 }
 
 model NotificationPreference {

@@ -32,7 +32,7 @@ export const whistleInn: PropertyConfig = {
     checkoutTime: '11:00',
     bedrooms: 5,
     maxGuests: 14,
-    amenities: ['Pool', 'Full kitchen', 'Balcony', 'Wifi'],
+    amenities: ['Saltwater pool', 'Outdoor bar', 'Fenced private backyard', 'Outdoor shower & restroom', 'Full kitchen', 'Balcony', 'Wifi', 'Free parking', 'Washer & dryer', 'Great train views'],
 
     // Fallbacks only: the live values are edited in Admin → Settings → Pricing.
     pricingDefaults: {
@@ -47,7 +47,7 @@ export const whistleInn: PropertyConfig = {
     },
 
     // Same as the Airbnb listing: Moderate (confirmed by the owner 2026-12-07).
-    cancellation: { tier: 'moderate' },
+    cancellation: { tier: 'flexible' },
     // Google Business Profile category is "Bed and breakfast" (owner, 2026-12-08).
     schemaType: 'BedAndBreakfast',
     // The Google Business Profile pin, read from its Maps page (2026-12-08).
@@ -57,6 +57,8 @@ export const whistleInn: PropertyConfig = {
         googleMaps: 'https://www.google.com/maps/search/?api=1&query=The+Whistle+Inn&query_place_id=ChIJ_-pZiWafm4ARgOHFeW4xjqM',
         // From the Airbnb calendar feed's listing ID; the page answered 200 on 2026-12-07.
         airbnb: 'https://www.airbnb.com/rooms/1607609855266314651',
+        // The Facebook link set on the Google Business Profile (read 2026-12-14).
+        facebook: 'https://www.facebook.com/122107091835570477',
     },
 
     // Logos from the green-and-gold concept (2026-12-08). Print files: docs/brand/.

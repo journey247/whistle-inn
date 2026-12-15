@@ -14,7 +14,7 @@ describe('amenityIcon', () => {
         expect(amenityIcon('Outdoor bar')).toBe(Martini);
         expect(amenityIcon('Outdoor shower & restroom')).toBe(ShowerHead);
         expect(amenityIcon('Fenced private backyard')).toBe(Fence);
-        expect(amenityIcon('Trackside train views')).toBe(TrainFront);
+        expect(amenityIcon('Great train views')).toBe(TrainFront);
     });
 
     it('falls back to a check mark for anything else', () => {

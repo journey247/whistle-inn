@@ -2,6 +2,7 @@ import { NextResponse, after } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getBookableRoomBySlug } from '@/lib/property';
 import { syncStaleFeeds } from '@/lib/ical-sync';
+import { ownHoldSession } from '@/lib/own-checkout-hold';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,9 +27,9 @@ export const dynamic = 'force-dynamic';
  * Pull the Airbnb/VRBO feeds when they have gone stale, on the back of real
  * guest traffic.
  *
- * The scheduled job runs once a day (Vercel's Hobby plan does not allow more),
- * which leaves a long window where a channel booking is invisible here. This
- * closes it where it actually costs money: someone opening the booking
+ * The scheduled job runs every 15 minutes, but a late or missed run would
+ * leave a channel booking invisible here. This
+ * closes that gap where it actually costs money: someone opening the booking
  * calendar is the moment before a double-booking becomes possible, so that is
  * the moment worth spending a fetch on.
  *
@@ -65,13 +66,20 @@ export async function GET(request: Request) {
             : null;
 
         const now = new Date();
+        const ownSession = ownHoldSession(request);
 
         // Paid bookings always block. Pending bookings only block while they
         // haven't expired — expired pending means the guest abandoned checkout
         // and those dates are free again.
         const activeHold = [
             { status: 'paid' as const },
-            { status: 'pending' as const, expiresAt: { gt: now } },
+            {
+                status: 'pending' as const,
+                expiresAt: { gt: now },
+                // This guest's own unfinished checkout: trying again releases
+                // it. null is listed because SQL's `<>` never matches null.
+                ...(ownSession && { OR: [{ stripeSessionId: null }, { stripeSessionId: { not: ownSession } }] }),
+            },
         ];
 
         const [siteBookings, externalBookings] = await Promise.all([

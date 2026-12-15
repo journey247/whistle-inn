@@ -1,12 +1,17 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/adminAuth';
 import { updatePricingAndStripe } from '@/lib/stripe-products';
 import { notifyAdminOfChange, NotificationType } from '@/lib/notifications';
 import { getLaunchGate } from '@/lib/checkout-settings';
+import { FREE_NIGHTS_KEYS } from '@/lib/free-nights';
 import { settingValueError } from '@/lib/setting-values';
 
 export const dynamic = 'force-dynamic';
+
+/** Settings behind the "from $X" prices on the public pages. */
+const PRICE_KEYS = ['base_weekday_price', 'base_weekend_price', 'cleaning_fee', 'room_cleaning_fee', 'minimum_nights', 'room_minimum_nights'];
 
 // GET all content blocks
 export async function GET(request: Request) {
@@ -70,6 +75,11 @@ export async function PUT(request: Request) {
                 category: category || 'General'
             }
         });
+
+        // The deal is advertised on cached pages: switching it must show right away.
+        if (Object.values<string>(FREE_NIGHTS_KEYS).includes(key)) revalidatePath('/', 'layout');
+        // Cached pages advertise these; don't leave an old price up.
+        if (PRICE_KEYS.includes(key)) revalidatePath('/', 'layout');
 
         // Base pricing changed: tell the owner and keep Stripe's products in step
         if (['base_weekday_price', 'base_weekend_price', 'cleaning_fee', 'minimum_nights'].includes(key)) {

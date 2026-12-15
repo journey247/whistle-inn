@@ -3,6 +3,7 @@ import Stripe from 'stripe';
 import { randomBytes } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { sendEmail } from '@/lib/email';
+import { freeNightsEmailHtml } from '@/lib/free-nights';
 import { poolHeatSummary } from '@/lib/add-ons';
 import { notifyAdminOfPayment, NotificationType } from '@/lib/notifications';
 import { SITE_URL } from '@/config/property';
@@ -400,7 +401,7 @@ export async function POST(request: Request) {
                                 },
                                 bookingId,
                                 fallbackSubject: `Your ${property.name} booking is confirmed! 🎉`,
-                                appendHtml: policyEmailBlock(property.cancellation, existingBooking.startDate, property.siteUrl),
+                                appendHtml: freeNightsEmailHtml(existingBooking) + policyEmailBlock(property.cancellation, { day: existingBooking.startDate, time: property.checkinTime }, property.siteUrl),
                                 fallbackHtml: `
                                     <p>Hi ${escapeHtml(guestName)},</p>
                                     <p>Your stay at <strong>${escapeHtml(property.name)}</strong> is confirmed!</p>

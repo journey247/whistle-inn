@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { notifyAdminOfBooking, NotificationType } from '@/lib/notifications';
 import { requireAdmin, adminErrorResponse } from '@/lib/adminAuth';
 import { sendEmail } from '@/lib/email';
+import { freeNightsEmailHtml } from '@/lib/free-nights';
 import { poolHeatSummary } from '@/lib/add-ons';
 import { SITE_URL } from '@/config/property';
 import { getProperty } from '@/lib/property';
@@ -135,7 +136,8 @@ export async function PATCH(request: Request) {
         const updated = await prisma.booking.update({ where: { id }, data: updateData });
 
         // ── Post-update side effects ─────────────────────────────────────────
-        if (status === 'cancelled') {
+        // Unpaid holds are not bookings to the owner: she was never told of them.
+        if (status === 'cancelled' && existing.status === 'paid') {
             try {
                 await notifyAdminOfBooking(NotificationType.BOOKING_CANCELLED, updated);
             } catch (notifyErr) {
@@ -174,7 +176,7 @@ export async function PATCH(request: Request) {
                     },
                     bookingId: updated.id,
                     fallbackSubject: `Your ${property.name} booking is confirmed! 🎉`,
-                    appendHtml: policyEmailBlock(property.cancellation, updated.startDate, property.siteUrl),
+                    appendHtml: freeNightsEmailHtml(updated) + policyEmailBlock(property.cancellation, { day: updated.startDate, time: property.checkinTime }, property.siteUrl),
                     fallbackHtml: `
                         <p>Hi ${escapeHtml(updated.guestName)},</p>
                         <p>Your stay at <strong>${escapeHtml(property.name)}</strong> is confirmed!</p>

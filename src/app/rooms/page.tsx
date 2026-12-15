@@ -6,6 +6,7 @@ import { Bed } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { getProperty } from '@/lib/property';
 import { getBookingStatus } from '@/lib/checkout-settings';
+import { getFromPrices } from '@/lib/from-price-server';
 import { RoomBookingCta } from '@/components/RoomBookingCta';
 
 export const revalidate = 60;
@@ -48,7 +49,7 @@ async function getRoomPrices(): Promise<Record<string, number>> {
 }
 
 export default async function RoomsIndexPage() {
-    const [property, prices, bookingStatus] = await Promise.all([getProperty(), getRoomPrices(), getBookingStatus()]);
+    const [property, prices, bookingStatus, fromPrices] = await Promise.all([getProperty(), getRoomPrices(), getBookingStatus(), getFromPrices()]);
     const rooms = property.rooms;
 
     return (
@@ -62,7 +63,7 @@ export default async function RoomsIndexPage() {
             <div className="max-w-6xl mx-auto px-6 py-12 sm:py-16">
                 <div className="text-center max-w-2xl mx-auto mb-12">
                     <h1 className="font-serif text-3xl sm:text-4xl font-bold text-slate-900">
-                        Where you&rsquo;ll sleep
+                        Rooms at {property.name} in {property.locationLabel}
                     </h1>
                     <p className="mt-3 text-slate-600">
                         Five bedrooms and a shared living space, sleeping up to 14. Book a single
@@ -116,7 +117,7 @@ export default async function RoomsIndexPage() {
                 </div>
 
                 <div className="mt-14 text-center">
-                    <RoomBookingCta label="Check availability" bookingStatus={bookingStatus} />
+                    <RoomBookingCta label="Check availability" bookingStatus={bookingStatus} barPrice={{ label: 'Rooms from', price: fromPrices.room }} />
                 </div>
             </div>
         </main>

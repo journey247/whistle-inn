@@ -8,6 +8,8 @@ import { prisma } from '@/lib/prisma';
 import { getProperty } from '@/lib/property';
 import { getBookingStatus } from '@/lib/checkout-settings';
 import { absoluteImageUrl } from '@/lib/property-schema';
+import { metaDescription } from '@/lib/seo';
+import { getFromPrices } from '@/lib/from-price-server';
 import { RoomBookingCta } from '@/components/RoomBookingCta';
 import { AmenityList } from '@/components/AmenityList';
 import { CancellationTimeline } from '@/components/CancellationTimeline';
@@ -48,7 +50,7 @@ export async function generateMetadata(
     if (!room) return {};
 
     // Trim long-form copy down to a usable meta description.
-    const description = room.description.replace(/\s+/g, ' ').slice(0, 155).trim();
+    const description = metaDescription(room.description);
     const title = `${room.title} | ${property.name}, ${property.address.locality} ${property.address.region}`;
 
     return {
@@ -80,9 +82,10 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
     if (position === -1) notFound();
 
     const room = rooms[position];
-    const [pricing, bookingStatus] = await Promise.all([
+    const [pricing, bookingStatus, fromPrices] = await Promise.all([
         room.bookable ? getRoomPricing(room.slug) : null,
         getBookingStatus(),
+        getFromPrices(room.slug),
     ]);
 
     // Previous / next for walking through the rooms without going back to the index
@@ -119,11 +122,25 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
         },
     };
 
+    const breadcrumbs = {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: property.name, item: SITE_URL },
+            { '@type': 'ListItem', position: 2, name: 'Rooms', item: `${SITE_URL}/rooms` },
+            { '@type': 'ListItem', position: 3, name: room.title, item: `${SITE_URL}/rooms/${room.slug}` },
+        ],
+    };
+
     return (
         <main className="min-h-screen bg-slate-50">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }}
+            />
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbs) }}
             />
 
             {/* Hero */}
@@ -199,7 +216,13 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
                             ? `Book this room on its own from $${pricing.weekdayPrice} a night, or take the whole house.`
                             : 'Rooms are booked together as the whole house — check which dates are open.'}
                     </p>
-                    <RoomBookingCta roomSlug={pricing ? room.slug : null} bookingStatus={bookingStatus} />
+                    <RoomBookingCta
+                        roomSlug={pricing ? room.slug : null}
+                        bookingStatus={bookingStatus}
+                        barPrice={pricing
+                            ? { label: 'This room from', price: fromPrices.room }
+                            : { label: 'House from', price: fromPrices.house }}
+                    />
                 </div>
 
                 <section aria-labelledby="room-cancellation-heading" className="mt-10 p-5 bg-white border border-slate-200 rounded-xl">

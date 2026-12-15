@@ -6,8 +6,9 @@ import { getProperty } from '@/lib/property';
 /**
  * Plain-language privacy notice. Describes only what this site actually does
  * (checked against the code 2026-12-08): booking details in our database,
- * payments and saved cards at Stripe, emails via Resend, cookieless Vercel
- * Web Analytics, and a 30-day `book_src` cookie only after a tracked link.
+ * payments and saved cards at Stripe, emails via Resend, encrypted owner phone alerts via Apple/Google push, cookieless Vercel
+ * Web Analytics, and a 30-day `book_src` cookie only after a tracked link, and a 36-minute
+ * `checkout_hold` cookie once a guest starts paying.
  * Update it whenever any of that changes. Not legal advice.
  */
 const PRIVACY_UPDATED = 'December 8, 2026';
@@ -68,6 +69,7 @@ export default async function PrivacyPage() {
                     <ul className={list}>
                         <li><strong>Stripe</strong> processes payments and keeps the card on file.</li>
                         <li><strong>Resend</strong> delivers our emails.</li>
+                        <li><strong>Apple and Google</strong> carry booking alerts to our phones. The alerts are encrypted, so they can’t read them.</li>
                         <li><strong>Vercel</strong> hosts this website, and <strong>Neon</strong> hosts our booking database.</li>
                     </ul>
                     <p className={`${para} mt-2`}>They handle your information only to provide these services to us.</p>
@@ -78,7 +80,8 @@ export default async function PrivacyPage() {
                     <p className={para}>
                         We use Vercel Web Analytics to count visits to each page. It doesn’t use cookies. If you arrive from one of our ads or
                         tracked links, we set one cookie for 30 days that records which link brought you, so we can tell which ads lead to
-                        bookings. Signing in to the admin area also uses a cookie, for staff only.
+                        bookings. When you start a payment, we set one cookie for about 36 minutes so you can go back and change your booking.
+                        Signing in to the admin area also uses a cookie, for staff only.
                     </p>
                 </section>
 

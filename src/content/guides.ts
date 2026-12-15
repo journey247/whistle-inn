@@ -5,16 +5,27 @@
  *
  * Keep every claim checkable. No drive times, train schedules or claim rules
  * are stated here on purpose: they change, and a wrong one costs trust.
+ *
+ * Check-in, check-out and quiet hours are the owner's to change in admin, so
+ * write {checkin}, {checkout} and {quietHours} ("Quiet hours are {quietHours}").
+ * The page fills them in (lib/house-facts).
  */
 
 export type Guide = {
     slug: string;
+    /** Show "stay 7 nights, pay for 5" here while the owner offers it. */
+    freeNightsDeal?: boolean;
     /**
      * Day this page's wording last changed (YYYY-MM-DD). Bump it whenever you
      * edit the guide: it is the sitemap's lastmod, and Google stops trusting
      * lastmod on a site whose dates don't match real changes.
      */
     updated: string;
+    /**
+     * What the phone booking bar leads with: 'call' for guests who need a bed
+     * tonight, 'house' for groups. Left out, it shows the cheapest room.
+     */
+    bar?: 'call' | 'house';
     /** Short label for links. */
     label: string;
     /** <title>, ~60 characters. */
@@ -39,7 +50,8 @@ export type Guide = {
 export const GUIDES: Guide[] = [
     {
         slug: 'i-80-road-closure-lodging',
-        updated: '2026-12-09',
+        bar: 'call',
+        updated: '2026-12-12',
         label: 'I-80 closed? Stay the night',
         metaTitle: 'I-80 Closed at Donner Summit? A Room Tonight in Alta, CA',
         metaDescription:
@@ -90,11 +102,11 @@ export const GUIDES: Guide[] = [
             },
             {
                 q: 'What if the road reopens and I don’t need the room?',
-                a: 'Our cancellation policy gives a full refund up to 48 hours before check-in. A booking for tonight is already inside that window, so the first night is not refundable. We would rather tell you now than surprise you later.',
+                a: 'Our cancellation policy gives a full refund up to {freeCancellation} before check-in. A booking for tonight is already inside that window, so the first night is not refundable. We would rather tell you now than surprise you later.',
             },
             {
                 q: 'What time is check-in?',
-                a: 'Check-in is from 4 pm and check-out is at 11 am. Call Nora if you are arriving late or need something different.',
+                a: 'Check-in is from {checkin} and check-out is by {checkout}. Call Nora if you are arriving late or need something different.',
             },
         ],
         ctaHeading: 'Get off the road',
@@ -102,6 +114,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'ski-resorts-near-alta-ca',
+        freeNightsDeal: true,
         updated: '2026-12-10',
         label: 'Ski group lodging',
         metaTitle: 'Ski Group Lodging Near Donner Summit, Sleeps 14 | Whistle Inn',
@@ -178,13 +191,13 @@ export const GUIDES: Guide[] = [
     {
         slug: 'train-watching',
         updated: '2026-12-09',
-        label: 'Trackside train watching',
+        label: 'Great train watching',
         metaTitle: 'Trackside Lodging on Donner Pass | Train Watching in Alta, CA',
         metaDescription:
             'Watch Union Pacific freight and Amtrak’s California Zephyr on the Donner Pass main line from a trackside Victorian inn in Alta, CA. Book a room or the whole house.',
         heading: 'Trackside on the Donner Pass main line',
         intro:
-            'The Whistle Inn sits beside Union Pacific’s Roseville Subdivision in Alta, California: the line over Donner Pass that began as the first transcontinental railroad. Trains work the grade day and night. You watch them from the house and the yard, then walk back inside to a hot shower and a real bed.',
+            'The Whistle Inn has great views of Union Pacific’s Roseville Subdivision in Alta, California: the line over Donner Pass that began as the first transcontinental railroad. Trains work the grade day and night. You watch them from the house and the yard, then walk back inside to a hot shower and a real bed.',
         image: '/balcony.webp',
         imageAlt: 'View from the balcony at The Whistle Inn',
         sections: [
@@ -233,7 +246,7 @@ export const GUIDES: Guide[] = [
         faqs: [
             {
                 q: 'Can I watch trains without leaving the property?',
-                a: 'Yes. The inn sits right beside the line, and you can watch trains from the house and the yard.',
+                a: 'Yes. The inn has great train views, from both the house and the yard.',
             },
             {
                 q: 'How many trains go by?',
@@ -259,14 +272,14 @@ export const GUIDES: Guide[] = [
         slug: 'train-trip-for-kids',
         updated: '2026-12-09',
         label: 'Train trip for kids',
-        metaTitle: 'A Train Lover’s Trip for Kids | Trackside Stay in Alta, CA',
+        metaTitle: 'A Train Lover’s Trip for Kids | Great Train Views in Alta, CA',
         metaDescription:
-            'Have a child who loves trains? Stay beside the Donner Pass main line in Alta, CA and watch real freight trains roll past. Rooms or a whole house for the family.',
+            'Have a child who loves trains? Stay in Alta, CA with great views of real freight trains on the Donner Pass main line. Rooms or a whole house for the family.',
         heading: 'For the kid who can’t stop talking about trains',
         intro:
-            'If your child lines up toy trains on the kitchen floor and knows a tank car from a boxcar, bring them somewhere the trains are real. The Whistle Inn sits beside the main line over Donner Pass in Alta, California, and big freight trains rumble past day and night.',
+            'If your child lines up toy trains on the kitchen floor and knows a tank car from a boxcar, bring them somewhere the trains are real. The Whistle Inn in Alta, California has great views of the main line over Donner Pass, and big freight trains rumble past day and night.',
         image: '/Exterior.webp',
-        imageAlt: 'The Whistle Inn, a Victorian farmhouse beside the railroad in Alta, California',
+        imageAlt: 'The Whistle Inn, a Victorian farmhouse with train views in Alta, California',
         sections: [
             {
                 heading: 'Real trains, right outside',
@@ -300,7 +313,7 @@ export const GUIDES: Guide[] = [
         faqs: [
             {
                 q: 'Can kids see trains from the inn?',
-                a: 'Yes. The inn is right beside the main line, and you can watch trains from the house and the yard.',
+                a: 'Yes. The inn has great train views, from both the house and the yard.',
             },
             {
                 q: 'Are the trains loud at night?',
@@ -312,7 +325,8 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'events',
-        updated: '2026-12-10',
+        bar: 'house',
+        updated: '2026-12-12',
         label: 'Parties & events',
         metaTitle: 'Private Party House with Saltwater Pool, Sleeps 14 | Alta, CA',
         metaDescription:
@@ -328,7 +342,7 @@ export const GUIDES: Guide[] = [
                 paragraphs: [],
                 bullets: [
                     'Fenced private backyard',
-                    'Saltwater pool, with heating available',
+                    'Saltwater pool, with heating available for an extra charge',
                     'Outdoor bar',
                     'Outdoor shower and restroom, so swimmers never track through the house',
                     'The whole house: five bedrooms, four and a half baths, sleeps up to 14',
@@ -344,7 +358,7 @@ export const GUIDES: Guide[] = [
             {
                 heading: 'Plan it with Nora first',
                 paragraphs: [
-                    'Every party or event needs Nora’s written OK before you book, so call her first and talk through your plans and guest count. Quiet hours are 10 pm to 10 am, as set out in the house rules. It keeps the neighbors happy and the house available for the next celebration.',
+                    'Every party or event needs Nora’s written OK before you book, so call her first and talk through your plans and guest count. Quiet hours are {quietHours}. It keeps the neighbors happy and the house available for the next celebration.',
                 ],
             },
         ],
@@ -359,11 +373,11 @@ export const GUIDES: Guide[] = [
             },
             {
                 q: 'Is the pool heated?',
-                a: 'Heating is available. Ask Nora about it when you book.',
+                a: 'It can be. Heating is by request and costs extra, so ask Nora about it when you book.',
             },
             {
                 q: 'How late can the party go?',
-                a: 'Quiet hours are 10 pm to 10 am.',
+                a: 'Quiet hours are {quietHours}.',
             },
         ],
         ctaHeading: 'Start planning',
@@ -428,7 +442,9 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'large-group-lodging',
-        updated: '2026-12-10',
+        freeNightsDeal: true,
+        bar: 'house',
+        updated: '2026-12-12',
         label: 'Whole house for groups',
         metaTitle: 'Large Group Lodging Sleeps 14 | The Whistle Inn, Alta CA',
         metaDescription:
@@ -454,7 +470,7 @@ export const GUIDES: Guide[] = [
             {
                 heading: 'Space to be together',
                 paragraphs: [
-                    'Cook big meals in the full kitchen and sit everyone down at the dining table. Outside, the fenced private backyard has a saltwater pool (heating available), an outdoor bar, and an outdoor shower and restroom.',
+                    'Cook big meals in the full kitchen and sit everyone down at the dining table. Outside, the fenced private backyard has a saltwater pool (heating available for an extra charge), an outdoor bar, and an outdoor shower and restroom.',
                 ],
             },
             {
@@ -462,7 +478,7 @@ export const GUIDES: Guide[] = [
                 bullets: [
                     'Family reunions and holiday gatherings',
                     'Ski and snowboard crews heading up I-80 to Donner Summit',
-                    'Railroad clubs and railfan trips, with the Donner Pass main line right beside the house',
+                    'Railroad clubs and railfan trips, with great views of the Donner Pass main line',
                     'Birthday weekends and milestone celebrations',
                     'Friends’ getaways and small retreats',
                 ],
@@ -480,7 +496,7 @@ export const GUIDES: Guide[] = [
             },
             {
                 q: 'Can we have a party?',
-                a: 'Parties and events need Nora’s written OK first, and quiet hours are 10 pm to 10 am. Call her to talk through your plans.',
+                a: 'Parties and events need Nora’s written OK first, and quiet hours are {quietHours}. Call her to talk through your plans.',
             },
         ],
         ctaHeading: 'Book the whole house',
@@ -488,7 +504,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'lodging-near-dutch-flat-colfax',
-        updated: '2026-12-10',
+        updated: '2026-12-12',
         label: 'Near Dutch Flat, Gold Run & Colfax',
         metaTitle: 'Lodging Near Dutch Flat, Gold Run & Colfax, CA | The Whistle Inn',
         metaDescription:
@@ -517,7 +533,7 @@ export const GUIDES: Guide[] = [
                     'Single rooms or the whole house (sleeps 14)',
                     'Saltwater pool, outdoor bar and fenced backyard',
                     'Full kitchen and Wifi',
-                    'Check-in 3 pm, check-out 11 am',
+                    'Check-in {checkin}, check-out {checkout}',
                 ],
                 paragraphs: [],
             },
@@ -586,6 +602,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'holiday-stays',
+        bar: 'house',
         updated: '2026-12-10',
         label: 'Holiday stays',
         metaTitle: 'Christmas & New Year Group Stays, Sleeps 14 | The Whistle Inn',
@@ -636,7 +653,7 @@ export const GUIDES: Guide[] = [
     },
     {
         slug: 'summer-pool-weekends',
-        updated: '2026-12-10',
+        updated: '2026-12-12',
         label: 'Summer pool weekends',
         metaTitle: 'Summer Pool Weekend Rental in Alta, CA | The Whistle Inn',
         metaDescription:
@@ -651,7 +668,7 @@ export const GUIDES: Guide[] = [
                 heading: 'The backyard',
                 paragraphs: [],
                 bullets: [
-                    'Saltwater pool, with heating available',
+                    'Saltwater pool, with heating available for an extra charge',
                     'Outdoor bar for drinks by the water',
                     'Fenced private backyard and garden',
                     'Outdoor shower and restroom, so swimmers stay outside',
@@ -667,7 +684,7 @@ export const GUIDES: Guide[] = [
             {
                 heading: 'Good to know',
                 paragraphs: [
-                    'There is no lifeguard, and children must be supervised at all times. Parties and events need Nora’s written OK first, and quiet hours are 10 pm to 10 am. Ask Nora about pool heating when you book.',
+                    'There is no lifeguard, and children must be supervised at all times. Parties and events need Nora’s written OK first, and quiet hours are {quietHours}. Pool heating is by request and costs extra, so ask Nora when you book.',
                 ],
             },
         ],
@@ -678,7 +695,7 @@ export const GUIDES: Guide[] = [
             },
             {
                 q: 'Is the pool heated?',
-                a: 'Heating is available. Ask Nora about it when you book.',
+                a: 'It can be. Heating is by request and costs extra, so ask Nora about it when you book.',
             },
             {
                 q: 'Is there a lifeguard?',
@@ -733,7 +750,7 @@ export const GUIDES: Guide[] = [
         faqs: [
             {
                 q: 'What is closest to the inn?',
-                a: 'The trains, right beside the house. After that, Dutch Flat’s historic Main Street next door.',
+                a: 'The trains, with great views from the house and yard. After that, Dutch Flat’s historic Main Street next door.',
             },
             {
                 q: 'Who can give us local tips?',

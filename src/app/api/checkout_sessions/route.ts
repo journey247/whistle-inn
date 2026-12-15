@@ -5,6 +5,7 @@ import Stripe from 'stripe';
 import { prisma } from '@/lib/prisma';
 import { calculateQuote, QuoteError } from '@/lib/pricing-server';
 import { publicOrigin, isSerializationFailure } from '@/lib/request-helpers';
+import { freeNightsLabel } from '@/lib/free-nights';
 import { notifyAdminOfBooking, NotificationType } from '@/lib/notifications';
 import { getBookableRoomBySlug } from '@/lib/property';
 import { conflictingBookingWhere, conflictingExternalWhere } from '@/lib/availability';
@@ -18,6 +19,7 @@ import { attributionFromCookieHeader, adFeeFor } from '@/lib/attribution';
 import { cardOnFileParams, CARD_ON_FILE_NOTICE } from '@/lib/damage-charge';
 import { checkRulesAgreement } from '@/lib/house-rules';
 import { CHECKOUT_HOLD_MS, checkoutPageExpiresAt } from '@/lib/checkout-hold';
+import { releaseOwnHold, rememberHold } from '@/lib/own-checkout-hold';
 import { isMissingTermsUrlError, termsConsentParams } from '@/lib/checkout-terms';
 import { formatStayDate, parseStayDate, toStayDayUTC } from '@/lib/stay-dates';
 
@@ -134,7 +136,7 @@ export async function POST(request: Request) {
             throw quoteErr;
         }
 
-        const { nights, accommodationTotal, cleaningFee, poolHeatDays, poolHeatFee, total, discountAmount, couponId, tax } = quote;
+        const { nights, accommodationTotal, cleaningFee, poolHeatDays, poolHeatFee, total, discountAmount, freeNights, couponId, tax } = quote;
 
         // Where the guest came from — set by AttributionCapture on an ad click.
         const attribution = attributionFromCookieHeader(request.headers.get('cookie'));
@@ -176,6 +178,10 @@ export async function POST(request: Request) {
         // Pull Airbnb's calendar fresh before selling dates, so a booking made
         // there minutes ago is caught below (the regular sync can be stale).
         if (!isRequestOnly) await refreshFeedsNow();
+
+        // A guest trying again after leaving Stripe's page must not be blocked
+        // by the hold from their own first try.
+        await releaseOwnHold(request);
 
         // --- Atomic conflict check + booking creation ---
         // Use a serializable transaction so the read + write cannot be interleaved
@@ -260,13 +266,8 @@ export async function POST(request: Request) {
             });
         }
 
-        // Send admin notification for new booking (outside transaction — non-critical)
-        try {
-            await notifyAdminOfBooking(NotificationType.BOOKING_CREATED, booking);
-        } catch (notificationError) {
-            console.error(`Failed to send new booking notification for booking ${booking.id}:`, notificationError);
-            // Continue — don't fail checkout because notification failed
-        }
+        // The owner is not told yet: the guest has only opened the payment page.
+        // The Stripe webhook alerts her once the booking is paid.
 
         // Create Stripe Checkout Session
         let session: any;
@@ -305,7 +306,9 @@ export async function POST(request: Request) {
             try {
                 // Calculate line items handling discounts
                 const finalAccommodationPrice = Math.max(0, accommodationTotal - discountAmount);
-                const accommodationDescription = discountAmount > 0
+                const accommodationDescription = freeNights > 0
+                    ? `${nights} nights stay (${freeNightsLabel(freeNights)}: -$${discountAmount})`
+                    : discountAmount > 0
                     ? `${nights} nights stay (Discount applied: -$${discountAmount})`
                     : `${nights} nights stay`;
 
@@ -447,11 +450,13 @@ export async function POST(request: Request) {
             data: { stripeSessionId: session.id, stripeAccountId: chargeAccountId, platformFee }
         });
 
-        return NextResponse.json({
+        const response = NextResponse.json({
             sessionId: session.id,
             bookingId: booking.id,
             url: session.url
         });
+        rememberHold(response, session.id);
+        return response;
     } catch (err: any) {
         if (err.code === 'CONFLICT') {
             return NextResponse.json({ error: 'These dates are already booked' }, { status: 409 });

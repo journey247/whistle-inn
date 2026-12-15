@@ -4,6 +4,7 @@
  * A blank, negative or non-numeric price would otherwise reach the quote as
  * NaN and break checkout, so values are checked when saved and again when read.
  */
+import { FREE_NIGHTS_KEYS, parseBlackouts } from './free-nights';
 
 type NumberRule = { label: string; min: number; integer?: boolean };
 
@@ -27,8 +28,11 @@ function check(raw: unknown, rule: NumberRule): number | null {
     return n;
 }
 
-/** Why `value` cannot be saved under `key`, or null when it is fine (or not a numeric setting). */
+/** Why `value` cannot be saved under `key`, or null when it is fine (or not a checked setting). */
 export function settingValueError(key: string, value: unknown): string | null {
+    if (key === FREE_NIGHTS_KEYS.blackouts && parseBlackouts(value) === null) {
+        return 'Check the dates with no deal: each needs a first and a last night, in that order.';
+    }
     const rule = RULES[key];
     if (!rule) return null;
     if (check(value, rule) !== null) return null;

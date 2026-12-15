@@ -1,22 +1,23 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
 import { getAdminToken } from "@/lib/adminToken";
-import { DollarSign, Tag, Globe, Plus, Trash2, Save, RefreshCw, Check, FileText, Link2, Loader2, Clock, MessageSquare, Mail, Inbox, Shield, BedDouble, Home } from "lucide-react";
+import { DollarSign, Tag, Globe, Plus, Trash2, Save, RefreshCw, Check, FileText, Link2, Loader2, Clock, BellRing, Mail, Inbox, Shield, BedDouble, Home } from "lucide-react";
 import { WebsiteEditor } from "./WebsiteEditor";
-import { SmsPanel } from "./SmsPanel";
+import { PhoneAlertsPanel } from "./PhoneAlertsPanel";
 import { UserManagement } from "./UserManagement";
 import { EmailPanel } from "./EmailPanel";
 import { EmailLogsPanel } from "./EmailLogsPanel";
 import { TaxSettingsCard } from "./TaxSettings";
 import { ADD_ON_SETTING_KEYS, DEFAULT_POOL_HEAT_SETTINGS } from "@/lib/add-ons";
 import { StripeConnectCard } from "./StripeConnectCard";
+import { FreeNightsCard } from "./FreeNightsCard";
 import { GuestFollowupsCard } from "./GuestFollowupsCard";
 import { SecurityPanel } from "./SecurityPanel";
 import { PropertySetup } from "./PropertySetup";
 import { settingValueError } from "@/lib/setting-values";
 
 type AddToast = (msg: string, type?: "success" | "error" | "info") => void;
-export type SettingsTab = "property" | "pricing" | "rooms" | "coupons" | "content" | "channels" | "sms" | "email" | "emaillog" | "users" | "security";
+export type SettingsTab = "property" | "pricing" | "rooms" | "coupons" | "content" | "channels" | "alerts" | "email" | "emaillog" | "users" | "security";
 
 type SpecialRate = {
     id: string;
@@ -207,6 +208,8 @@ function PricingTab({ addToast }: { addToast: AddToast }) {
                     {saving ? <><RefreshCw className="w-3.5 h-3.5 animate-spin" /> Saving…</> : <><Save className="w-3.5 h-3.5" /> Save Base Rates</>}
                 </button>
             </div>
+
+            <FreeNightsCard addToast={addToast} />
 
             {/* Pool heating add-on */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-4">
@@ -1035,7 +1038,7 @@ export function SettingsView({ addToast, initialTab = "pricing" }: { addToast: A
         { id: "coupons",  label: "Coupons",   Icon: Tag },
         { id: "channels", label: "Channels",  Icon: Link2 },
         { id: "content",  label: "Website",   Icon: Globe },
-        { id: "sms",      label: "SMS",       Icon: MessageSquare },
+        { id: "alerts",   label: "Phone alerts", Icon: BellRing },
         { id: "email",    label: "Email",     Icon: Mail },
         { id: "emaillog", label: "Email log", Icon: Inbox },
         { id: "users",    label: "Users",     Icon: Shield },
@@ -1064,7 +1067,7 @@ export function SettingsView({ addToast, initialTab = "pricing" }: { addToast: A
             {tab === "coupons"  && <CouponsTab  addToast={addToast} />}
             {tab === "channels" && <ChannelsTab addToast={addToast} />}
             {tab === "content"  && <WebsiteEditor addToast={addToast} />}
-            {tab === "sms"      && <SmsPanel addToast={addToast} />}
+            {tab === "alerts"   && <PhoneAlertsPanel addToast={addToast} />}
             {tab === "email"    && <EmailPanel />}
             {tab === "emaillog" && <EmailLogsPanel />}
             {tab === "users"    && <UserManagement />}

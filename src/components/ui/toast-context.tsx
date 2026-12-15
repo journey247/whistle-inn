@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useRef, useState, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useRef, useState, ReactNode } from 'react';
 
 type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -22,15 +22,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     const [toasts, setToasts] = useState<Toast[]>([]);
     const nextId = useRef(0);
 
-    const addToast = (message: string, type: ToastType = 'info') => {
+    const removeToast = useCallback((id: string) => {
+        setToasts(prev => prev.filter(toast => toast.id !== id));
+    }, []);
+
+    // Must stay the same function between renders: the admin panels load their
+    // data in effects that depend on it, so a new one on every toast reloaded
+    // the panel and wiped whatever the owner had typed.
+    const addToast = useCallback((message: string, type: ToastType = 'info') => {
         const id = String(++nextId.current);
         setToasts(prev => [...prev, { id, message, type }]);
         setTimeout(() => removeToast(id), 5000); // Auto remove after 5s
-    };
-
-    const removeToast = (id: string) => {
-        setToasts(prev => prev.filter(toast => toast.id !== id));
-    };
+    }, [removeToast]);
 
     return (
         <ToastContext.Provider value={{ toasts, addToast, removeToast }}>

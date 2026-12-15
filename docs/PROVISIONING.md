@@ -87,8 +87,11 @@ environment, so there's no separate list of owners to keep up to date.
 
 ## Calendar sync every 15 minutes
 
-`.github/workflows/scheduled-sync.yml` calls every site's `/api/cron/ical-sync` every 15
-minutes, using the list in the repository's `SYNC_TARGETS` secret. After provisioning an
+The `crons` entry in `vercel.json` runs each site's own `/api/cron/ical-sync` every 15
+minutes. This needs the Vercel **Pro** plan: on Hobby, the deployment is rejected.
+
+`.github/workflows/scheduled-sync.yml` is a backup that calls every site too, but GitHub
+skips most of its scheduled runs. It uses the list in the repository's `SYNC_TARGETS` secret. After provisioning an
 owner (or changing a site's `CRON_SECRET`), refresh it:
 
 ```bash

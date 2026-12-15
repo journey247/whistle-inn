@@ -24,10 +24,13 @@
  *    they are kept.
  *  • "1 night" is the stay's average nightly rent (after any discount), since
  *    weekday and weekend nights are priced differently.
+ *  • Deadlines fall at the property's check-in time, in the property's time
+ *    zone, counted in calendar days ("Dec 19, 3:00 PM" for a Dec 20 arrival).
  *  • Tax follows the rent: the guest gets back the tax on whatever rent is
  *    refunded, and the host still remits tax on the rent kept.
  */
 
+import { formatStayDate, propertyInstant } from '@/lib/stay-dates';
 import type { CancellationPolicy as Policy, CancellationTier } from '@/lib/property-schema';
 
 /** 'half' is the partial tier, whatever its share — the name is kept for stored data. */
@@ -41,6 +44,12 @@ export interface RefundResult {
   reason: string;
   /** Days until check-in (may be negative if already checked in) */
   daysUntilCheckIn: number;
+}
+
+/** When the stay starts: the stored stay day plus the property's check-in time ("15:00"). */
+export interface CheckIn {
+  day: Date;
+  time: string;
 }
 
 /** What the guest paid, split the way the policy needs it. All in dollars. */
@@ -61,7 +70,7 @@ interface TierRules {
   /** Free cancellation until this many days before check-in. */
   fullRefundDays: number;
   /** Before check-in, after the free window. */
-  late: (daysUntilCheckIn: number) => { keepNights: 'one' | 'oneAndHalf' | 'half' | 'all' };
+  late: (sevenDaysOut: boolean) => { keepNights: 'one' | 'oneAndHalf' | 'half' | 'all' };
   /** One line for the owner's picker. */
   ownerHint: string;
   /** How it compares with Airbnb, for guests. */
@@ -96,14 +105,14 @@ export const TIERS: Record<CancellationTier, TierRules> = {
   limited: {
     label: 'Limited',
     fullRefundDays: 14,
-    late: (d) => ({ keepNights: d >= 7 ? 'half' : 'all' }),
+    late: (sevenDaysOut) => ({ keepNights: sevenDaysOut ? 'half' : 'all' }),
     ownerHint: 'Full refund until 14 days before check-in. 50% of nights back from 7 to 14 days. No refund of nights under 7 days.',
     airbnbNote: 'the same terms as Airbnb’s Limited policy',
   },
   firm: {
     label: 'Firm',
     fullRefundDays: 30,
-    late: (d) => ({ keepNights: d >= 7 ? 'half' : 'all' }),
+    late: (sevenDaysOut) => ({ keepNights: sevenDaysOut ? 'half' : 'all' }),
     ownerHint: 'Full refund until 30 days before check-in. 50% of nights back from 7 to 30 days. No refund of nights under 7 days.',
     airbnbNote: 'the same terms as Airbnb’s Firm policy',
   },
@@ -120,40 +129,48 @@ function days(n: number): string {
   return `${n} days`;
 }
 
-/** Nights the guest has used: tonight counts as soon as check-in day starts. */
-function nightsUsed(checkIn: Date, now: Date, nights: number): number {
-  const elapsed = (now.getTime() - checkIn.getTime()) / MS_PER_DAY;
-  if (elapsed <= 0) return 0;
-  return Math.min(nights, Math.ceil(elapsed));
+/** The stay day `n` days before check-in (negative: after). */
+const dayBefore = (checkIn: CheckIn, n: number) => new Date(checkIn.day.getTime() - n * MS_PER_DAY);
+
+/** Check-in time, `n` calendar days before check-in, at the property. */
+const deadline = (checkIn: CheckIn, n: number) => propertyInstant(dayBefore(checkIn, n), checkIn.time);
+
+/** Nights the guest has used: each night counts from check-in time on its day. */
+function nightsUsed(checkIn: CheckIn, now: Date, nights: number): number {
+  let used = 0;
+  while (used < nights && now > deadline(checkIn, -used)) used++;
+  return used;
 }
 
 /**
  * Refund the guest is owed under the property's policy.
  *
  * @param paid              What the guest paid, broken down
- * @param checkInDate       Booking check-in date
+ * @param checkIn           Booking check-in day and the property's check-in time
  * @param bookingCreatedAt  When the booking was made (for the 24-hour grace period)
  * @param now               Current time — injectable for testing
  * @param policy            The property's chosen tier
  */
 export function calculateRefund(
   paid: PaidBreakdown,
-  checkInDate: Date,
+  checkIn: CheckIn,
   bookingCreatedAt: Date,
   now: Date,
   policy: Policy,
 ): RefundResult {
   const rules = TIERS[policy.tier];
-  const daysUntilCheckIn = (checkInDate.getTime() - now.getTime()) / MS_PER_DAY;
+  const daysUntilCheckIn = (deadline(checkIn, 0).getTime() - now.getTime()) / MS_PER_DAY;
   const hoursSinceBooking = (now.getTime() - bookingCreatedAt.getTime()) / (60 * 60 * 1000);
+  /** Still at least `n` days before check-in? */
+  const by = (n: number) => now <= deadline(checkIn, n);
   const total = cents(paid.total);
 
   const full = (reason: string): RefundResult => ({ tier: 'full', refundAmount: total, reason, daysUntilCheckIn });
 
-  if (hoursSinceBooking <= GRACE_HOURS && daysUntilCheckIn >= GRACE_MIN_DAYS) {
+  if (hoursSinceBooking <= GRACE_HOURS && by(GRACE_MIN_DAYS)) {
     return full(`Cancelled within ${GRACE_HOURS} hours of booking — full refund.`);
   }
-  if (daysUntilCheckIn >= rules.fullRefundDays) {
+  if (by(rules.fullRefundDays)) {
     return full(`Cancelled at least ${days(rules.fullRefundDays)} before check-in — full refund.`);
   }
 
@@ -163,13 +180,13 @@ export function calculateRefund(
   const extras = Math.max(0, paid.cleaningFee) + Math.max(0, paid.poolHeatFee);
   const rent = Math.max(0, total - tax - extras);
   const perNight = rent / nights;
-  const checkedIn = daysUntilCheckIn <= 0;
+  const checkedIn = now >= deadline(checkIn, 0);
 
   // ── Nights kept by the host ────────────────────────────────────────────
-  const used = checkedIn ? nightsUsed(checkInDate, now, nights) : 0;
+  const used = checkedIn ? nightsUsed(checkIn, now, nights) : 0;
   const unspent = nights - used;
   let keptNights: number;
-  switch (rules.late(daysUntilCheckIn).keepNights) {
+  switch (rules.late(by(7)).keepNights) {
     case 'one':
       keptNights = used + Math.min(1, unspent);
       break;
@@ -203,10 +220,10 @@ export function calculateRefund(
   const refundAmount = Math.max(0, Math.min(total, cents(total - keptRent - keptExtras - keptTax)));
   const tier: RefundTier = refundAmount <= 0 ? 'none' : refundAmount >= total ? 'full' : 'half';
 
-  return { tier, refundAmount, reason: lateReason(policy.tier, checkedIn, daysUntilCheckIn), daysUntilCheckIn };
+  return { tier, refundAmount, reason: lateReason(policy.tier, checkedIn, by(7)), daysUntilCheckIn };
 }
 
-function lateReason(tier: CancellationTier, checkedIn: boolean, daysUntilCheckIn: number): string {
+function lateReason(tier: CancellationTier, checkedIn: boolean, sevenDaysOut: boolean): string {
   const rules = TIERS[tier];
   const name = `${rules.label} policy`;
   if (checkedIn) {
@@ -223,7 +240,7 @@ function lateReason(tier: CancellationTier, checkedIn: boolean, daysUntilCheckIn
     case 'moderate':
       return `${within} — the first night and 50% of the other nights are not refunded; cleaning fee and tax on refunded nights are (${name}).`;
     default:
-      return daysUntilCheckIn >= 7
+      return sevenDaysOut
         ? `${within} — 50% of the nightly rate is refunded, plus the cleaning fee (${name}).`
         : `Cancelled less than 7 days before check-in — nights are not refunded; the cleaning fee is (${name}).`;
   }
@@ -231,88 +248,83 @@ function lateReason(tier: CancellationTier, checkedIn: boolean, daysUntilCheckIn
 
 /** One timeline step, Airbnb style. */
 export interface PolicyStep {
-  /** e.g. "Before Dec 10" or "5+ days before check-in" */
+  /** e.g. "Before Dec 10, 3:00 PM" or "5+ days before check-in" */
   when: string;
   /** e.g. "Full refund" */
   title: string;
   detail: string;
 }
 
-/** Short date like "Dec 10", in the listing's calendar (dates are stored as UTC days). */
-function shortDate(d: Date): string {
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+/** "Dec 19, 3:00 PM": check-in time, `n` days before check-in, on the property's clock. */
+function deadlineLabel(checkIn: CheckIn, n: number): string {
+  const [h, m] = checkIn.time.split(':').map(Number);
+  const time = `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+  return `${formatStayDate(dayBefore(checkIn, n), 'short')}, ${time}`;
 }
 
 /**
- * The policy as a timeline. With a check-in date the steps carry real dates
- * ("Before Dec 10"), as on Airbnb's checkout page; without one they say
- * "5+ days before check-in". Steps whose window has already closed by `now`
- * are left out, and the step in force today reads "Until Dec 10" rather than
- * a "From" date in the past.
+ * The policy as a timeline. With a check-in date each step says when it ends
+ * ("Before Dec 19, 3:00 PM"), as on Airbnb's checkout page, and steps that have
+ * already ended by `now` are left out. Without one the steps speak in days
+ * ("5+ days before check-in").
  */
-export function policyTimeline(policy: Policy, checkIn?: Date, now: Date = new Date()): PolicyStep[] {
-  const r = TIERS[policy.tier];
-  const at = (n: number) => (checkIn ? new Date(checkIn.getTime() - n * MS_PER_DAY) : undefined);
-  const before = (n: number) =>
-    checkIn ? `Before ${shortDate(at(n)!)}` : n <= 2 ? `${n * 24}+ hours before check-in` : `${n}+ days before check-in`;
-  const after = (n: number) =>
-    checkIn ? `From ${shortDate(at(n)!)}` : `Less than ${days(n)} before check-in`;
+export function policyTimeline(policy: Policy, checkIn?: CheckIn, now: Date = new Date()): PolicyStep[] {
+  const full = TIERS[policy.tier].fullRefundDays;
+  const strict = policy.tier === 'limited' || policy.tier === 'firm';
 
-  // Each step with the day it starts (undefined = already open at booking).
-  const steps: (PolicyStep & { starts?: Date })[] = [
-    { when: before(r.fullRefundDays), title: 'Full refund', detail: 'Get back everything you paid.' },
+  // Each step with the days before check-in at which it ends.
+  const steps: { ends: number; undated: string; title: string; detail: string }[] = [
+    {
+      ends: full,
+      undated: full <= 2 ? `${full * 24}+ hours before check-in` : `${full}+ days before check-in`,
+      title: 'Full refund',
+      detail: 'Get back 100% of what you paid.',
+    },
   ];
-  switch (policy.tier) {
-    case 'flexible':
-    case 'flexible48':
-      steps.push({ when: after(r.fullRefundDays), starts: at(r.fullRefundDays), title: 'Partial refund', detail: 'Get back everything except the first night.' });
-      break;
-    case 'moderate':
-      steps.push({
-        when: after(5),
-        starts: at(5),
-        title: 'Partial refund',
-        detail: 'Get back 50% of every night after the first one, plus the cleaning fee and tax on refunded nights.',
-      });
-      break;
-    case 'limited':
-    case 'firm':
-      steps.push(
-        { when: after(r.fullRefundDays), starts: at(r.fullRefundDays), title: 'Partial refund', detail: 'Get back 50% of the nightly rate, plus the cleaning fee.' },
-        { when: after(7), starts: at(7), title: 'No refund of nights', detail: 'The cleaning fee is still refunded if you cancel before check-in.' },
-      );
-      break;
+  const late = `Less than ${days(full)} before check-in`;
+  if (strict) {
+    steps.push(
+      { ends: 7, undated: late, title: 'Partial refund', detail: 'Get back 50% of the nightly rate, plus the cleaning fee.' },
+      { ends: 0, undated: 'Less than 7 days before check-in', title: 'No refund of nights', detail: 'The cleaning fee is still refunded if you cancel before check-in.' },
+    );
+  } else {
+    steps.push({
+      ends: 0,
+      undated: late,
+      title: 'Partial refund',
+      detail: policy.tier === 'moderate'
+        ? 'Get back 50% of every night after the first one, plus the cleaning fee and tax on refunded nights.'
+        : 'Get back everything except the first night and its tax.',
+    });
   }
-  if (!checkIn) return steps.map(({ when, title, detail }) => ({ when, title, detail }));
+  if (!checkIn) return steps.map(({ undated, title, detail }) => ({ when: undated, title, detail }));
 
-  // Drop every step that a later, already-started step has replaced.
-  let current = 0;
-  steps.forEach((step, i) => { if (step.starts && now >= step.starts) current = i; });
-  return steps.slice(current).map(({ when, title, detail }, i) => {
-    if (i > 0 || current === 0) return { when, title, detail };
-    const next = steps[current + 1]?.starts;
-    return { when: next ? `Until ${shortDate(next)}` : `Until check-in (${shortDate(checkIn)})`, title, detail };
-  });
+  const open = steps.filter(s => now < deadline(checkIn, s.ends));
+  if (open.length > 0) {
+    return open.map(({ ends, title, detail }) => ({ when: `Before ${deadlineLabel(checkIn, ends)}`, title, detail }));
+  }
+  return [{
+    when: 'After check-in',
+    title: strict ? 'No refund' : 'Partial refund',
+    detail: strict
+      ? 'The stay has started, so nothing is refunded.'
+      : policy.tier === 'moderate'
+        ? 'Nights stayed, 1 more night, half of the remaining nights and the cleaning fee are not refunded.'
+        : 'Nights stayed, 1 more night and the cleaning fee are not refunded.',
+  }];
 }
 
-/** "Free cancellation before Dec 10 · Partial refund before Dec 15" — or without dates. */
-export function policyHeadline(policy: Policy, checkIn?: Date, now: Date = new Date()): string {
-  const r = TIERS[policy.tier];
-  if (!checkIn) {
-    return `Free cancellation until ${days(r.fullRefundDays)} before check-in`;
-  }
-  const freeUntil = new Date(checkIn.getTime() - r.fullRefundDays * MS_PER_DAY);
+/** "Free cancellation before Dec 19, 3:00 PM", or in hours/days when there is no date. */
+export function policyHeadline(policy: Policy, checkIn?: CheckIn, now: Date = new Date()): string {
+  const full = TIERS[policy.tier].fullRefundDays;
+  if (!checkIn) return `Free cancellation until ${days(full)} before check-in`;
+  if (now < deadline(checkIn, full)) return `Free cancellation before ${deadlineLabel(checkIn, full)}`;
   const strict = policy.tier === 'limited' || policy.tier === 'firm';
-  const partialUntil = strict ? new Date(checkIn.getTime() - 7 * MS_PER_DAY) : checkIn;
-  if (now < freeUntil) {
-    return `Free cancellation before ${shortDate(freeUntil)} · Partial refund before ${shortDate(partialUntil)}`;
+  const partialEnds = strict ? 7 : 0;
+  if (!strict || now < deadline(checkIn, partialEnds)) {
+    return `Partial refund if cancelled before ${deadlineLabel(checkIn, partialEnds)}`;
   }
-  if (now < partialUntil) {
-    return `Partial refund if cancelled before ${shortDate(partialUntil)}`;
-  }
-  return strict
-    ? 'Nights are non-refundable · Cleaning fee refunded if cancelled before check-in'
-    : `Partial refund if cancelled before ${shortDate(checkIn)}`;
+  return 'Nights are non-refundable · Cleaning fee refunded if cancelled before check-in';
 }
 
 /** The grace-period line every tier carries. */
@@ -336,6 +348,11 @@ export function policySentence(p: Policy): string {
   return `${r.label} cancellation policy: full refund if cancelled at least ${days(r.fullRefundDays)} before check-in. ${rest} ${GRACE_SENTENCE}`;
 }
 
+/** How long before check-in cancelling is free: "24 hours", "5 days". */
+export function freeCancellationWindow(policy: Policy): string {
+  return days(TIERS[policy.tier].fullRefundDays);
+}
+
 /** Number of nights between two stay dates. */
 export function nightsBetween(start: Date, end: Date): number {
   return Math.max(1, Math.round((end.getTime() - start.getTime()) / MS_PER_DAY));
@@ -345,14 +362,14 @@ export function nightsBetween(start: Date, end: Date): number {
  * The policy block for confirmation emails, with real dates. No guest input,
  * so nothing to escape; siteUrl comes from the code config.
  */
-export function policyEmailBlock(policy: Policy, checkIn: Date, siteUrl: string, now: Date = new Date()): string {
+export function policyEmailBlock(policy: Policy, checkIn: CheckIn, siteUrl: string, now: Date = new Date()): string {
   const rows = policyTimeline(policy, checkIn, now)
     .map(s => `<li style="margin:0 0 6px 0;"><strong>${s.when}:</strong> ${s.title}. ${s.detail}</li>`)
     .join('');
   return `<div style="max-width:600px;margin:0 auto;padding:20px 30px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#334155;font-size:14px;line-height:1.5;">` +
     `<h3 style="margin:0 0 8px 0;font-size:16px;color:#1e293b;">Cancellation policy (${TIERS[policy.tier].label})</h3>` +
     `<ul style="margin:0 0 8px 0;padding-left:20px;">${rows}</ul>` +
-    `<p style="margin:0 0 8px 0;">${GRACE_SENTENCE}</p>` +
+    `<p style="margin:0 0 8px 0;">${GRACE_SENTENCE} Times are local to the property.</p>` +
     `<p style="margin:0;"><a href="${siteUrl}/cancellation-policy" style="color:#b8860b;">Read the full cancellation policy</a></p>` +
     `</div>`;
 }

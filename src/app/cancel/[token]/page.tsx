@@ -238,7 +238,7 @@ export default function CancelBookingPage() {
 
           {showPolicy && (
             <div className="mt-4 space-y-2">
-              <CancellationTimeline policy={property.cancellation} checkIn={new Date(booking!.startDate)} />
+              <CancellationTimeline policy={property.cancellation} checkIn={{ day: new Date(booking!.startDate), time: property.checkinTime }} />
             </div>
           )}
         </div>
