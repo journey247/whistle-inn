@@ -31,8 +31,8 @@ Spelling decided 2026-12-17: **Bonny Nook** (two words), matching the street sig
 ## Tier 2: local and niche (high relevance, manual contact)
 | Site | How | Status |
 |---|---|---|
-| Visit Placer (visitplacer.com) | call (530) 887-2111, ask for lodging listing | todo |
-| Colfax Area Chamber (covers Alta) | ColfaxChamber.com, (530) 346-8888; listing likely needs paid membership (not checked) | todo |
+| Visit Placer (visitplacer.com) | no online form; email info@visitplacer.com or call (530) 887-2111. Draft: visit-placer-email.md. Their B&B page has 3 places, none near Alta. Cost unknown | todo (send email) |
+| Colfax Area Chamber (covers Alta) | NOT free: directory is members only. Membership form (colfaxchamber.com, uploaded 2024-04): $125 for 1-10 employees, term not stated; includes website listing, website/social posts, newsletter ads, ribbon cutting. Pay by check (PO Box 86, Colfax 95713) or in person, 99 Railroad St. (530) 346-8888, colfaxareachamber@gmail.com. No lodging members listed | Nora decides |
 | RailServe lodging directory | 2026-12-17: gone (404; domain is now an industrial rail company) | skipped |
 | RailroadData.com Restaurants & Lodging | submitted 2026-12-17 via Add a Site, category Restaurants_and_Lodging; editors review, email when validated | submitted |
 | Trains.com forum thread "Hotels, B&Bs, Airbnbs next to rail lines" | one honest reply, read forum rules first | todo |
