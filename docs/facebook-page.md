@@ -28,7 +28,7 @@ Victorian inn off I-80 in Alta, CA. Rooms or the whole house (sleeps 14), saltwa
 Website: https://thewhistleinn.com
 Phone: (530) 448-6242
 Email: Nora@thewhistleinn.com
-Address: 33800 Alta Bonnynook Rd, Alta, CA 95701
+Address: 33800 Alta Bonny Nook Rd, Alta, CA 95701
 ```
 
 **Username** (try in this order; take the first that's free)

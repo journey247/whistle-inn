@@ -1,0 +1,45 @@
+# Free listings tracker: The Whistle Inn
+
+Started 2026-12-17. One line per site. Status: todo / submitted / pending verification / live (link) / skipped (why).
+
+## Copy exactly the same everywhere (NAP)
+- Name: The Whistle Inn
+- Address: 33800 Alta Bonny Nook Rd, Alta, CA 95701
+- Phone: (530) 448-6242
+- Web: https://thewhistleinn.com
+- Category: Bed & Breakfast (or Inn). Not "vacation rental".
+- Short description (used on Bing 2026-12-17; says "great train views", not "trackside"):
+  > Victorian inn in Alta, CA, right off I-80 below Donner Summit. Book a room or the whole house (sleeps 14): saltwater pool, outdoor bar, fenced yard, full kitchen and great train views. One-night stays welcome. No breakfast served; the kitchen is yours. Book direct at thewhistleinn.com.
+- Photos: `listing-photos/` (11 JPGs: 5 bedrooms, living, dining, kitchen, balcony, patio, pool).
+
+Spelling decided 2026-12-17: **Bonny Nook** (two words), matching the street sign (user). Not checked against USPS. Google still shows "Bonnynook": fix it there too (google-business-profile.md has the steps).
+
+## Tier 1: map apps and big directories (all free to claim)
+| Site | Who must act | Status |
+|---|---|---|
+| Google Business Profile | done | live |
+| Airbnb | done | live |
+| Apple Business Connect (now business.apple.com) | Plan: user makes own Apple Account, adds inn, invites Nora as Administrator. 2026-12-17: account sign-up failed ("cannot be created at this time") in the app browser; retry on phone browser over cellular | blocked |
+| Bing Places (bingplaces.com) | synced from Google, verified 2026-12-17; "Pending publish", ETA 7-12 days. Address shows Bonny Nook. Description + 11 photos (5 bedrooms, living, dining, kitchen, balcony, patio, pool) added 2026-12-17, confirmed after reload. Check it's live after ~Dec 29 | submitted |
+| Tripadvisor (tripadvisor.com/Owners) | owner account; decline paid "Business Advantage" | todo |
+| Yelp (biz.yelp.com) | owner account + phone verification; decline ads | todo |
+| Facebook Page | Nora's personal account creates it (see facebook-page.md) | todo |
+| Foursquare for Business | account; free status not confirmed | todo |
+| Data Axle free Local Listings (data-axle.com) | account; feeds many smaller directories | todo |
+| Nextdoor business page | account tied to a local address | todo |
+
+## Tier 2: local and niche (high relevance, manual contact)
+| Site | How | Status |
+|---|---|---|
+| Visit Placer (visitplacer.com) | call (530) 887-2111, ask for lodging listing | todo |
+| Colfax Area Chamber (covers Alta) | ColfaxChamber.com, (530) 346-8888; listing likely needs paid membership (not checked) | todo |
+| RailServe lodging directory (railserve.com/Lodging_Restaurants) | contact form/email to operator | todo |
+| RailroadData.com Restaurants & Lodging | contact operator | todo |
+| Trains.com forum thread "Hotels, B&Bs, Airbnbs next to rail lines" | one honest reply, read forum rules first | todo |
+| SouthWest RailCams / PSRHS | see railcam notes; relationship first, not a link drop | todo |
+
+## Skipped on purpose
+- Mass "submit to 100 directories" sites and link farms: low-quality links, spam risk, no guests.
+- Paid aggregator services (BrightLocal ~$25/aggregator, Yext): not free.
+- Booking.com / Vrbo: free to list but take commission and add double-booking risk; separate decision.
+- Posting the link in random forums, Reddit threads or comment sections: gets banned, looks spammy, hurts the brand.
