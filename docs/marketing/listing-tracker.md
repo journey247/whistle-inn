@@ -22,19 +22,19 @@ Spelling decided 2026-12-17: **Bonny Nook** (two words), matching the street sig
 | Apple Business Connect (now business.apple.com) | Plan: user makes own Apple Account, adds inn, invites Nora as Administrator. 2026-12-17: account sign-up failed ("cannot be created at this time") in the app browser; retry on phone browser over cellular | blocked |
 | Bing Places (bingplaces.com) | synced from Google, verified 2026-12-17; "Pending publish", ETA 7-12 days. Address shows Bonny Nook. Description + 11 photos (5 bedrooms, living, dining, kitchen, balcony, patio, pool) added 2026-12-17, confirmed after reload. Check it's live after ~Dec 29 | submitted |
 | Tripadvisor (tripadvisor.com/Owners) | owner account; decline paid "Business Advantage" | todo |
-| Yelp (biz.yelp.com) | owner account + phone verification; decline ads | todo |
+| Yelp (biz.yelp.com) | done by user 2026-12-17 (not checked here; Yelp blocks automated browsing) | submitted |
 | Facebook Page | Nora's personal account creates it (see facebook-page.md) | todo |
-| Foursquare for Business | account; free status not confirmed | todo |
-| Data Axle free Local Listings (data-axle.com) | account; feeds many smaller directories | todo |
-| Nextdoor business page | account tied to a local address | todo |
+| Foursquare for Business | submitted free 2026-12-17 (place id 6b2445010ba92655a0c04037), Google sign-in, pin placed by user. Claiming = one-time $20 fee: declined for now | submitted |
+| Data Axle free Local Listings (data-axle.com) | 2026-12-17: not in their database (searched phone, name, address); site has no "add new" or sign-up, only claim. Ask them to add it: contentfeedback@data-axle.com or (888) 274-5478, 8:30–5:30 ET | blocked |
+| Nextdoor business page | 2026-12-17: Google sign-in ok; "Create page" refused the address ("We couldn't find that address") even with Google's own suggestion "33800 Alta Bonnynook Rd". Low value; skip unless Nextdoor support adds the address | blocked |
 
 ## Tier 2: local and niche (high relevance, manual contact)
 | Site | How | Status |
 |---|---|---|
 | Visit Placer (visitplacer.com) | call (530) 887-2111, ask for lodging listing | todo |
 | Colfax Area Chamber (covers Alta) | ColfaxChamber.com, (530) 346-8888; listing likely needs paid membership (not checked) | todo |
-| RailServe lodging directory (railserve.com/Lodging_Restaurants) | contact form/email to operator | todo |
-| RailroadData.com Restaurants & Lodging | contact operator | todo |
+| RailServe lodging directory | 2026-12-17: gone (404; domain is now an industrial rail company) | skipped |
+| RailroadData.com Restaurants & Lodging | submitted 2026-12-17 via Add a Site, category Restaurants_and_Lodging; editors review, email when validated | submitted |
 | Trains.com forum thread "Hotels, B&Bs, Airbnbs next to rail lines" | one honest reply, read forum rules first | todo |
 | SouthWest RailCams / PSRHS | see railcam notes; relationship first, not a link drop | todo |
 
