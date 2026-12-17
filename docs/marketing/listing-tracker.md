@@ -12,7 +12,7 @@ Started 2026-12-17. One line per site. Status: todo / submitted / pending verifi
   > Victorian inn in Alta, CA, right off I-80 below Donner Summit. Book a room or the whole house (sleeps 14): saltwater pool, outdoor bar, fenced yard, full kitchen and great train views. One-night stays welcome. No breakfast served; the kitchen is yours. Book direct at thewhistleinn.com.
 - Photos: `listing-photos/` (11 JPGs: 5 bedrooms, living, dining, kitchen, balcony, patio, pool).
 
-Spelling decided 2026-12-17: **Bonny Nook** (two words), matching the street sign (user). Not checked against USPS. Google still shows "Bonnynook": fix it there too (google-business-profile.md has the steps).
+Spelling decided 2026-12-17: **Bonny Nook** (two words), matching the street sign (user). Backed by the county list "Existing, Approved and Rejected Street Names in Roseville and Existing Street Names in Placer County" (roseville.ca.gov), which lists "ALTA BONNY NOOK RD — IN USE" (no "Bonnynook" entry). USPS does not deliver there. Google, Nextdoor and real-estate sites mostly say "Bonnynook"; Nextdoor only accepts Google's spelling. Google still shows "Bonnynook": fix it there too (google-business-profile.md has the steps).
 
 ## Tier 1: map apps and big directories (all free to claim)
 | Site | Who must act | Status |
