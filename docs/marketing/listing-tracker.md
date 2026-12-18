@@ -23,7 +23,7 @@ Spelling decided 2026-12-17: **Bonny Nook** (two words), matching the street sig
 | Bing Places (bingplaces.com) | synced from Google, verified 2026-12-17; "Pending publish", ETA 7-12 days. Address shows Bonny Nook. Description + 11 photos (5 bedrooms, living, dining, kitchen, balcony, patio, pool) added 2026-12-17, confirmed after reload. Check it's live after ~Dec 29 | submitted |
 | Tripadvisor (tripadvisor.com/Owners) | owner account; decline paid "Business Advantage" | todo |
 | Yelp (biz.yelp.com) | done by user 2026-12-17 (not checked here; Yelp blocks automated browsing) | submitted |
-| Facebook Page | Nora's personal account creates it (see facebook-page.md) | todo |
+| Facebook Page | facebook.com/whistleinnalta (Page ID 1390783227461314) | done (exists as of 2026-12-18) |
 | Foursquare for Business | submitted free 2026-12-17 (place id 6b2445010ba92655a0c04037), Google sign-in, pin placed by user. Claiming = one-time $20 fee: declined for now | submitted |
 | Data Axle free Local Listings (data-axle.com) | 2026-12-17: not in their database (searched phone, name, address); site has no "add new" or sign-up, only claim. Ask them to add it: contentfeedback@data-axle.com or (888) 274-5478, 8:30–5:30 ET | blocked |
 | Nextdoor business page | 2026-12-17: Google sign-in ok; "Create page" refused the address ("We couldn't find that address") even with Google's own suggestion "33800 Alta Bonnynook Rd". Low value; skip unless Nextdoor support adds the address | blocked |

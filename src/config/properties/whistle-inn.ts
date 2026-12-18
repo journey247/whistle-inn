@@ -16,7 +16,7 @@ export const whistleInn: PropertyConfig = {
     ogImageAlt: 'The Whistle Inn — Victorian farmhouse exterior in Alta, California',
     propertyType,
     hostName: 'Nora',
-    email: 'Nora@thewhistleinn.com',
+    email: 'solylunallena@live.com',
     fromEmail: 'noreply@thewhistleinn.com',
     phone: '(530) 448-6242',
     phoneE164: '+15304486242',
