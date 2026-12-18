@@ -12,6 +12,7 @@ import { ADD_ON_SETTING_KEYS, DEFAULT_POOL_HEAT_SETTINGS } from "@/lib/add-ons";
 import { StripeConnectCard } from "./StripeConnectCard";
 import { FreeNightsCard } from "./FreeNightsCard";
 import { GuestFollowupsCard } from "./GuestFollowupsCard";
+import { NewsletterCard } from "./NewsletterCard";
 import { SecurityPanel } from "./SecurityPanel";
 import { PropertySetup } from "./PropertySetup";
 import { settingValueError } from "@/lib/setting-values";
@@ -320,6 +321,8 @@ function PricingTab({ addToast }: { addToast: AddToast }) {
             <TaxSettingsCard addToast={addToast} />
 
             <GuestFollowupsCard addToast={addToast} />
+
+            <NewsletterCard addToast={addToast} />
         </div>
     );
 }
