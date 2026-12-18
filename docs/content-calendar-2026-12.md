@@ -19,6 +19,8 @@ Google posts: keep to ~1,500 characters (Google's update limit, unverified), one
 
 \*Train photo by Annette Rogers Purther. Credit her in the caption.
 
+**Scheduled on the Facebook Page 2026-12-18** (10 am PT, as the Page, UTM utm_medium=page): Dec 19 trains (balcony photo, no credit line), Dec 22 I-80, Dec 29 FAQ, Jan 2 things to do, Jan 5 couples. Dec 26 New Year's held until Nora OKs gatherings. Manage in Business Suite → Content → Scheduled.
+
 **Any day I-80 closes:** use the closure template in `facebook-page.md` instead of the scheduled post.
 
 ---
@@ -74,7 +76,7 @@ https://thewhistleinn.com/stay/i-80-road-closure-lodging
 ```
 Ring in 2027 with your people. 🎉
 
-The whole Whistle Inn: five bedrooms, room for 14, a full kitchen and space to celebrate. Quiet hours are 10 pm to 10 am, so plan the countdown indoors. Events need Nora's OK first.
+The whole Whistle Inn: five bedrooms, room for 14, a full kitchen and space to celebrate. Quiet hours are 10 pm to 7 am, so plan the countdown indoors. Events need Nora's OK first.
 
 https://thewhistleinn.com/stay/large-group-lodging
 ```

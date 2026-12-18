@@ -27,8 +27,8 @@ Victorian inn off I-80 in Alta, CA. Rooms or the whole house (sleeps 14), saltwa
 ```
 Website: https://thewhistleinn.com
 Phone: (530) 448-6242
-Email: Nora@thewhistleinn.com
-Address: 33800 Alta Bonnynook Rd, Alta, CA 95701
+Email: solylunallena@live.com
+Address: 33800 Alta Bonny Nook Rd, Alta, CA 95701
 ```
 
 **Username** (try in this order; take the first that's free)
@@ -52,7 +52,7 @@ The Whistle Inn is a Victorian farmhouse in Alta, California, right off I-80 bel
 
 Book a single room or the whole house, which sleeps up to 14 across five bedrooms and four and a half baths. Out back: a saltwater pool (heating available), an outdoor bar, a fenced private backyard and garden, and an outdoor shower and restroom. Inside: a full kitchen, dining and living space, a balcony and Wi-Fi. The railroad over Donner Pass runs right past, so you'll watch the trains roll by.
 
-Check-in 4 pm, check-out 11 am. Breakfast isn't served; the kitchen is yours. No pets.
+Check-in 3 pm, check-out 11 am. Breakfast isn't served; the kitchen is yours. No pets.
 
 Book direct at thewhistleinn.com or call Nora at (530) 448-6242.
 ```

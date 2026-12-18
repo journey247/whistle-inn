@@ -7,9 +7,11 @@ Drafted 2026-12-08. Facts come from the live site and the Maps listing. Items ma
 Official spelling: **33800 Alta Bonny Nook Rd, Alta, CA 95701** (user, final, 2026-12-08; supersedes the earlier "Bonnynook" note).
 Google currently shows "Bonnynook". Edit profile → Contact → Business location → change the street to **33800 Alta Bonny Nook Rd**. If Google asks for proof, a utility bill or county record with that spelling works.
 
-## 2. Business description (741 / 750 characters; no links or phone numbers, per Google's rules)
+## 2. Business description (under 750 characters; no links or phone numbers, per Google's rules)
 
-> The Whistle Inn is a Victorian inn in Alta, California, just off I-80 below Donner Summit. Book a single room or the whole house, which sleeps up to 14 across five bedrooms. It suits family reunions, birthdays, retreats and snow trips. Outside you'll find a saltwater pool (heating available), an outdoor bar, a fenced private backyard and garden, an outdoor shower and restroom, and front-row views of the passing trains. Inside there's a full kitchen for your own meals (breakfast isn't served), dining and living space, a balcony and Wi-Fi. Check-in is 4 PM, check-out 11 AM, and one-night stays are welcome, so it's an easy stop when I-80 closes over the summit. Book direct on our website for the best rate, or call Nora with questions.
+**Not usable (checked 2026-12-14): Google refuses a description on lodging listings.** Kept for other directories.
+
+> The Whistle Inn is a Victorian inn in Alta, California, just off I-80 below Donner Summit. Book a single room or the whole house, which sleeps up to 14 across five bedrooms. It suits family reunions, birthdays, retreats and snow trips. Outside you'll find a saltwater pool (heating by request, extra charge), an outdoor bar, a fenced private backyard and garden, an outdoor shower and restroom, and front-row views of the passing trains. Inside there's a full kitchen for your own meals (breakfast isn't served), dining and living space, a balcony and Wi-Fi. Check-in is 3 PM, check-out 11 AM, and one-night stays are welcome, so it's an easy stop when I-80 closes over the summit. Book direct on our website, or call Nora with questions.
 
 ## 3. Categories
 - Primary: **Bed & breakfast** (already set; the site's structured data matches). Keep it even though **no breakfast is served** (owner, 2026-12-08). Google defines this category as a small property with the owner or manager on site, which Nora is. "Inn" is wrong: Google means a restaurant or pub with rooms.
@@ -22,11 +24,11 @@ Tick only what's true:
 - [x] Wi-Fi
 - [x] Kitchen
 - [x] Bar or lounge (outdoor bar)
-- [x] Free parking: **CONFIRM**
-- [ ] Pet-friendly: **CONFIRM** (the site doesn't say)
+- [x] Free parking (already set on Google; Airbnb says the same)
+- [ ] Pet-friendly: leave off. No pets on Airbnb, our house rules and Google
 - [ ] Wheelchair accessible: **CONFIRM** (don't tick unless true; it's a Victorian house)
-- [ ] Hot tub, EV charger, air conditioning: **CONFIRM** each
-- Check-in 4:00 PM / Check-out 11:00 AM
+- [ ] Hot tub, EV charger, air conditioning: leave off (Google already says no to each)
+- Check-in 3:00 PM / Check-out 11:00 AM (already set on Google, read 2026-12-12)
 
 ## 5. Hours
 Lodging: set **Open 24 hours**, or leave hours empty. Don't list office hours; they make it look closed at night.

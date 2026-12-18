@@ -136,7 +136,7 @@ One clip, four places, no extra work. Railfans rewatch these for years.
 - [ ] A week's log of trains seen (date, time, direction) → turns into "you'll typically see…" copy we can stand behind.
 - [ ] Train photos and video from the property (the single biggest missing asset).
 - [ ] During a Colfax closure, can guests reach Alta? Has she had stranded guests before? A story from one = best social proof.
-- [ ] Late check-in after 4 pm: OK? Self check-in?
+- [ ] Late check-in after 3 pm: OK? Self check-in?
 - [ ] Storm-night price pledge: yes or no?
 - [ ] Room for trailers or big trucks? Pets?
 - [ ] Why the name, and her own railroad story.

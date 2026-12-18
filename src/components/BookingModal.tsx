@@ -10,10 +10,12 @@ import { DayPicker, DateRange, labelDayButton } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import { loadStripe } from "@stripe/stripe-js/pure";
 import { X, Calendar, Loader2, Users, Info, Tag, User, Home, BedDouble, Phone, Wrench } from "lucide-react";
-import { format } from "date-fns";
+import { addDays, format } from "date-fns";
 import { useToast } from "@/components/ui/toast-context";
 import { useProperty } from '@/components/PropertyProvider';
-import { CancellationTimeline } from '@/components/CancellationTimeline';
+import { FREE_NIGHTS_HEADLINE, freeNightsLabel } from '@/lib/free-nights';
+import { TrustStrip } from '@/components/TrustStrip';
+import { CancellationPolicyDialog } from '@/components/CancellationPolicyDialog';
 import { policyHeadline } from '@/lib/cancellationPolicy';
 import { useModalA11y } from "@/lib/use-modal-a11y";
 
@@ -67,6 +69,9 @@ interface Quote {
         extraDayPrice: number;
     };
     discountAmount: number;
+    freeNights: number;
+    extraFreeNights: number;
+    couponBeaten: boolean;
     nights: number;
     error?: string;
     currency: string;
@@ -118,6 +123,8 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
     // Whole-house nightly rates; hidden until /api/settings/public answers.
     const [wholeHouseRates, setWholeHouseRates] = useState<{ weekday: number; weekend: number } | null>(null);
 
+    const [freeNightsDeal, setFreeNightsDeal] = useState(false);
+
     // Which product the guest is buying: a room slug, or null for the whole house.
     const [selectedRoom, setSelectedRoom] = useState<string | null>(roomSlug);
     const [rooms, setRooms] = useState<BookableRoom[]>([]);
@@ -139,6 +146,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
     // Only the latest quote request may update the summary: replies can arrive
     // out of order when dates, room or coupon change quickly.
     const quoteRequestId = useRef(0);
+    const keepPoolHeat = useRef(false);
 
     const fetchAvailability = async () => {
         try {
@@ -178,6 +186,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                 if (settings.roomMinimumNights) setRoomMinimumNights(settings.roomMinimumNights);
                 const rates = settings.wholeHouseRates;
                 if (rates && Number.isFinite(rates.weekday) && Number.isFinite(rates.weekend)) setWholeHouseRates(rates);
+                setFreeNightsDeal(settings.freeNightsDeal === true);
                 setOnlineCheckoutEnabled(settings.onlineCheckoutEnabled === true);
                 if (settings.contactPhone) {
                     setContact({ name: settings.contactName || property.hostName, phone: settings.contactPhone });
@@ -234,9 +243,8 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                 setQuote({ ...data, error: data.error });
             } else {
                 setQuote(data);
-                if (codeToApply) {
-                    setAppliedCoupon(codeToApply);
-                }
+                // A coupon the free nights beat is not used, so don't send it on.
+                if (codeToApply) setAppliedCoupon(data.couponBeaten ? "" : codeToApply);
             }
         } catch (error) {
             console.error(error);
@@ -253,7 +261,14 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
         fetchRooms();
     });
     const loadAvailability = useEffectEvent(() => { fetchAvailability(); });
-    const loadQuoteForNewDates = useEffectEvent(() => { fetchQuote(undefined, 0); });
+    const loadQuoteForNewDates = useEffectEvent(() => {
+        // New dates may be shorter than the heated days picked before; adding
+        // free nights only makes the stay longer, so that choice is kept.
+        const heatDays = keepPoolHeat.current ? poolHeatDays : 0;
+        keepPoolHeat.current = false;
+        setPoolHeatDays(heatDays);
+        fetchQuote(undefined, heatDays);
+    });
 
     // Fetch settings and the room list when the modal opens
     useEffect(() => {
@@ -286,8 +301,6 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
         if (isStay(range?.from, range?.to)) {
             setAppliedCoupon(""); // Reset coupon on date change
             setCouponCode("");
-            // New dates may be shorter than the heated days picked before.
-            setPoolHeatDays(0);
             loadQuoteForNewDates();
         } else {
             // No stay picked yet: nothing to price, and a reply still on its
@@ -413,6 +426,18 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
     const isLastCheckout = (d: Date) => d.getTime() === lastCheckout?.getTime();
     const isPickedCheckout = (d: Date) => d.getTime() === range?.to?.getTime();
     const numNights = quote?.nights || 0;
+    // Free nights the guest could still add, up to the next booked night.
+    const addableFreeNights = (() => {
+        if (!quote || quoteLoading || !range?.to || hasDateConflict) return 0;
+        let n = 0;
+        while (n < quote.extraFreeNights && !bookedDates.some(d => toStayDay(d) === toStayDay(addDays(range.to!, n)))) n++;
+        return n;
+    })();
+    const addFreeNights = () => {
+        if (!range?.from || !range.to) return;
+        keepPoolHeat.current = true;
+        setRange({ from: range.from, to: addDays(range.to, addableFreeNights) });
+    };
     // A single room has its own capacity and its own, shorter minimum stay.
     const effectiveMinimumNights = selectedRoom ? roomMinimumNights : minimumNights;
     const meetsMinimum = numNights >= effectiveMinimumNights;
@@ -524,6 +549,9 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                                 <span className="block text-xs text-slate-500">Every room, up to {maxGuests} guests</span>
                                                                 {wholeHouseRates && wholeHouseRates.weekend !== wholeHouseRates.weekday && (
                                                                     <span className="block text-xs text-slate-500">${wholeHouseRates.weekend} Fri, Sat &amp; Sun nights</span>
+                                                                )}
+                                                                {freeNightsDeal && (
+                                                                    <span className="block text-xs font-semibold text-green-700">{FREE_NIGHTS_HEADLINE}</span>
                                                                 )}
                                                             </span>
                                                             {wholeHouseRates && (
@@ -758,7 +786,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
 
                                                                     {quote.discountAmount > 0 && (
                                                                         <div className="flex justify-between items-center text-green-700 bg-green-50 p-2 rounded">
-                                                                            <span className="font-medium flex items-center gap-1"><Tag className="w-3 h-3" /> Discount ({appliedCoupon})</span>
+                                                                            <span className="font-medium flex items-center gap-1"><Tag className="w-3 h-3" /> {quote.freeNights > 0 ? freeNightsLabel(quote.freeNights) : `Discount (${appliedCoupon})`}</span>
                                                                             <span className="font-semibold">-${quote.discountAmount.toLocaleString()}</span>
                                                                         </div>
                                                                     )}
@@ -779,6 +807,21 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                                 </>
                                                             ) : null}
                                                         </div>
+
+                                                        {addableFreeNights > 0 && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={addFreeNights}
+                                                                className="w-full min-h-[44px] rounded-lg border-2 border-green-700 bg-green-50 px-3 py-2 text-left text-sm text-green-900 hover:bg-green-100"
+                                                            >
+                                                                <span className="block font-bold">
+                                                                    Add {addableFreeNights} more night{addableFreeNights !== 1 ? "s" : ""} free
+                                                                </span>
+                                                                <span className="block">
+                                                                    Stay until {shortDay(addDays(range.to, addableFreeNights))} for the same price.
+                                                                </span>
+                                                            </button>
+                                                        )}
 
                                                         {/* Pool heating add-on */}
                                                         {quote.poolHeat?.available && (
@@ -823,6 +866,11 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                                     Apply
                                                                 </button>
                                                             </div>
+                                                            {quote.couponBeaten && (
+                                                                <p role="status" className="text-green-800 text-xs mt-1">
+                                                                    Your free nights already save you as much or more, so we kept those. Your code wasn’t used.
+                                                                </p>
+                                                            )}
                                                             {couponError && <p className="text-red-500 text-xs mt-1">{couponError}</p>}
                                                         </div>
 
@@ -852,13 +900,13 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                             {range?.from && range?.to && meetsMinimum && (
                                                 <section aria-labelledby="booking-cancellation-heading" className="mt-6 p-4 bg-white border border-slate-200 rounded-xl">
                                                     <h3 id="booking-cancellation-heading" className="font-serif font-bold text-slate-900">Cancellation policy</h3>
-                                                    <p className="text-sm text-slate-700 mt-1 mb-3">
-                                                        {policyHeadline(property.cancellation, stayDayDate(range.from))}
+                                                    <p className="text-sm text-slate-700 mt-1">
+                                                        {policyHeadline(property.cancellation, { day: stayDayDate(range.from), time: property.checkinTime })}
                                                     </p>
-                                                    <CancellationTimeline compact policy={property.cancellation} checkIn={stayDayDate(range.from)} />
-                                                    <a href="/cancellation-policy" target="_blank" rel="noopener" className="inline-block mt-3 text-xs font-semibold underline text-slate-900">
-                                                        Read the full cancellation policy
-                                                    </a>
+                                                    <CancellationPolicyDialog
+                                                        policy={property.cancellation}
+                                                        checkIn={{ day: stayDayDate(range.from), time: property.checkinTime }}
+                                                    />
                                                 </section>
                                             )}
 
@@ -941,11 +989,8 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                             : "Nothing is charged now — Nora confirms your request first"}
                                                     </p>
                                                 )}
-                                                {property.permits.strPermit && (
-                                                    <p className="text-center text-xs text-slate-400">
-                                                        Short-term rental permit {property.permits.strPermit}
-                                                    </p>
-                                                )}
+                                                {/* The policy box above covers cancellation once dates are picked. */}
+                                                <TrustStrip checkoutOnline={onlineCheckoutEnabled} showCancellation={!range?.from} className="pt-2" />
                                             </div>
                                         </div>
                                     </div>

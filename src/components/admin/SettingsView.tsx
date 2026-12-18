@@ -10,8 +10,10 @@ import { EmailLogsPanel } from "./EmailLogsPanel";
 import { TaxSettingsCard } from "./TaxSettings";
 import { ADD_ON_SETTING_KEYS, DEFAULT_POOL_HEAT_SETTINGS } from "@/lib/add-ons";
 import { StripeConnectCard } from "./StripeConnectCard";
+import { FreeNightsCard } from "./FreeNightsCard";
 import { GuestFollowupsCard } from "./GuestFollowupsCard";
 import { ArrivalEmailCard } from "./ArrivalEmailCard";
+import { NewsletterCard } from "./NewsletterCard";
 import { SecurityPanel } from "./SecurityPanel";
 import { PropertySetup } from "./PropertySetup";
 import { settingValueError } from "@/lib/setting-values";
@@ -209,6 +211,8 @@ function PricingTab({ addToast }: { addToast: AddToast }) {
                 </button>
             </div>
 
+            <FreeNightsCard addToast={addToast} />
+
             {/* Pool heating add-on */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-4">
                 <h3 className="font-semibold text-sm text-gray-900">Pool Heating</h3>
@@ -318,6 +322,8 @@ function PricingTab({ addToast }: { addToast: AddToast }) {
             <TaxSettingsCard addToast={addToast} />
 
             <GuestFollowupsCard addToast={addToast} />
+
+            <NewsletterCard addToast={addToast} />
         </div>
     );
 }

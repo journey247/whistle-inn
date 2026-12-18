@@ -54,7 +54,7 @@ describe('sending', () => {
         expect(await sendDueArrivalEmails(NOON)).toEqual({ enabled: true, sent: 1, failed: 0 });
         const { to, body } = sendEmail.mock.calls[0][0];
         expect(to).toBe('guest@example.test');
-        for (const text of ['The Train Room', 'Tuesday, January 12, 2027, after 4:00 pm', 'Door code 1234<br>', '33800 Alta', '/house-rules']) {
+        for (const text of ['The Train Room', 'Tuesday, January 12, 2027, after 3:00 pm', 'Door code 1234<br>', '33800 Alta', '/house-rules']) {
             expect(body).toContain(text);
         }
         expect(body).not.toContain('<script>');

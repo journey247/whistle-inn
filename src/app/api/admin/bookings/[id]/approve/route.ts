@@ -4,6 +4,7 @@ import { publicOrigin } from '@/lib/request-helpers';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin, AdminAuthError, adminErrorResponse } from '@/lib/adminAuth';
 import { sendEmail } from '@/lib/email';
+import { freeNightsEmailHtml, freeNightsSummary } from '@/lib/free-nights';
 import { poolHeatSummary, chargeIncludesText } from '@/lib/add-ons';
 import { getCleaningFee } from '@/lib/pricing-server';
 import { conflictingBookingWhere, conflictingExternalWhere } from '@/lib/availability';
@@ -155,7 +156,7 @@ export async function POST(request: Request) {
                             currency: 'usd',
                             product_data: {
                                 name: `${property.name} — ${booking.room ? booking.room.name : 'Whole House'}`,
-                                description: [`${nights} night${nights !== 1 ? 's' : ''}`, `${checkIn} to ${checkOut}`, includes].filter(Boolean).join(' · '),
+                                description: [`${nights} night${nights !== 1 ? 's' : ''}`, `${checkIn} to ${checkOut}`, freeNightsSummary(booking), includes].filter(Boolean).join(' · '),
                             },
                             unit_amount: Math.round(booking.totalPrice * 100),
                         },
@@ -209,6 +210,7 @@ export async function POST(request: Request) {
                     bookingId: booking.id,
                 },
                 bookingId: booking.id,
+                appendHtml: freeNightsEmailHtml(booking),
                 fallbackSubject: `Your ${property.name} booking is approved — complete your payment`,
                 fallbackHtml: `
                     <p>Hi ${escapeHtml(booking.guestName)},</p>

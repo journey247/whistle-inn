@@ -72,7 +72,12 @@ export async function DELETE(request: Request) {
             return NextResponse.json({ error: 'Missing ID' }, { status: 400 });
         }
 
-        await prisma.externalBooking.delete({ where: { id } });
+        // Only dates blocked by hand. Airbnb and VRBO stays are cancelled there;
+        // deleting one here would reopen nights a guest has booked.
+        const { count } = await prisma.externalBooking.deleteMany({ where: { id, source: 'Blocked' } });
+        if (count === 0) {
+            return NextResponse.json({ error: 'Block not found' }, { status: 404 });
+        }
         return NextResponse.json({ success: true });
     } catch (error) {
         console.error('Database error:', error);
