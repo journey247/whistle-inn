@@ -21,7 +21,7 @@ Spelling decided 2026-12-17: **Bonny Nook** (two words), matching the street sig
 | Airbnb | done | live |
 | Apple Business Connect (now business.apple.com) | Plan: user makes own Apple Account, adds inn, invites Nora as Administrator. 2026-12-17: account sign-up failed ("cannot be created at this time") in the app browser; retry on phone browser over cellular | blocked |
 | Bing Places (bingplaces.com) | synced from Google, verified 2026-12-17; "Pending publish", ETA 7-12 days. Address shows Bonny Nook. Description + 11 photos (5 bedrooms, living, dining, kitchen, balcony, patio, pool) added 2026-12-17, confirmed after reload. Check it's live after ~Dec 29 | submitted |
-| Tripadvisor (tripadvisor.com/Owners) | owner account; decline paid "Business Advantage" | todo |
+| Tripadvisor (tripadvisor.com/Owners) | Listing already exists (0 reviews, right address): tripadvisor.com/Hotel_Review-g29083-d34882037-Reviews-The_Whistle_Inn-Alta_California.html. Do NOT add a new one. 2026-12-18: claim started from the "Nora H" account (email altawhistleinn@gmail.com); Tripadvisor requires ID verification, waiting for Nora. After claim: paste About from tripadvisor-about.md, upload the 11 photos in listing-photos/. Decline paid "Business Advantage" | waiting for Nora (ID check) |
 | Yelp (biz.yelp.com) | done by user 2026-12-17 (not checked here; Yelp blocks automated browsing) | submitted |
 | Facebook Page | facebook.com/whistleinnalta (Page ID 1390783227461314) | done (exists as of 2026-12-18) |
 | Foursquare for Business | submitted free 2026-12-17 (place id 6b2445010ba92655a0c04037), Google sign-in, pin placed by user. Claiming = one-time $20 fee: declined for now | submitted |

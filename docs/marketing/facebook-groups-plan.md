@@ -155,6 +155,6 @@ Verified after reload:
 Not done / open:
 - Action button: Facebook offers only third-party booking apps (no plain website link for "Book now"/"Reserve"). Left as is.
 - Hours: NOT verified (editor shows "Always open", About doesn't display it).
-- Old blank "T" placeholder photo still in Photos; delete only with OK.
+- Blank "T" placeholder photo (and its Dec 10 post) deleted 2026-12-18 at user request.
 - Page email stays solylunallena@live.com (user decided 2026-12-18). Nora@thewhistleinn.com does not exist; never use it.
 - No price range, no Instagram linked, Spanish not added.
