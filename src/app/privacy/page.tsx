@@ -89,6 +89,8 @@ export default async function PrivacyPage() {
                     <h2 className={h2}>Emails</h2>
                     <p className={para}>
                         Every email after your stay has an unsubscribe link. Booking emails, like your confirmation, are sent as part of your booking.
+                        If you sign up for our newsletter, we keep your email address and use Resend, our email provider, to send it.
+                        Every newsletter has an unsubscribe link.
                     </p>
                 </section>
 
