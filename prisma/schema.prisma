@@ -52,6 +52,8 @@ model Booking {
   platformFee Float   @default(0)
   // When the post-stay thank-you / return-offer email went out (null = not yet).
   followupSentAt DateTime?
+  // When the pre-arrival email went out (null = not yet). See src/lib/arrival-email.ts.
+  arrivalSentAt  DateTime?
   notes      String?       // admin notes
   guestCount Int           @default(1)
   // Which room this booking is for. NULL = whole-property buyout, which is
@@ -368,6 +370,16 @@ model AmenityRequest {
   updatedAt DateTime @updatedAt
 }
 
+
+// The owner's arrival details (way in, parking, Wi-Fi) for the pre-arrival
+// email. Not a ContentBlock: those are sent to every visitor with the home
+// page, and this can hold a door code. Read it only from admin or cron code.
+model ArrivalEmail {
+  id        String   @id @default("default")
+  enabled   Boolean  @default(false)
+  details   String   @default("")
+  updatedAt DateTime @updatedAt
+}
 
 // The owner-edited property profile: name, contact details, stay rules,
 // permits, photos and rooms (see src/lib/property-schema.ts). One row per
