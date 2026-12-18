@@ -17,6 +17,7 @@ import { FREE_NIGHTS_HEADLINE, freeNightsLabel } from '@/lib/free-nights';
 import { TrustStrip } from '@/components/TrustStrip';
 import { CancellationPolicyDialog } from '@/components/CancellationPolicyDialog';
 import { policyHeadline } from '@/lib/cancellationPolicy';
+import { formatDollars, type FromPrice } from "@/lib/from-price";
 import { useModalA11y } from "@/lib/use-modal-a11y";
 
 /** The picked check-in day as a UTC-midnight Date, the way stay dates are stored. */
@@ -120,8 +121,8 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
     const [onlineCheckoutEnabled, setOnlineCheckoutEnabled] = useState(false);
     const [contact, setContact] = useState({ name: property.hostName, phone: property.phone });
     const [requestSent, setRequestSent] = useState(false);
-    // Whole-house nightly rates; hidden until /api/settings/public answers.
-    const [wholeHouseRates, setWholeHouseRates] = useState<{ weekday: number; weekend: number } | null>(null);
+    // Whole-house prices, cleaning fee included; hidden until /api/settings/public answers.
+    const [wholeHousePrices, setWholeHousePrices] = useState<FromPrice[]>([]);
 
     const [freeNightsDeal, setFreeNightsDeal] = useState(false);
 
@@ -184,8 +185,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                 if (settings.minimumNights) setMinimumNights(settings.minimumNights);
                 if (settings.maxGuests) setMaxGuests(settings.maxGuests);
                 if (settings.roomMinimumNights) setRoomMinimumNights(settings.roomMinimumNights);
-                const rates = settings.wholeHouseRates;
-                if (rates && Number.isFinite(rates.weekday) && Number.isFinite(rates.weekend)) setWholeHouseRates(rates);
+                if (Array.isArray(settings.wholeHousePrices)) setWholeHousePrices(settings.wholeHousePrices);
                 setFreeNightsDeal(settings.freeNightsDeal === true);
                 setOnlineCheckoutEnabled(settings.onlineCheckoutEnabled === true);
                 if (settings.contactPhone) {
@@ -535,6 +535,7 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                     <div className="space-y-2">
                                                         <button
                                                             type="button"
+                                                            data-house-option
                                                             onClick={() => setSelectedRoom(null)}
                                                             aria-pressed={selectedRoom === null}
                                                             className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-all ${
@@ -547,19 +548,19 @@ export function BookingModal({ isOpen, onClose, title = "Book Your Stay", roomSl
                                                             <span className="flex-1 min-w-0">
                                                                 <span className="block font-medium text-slate-900 text-sm">The whole house</span>
                                                                 <span className="block text-xs text-slate-500">Every room, up to {maxGuests} guests</span>
-                                                                {wholeHouseRates && wholeHouseRates.weekend !== wholeHouseRates.weekday && (
-                                                                    <span className="block text-xs text-slate-500">${wholeHouseRates.weekend} Fri, Sat &amp; Sun nights</span>
+                                                                {wholeHousePrices.length > 0 && (
+                                                                    <span data-house-prices className="block mt-1 space-y-0.5">
+                                                                        {wholeHousePrices.map(p => (
+                                                                            <span key={p.terms} className="block text-xs text-slate-600">
+                                                                                <span className="font-bold text-slate-900 text-sm">{formatDollars(p.amount)}</span> {p.terms}
+                                                                            </span>
+                                                                        ))}
+                                                                    </span>
                                                                 )}
                                                                 {freeNightsDeal && (
                                                                     <span className="block text-xs font-semibold text-green-700">{FREE_NIGHTS_HEADLINE}</span>
                                                                 )}
                                                             </span>
-                                                            {wholeHouseRates && (
-                                                                <span className="text-right shrink-0">
-                                                                    <span className="block font-bold text-slate-900 text-sm">${wholeHouseRates.weekday}</span>
-                                                                    <span className="block text-[10px] text-slate-500 uppercase tracking-wide">per night</span>
-                                                                </span>
-                                                            )}
                                                         </button>
 
                                                         {rooms.map(room => (
