@@ -16,6 +16,7 @@ export async function sendEmail({
     fallbackSubject,
     fallbackHtml,
     appendHtml,
+    idempotencyKey,
 }: {
     to: string;
     subject?: string;
@@ -29,6 +30,8 @@ export async function sendEmail({
     fallbackHtml?: string;
     /** Trusted HTML added to the end of every version of this email (template or fallback). */
     appendHtml?: string;
+    /** Retrying with the same key within 24 hours does not send a second copy. */
+    idempotencyKey?: string;
 }) {
     let html = body || '';
     let finalSubject = subject || '';
@@ -65,7 +68,7 @@ export async function sendEmail({
         replyTo: replyTo,
         subject: finalSubject,
         html,
-    });
+    }, idempotencyKey ? { idempotencyKey } : undefined);
 
     if (response.error) {
         throw new Error(response.error.message);

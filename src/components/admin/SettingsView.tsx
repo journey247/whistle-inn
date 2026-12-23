@@ -12,6 +12,7 @@ import { ADD_ON_SETTING_KEYS, DEFAULT_POOL_HEAT_SETTINGS } from "@/lib/add-ons";
 import { StripeConnectCard } from "./StripeConnectCard";
 import { FreeNightsCard } from "./FreeNightsCard";
 import { GuestFollowupsCard } from "./GuestFollowupsCard";
+import { ArrivalEmailCard } from "./ArrivalEmailCard";
 import { NewsletterCard } from "./NewsletterCard";
 import { SecurityPanel } from "./SecurityPanel";
 import { PropertySetup } from "./PropertySetup";
@@ -1071,7 +1072,7 @@ export function SettingsView({ addToast, initialTab = "pricing" }: { addToast: A
             {tab === "channels" && <ChannelsTab addToast={addToast} />}
             {tab === "content"  && <WebsiteEditor addToast={addToast} />}
             {tab === "alerts"   && <PhoneAlertsPanel addToast={addToast} />}
-            {tab === "email"    && <EmailPanel />}
+            {tab === "email"    && <><ArrivalEmailCard addToast={addToast} /><EmailPanel /></>}
             {tab === "emaillog" && <EmailLogsPanel />}
             {tab === "users"    && <UserManagement />}
             {tab === "security" && <SecurityPanel addToast={addToast} />}
