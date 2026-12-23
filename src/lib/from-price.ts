@@ -21,21 +21,35 @@ type Rates = { weekday: number; weekend: number; cleaningFee: number; minNights:
 /** Nights in a row at one rate: Mon–Thu, then Fri–Sun (see calculateQuote). */
 const RUN = { weekday: 4, weekend: 3 };
 
-/** The cheapest stay a guest may book, or null when it can't be stated in one honest line. */
-export function stayPrice({ weekday, weekend, cleaningFee, minNights }: Rates): FromPrice | null {
-    if (!(weekday > 0 && weekend > 0 && cleaningFee >= 0)) return null;
+/**
+ * The shortest stay a guest may book, priced once for weekdays and once for
+ * weekends (or once, when every night costs the same). Nights the shortest
+ * stay cannot fit in are left out: they can't be stated in one honest line.
+ */
+export function stayPrices({ weekday, weekend, cleaningFee, minNights }: Rates): FromPrice[] {
+    if (!(weekday > 0 && weekend > 0 && cleaningFee >= 0)) return [];
     const nights = Math.max(1, Math.ceil(minNights) || 1);
 
-    let days = '';
-    if (weekday !== weekend) {
-        const cheaper = weekday < weekend ? 'weekday' : 'weekend';
-        if (nights > RUN[cheaper]) return null;
-        days = cheaper === 'weekday' ? ' Mon–Thu' : ' Fri–Sun';
-    }
+    const price = (rate: number, days: string): FromPrice => {
+        const stay = nights === 1 && cleaningFee === 0 ? 'a night' : `for ${nights} night${nights === 1 ? '' : 's'}`;
+        return {
+            amount: nights * rate + cleaningFee,
+            terms: `${stay}${days}${cleaningFee > 0 ? ', cleaning included' : ''}, before tax`,
+        };
+    };
 
-    const amount = nights * Math.min(weekday, weekend) + cleaningFee;
-    const stay = nights === 1 && cleaningFee === 0 ? 'a night' : `for ${nights} night${nights === 1 ? '' : 's'}`;
-    return { amount, terms: `${stay}${days}${cleaningFee > 0 ? ', cleaning included' : ''}, before tax` };
+    if (weekday === weekend) return [price(weekday, '')];
+    return [
+        ...(nights <= RUN.weekday ? [price(weekday, ' Mon–Thu')] : []),
+        ...(nights <= RUN.weekend ? [price(weekend, ' Fri–Sun')] : []),
+    ];
+}
+
+/** The cheapest stay a guest may book, or null when it can't be stated in one honest line. */
+export function stayPrice(rates: Rates): FromPrice | null {
+    const cheapest = Math.min(rates.weekday, rates.weekend);
+    const nights = Math.max(1, Math.ceil(rates.minNights) || 1);
+    return stayPrices(rates).find(p => p.amount === nights * cheapest + rates.cleaningFee) ?? null;
 }
 
 export function cheapestRoomPrice(

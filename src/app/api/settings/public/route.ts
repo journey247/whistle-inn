@@ -3,7 +3,8 @@ import { prisma } from '@/lib/prisma';
 import { getCheckoutSettings } from '@/lib/checkout-settings';
 import { PROPERTY_DEFAULTS } from '@/config/property';
 import { getProperty } from '@/lib/property';
-import { getFreeNightsSettings, getWholeHouseRates } from '@/lib/pricing-server';
+import { getWholeHousePrices } from '@/lib/from-price-server';
+import { getFreeNightsSettings } from '@/lib/pricing-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,13 +28,13 @@ const DEFAULT_ROOM_MINIMUM_NIGHTS = PROPERTY_DEFAULTS.pricingDefaults.roomMinimu
 
 export async function GET() {
     try {
-        const [blocks, property, wholeHouseRates, freeNights] = await Promise.all([
+        const [blocks, property, wholeHousePrices, freeNights] = await Promise.all([
             prisma.contentBlock.findMany({
                 where: { key: { in: ['minimum_nights', 'room_minimum_nights'] } },
                 select: { key: true, value: true },
             }),
             getProperty(),
-            getWholeHouseRates(),
+            getWholeHousePrices(),
             getFreeNightsSettings(),
         ]);
 
@@ -54,8 +55,8 @@ export async function GET() {
             roomMinimumNights: Number.isFinite(roomMinimumNights) && roomMinimumNights > 0
                 ? roomMinimumNights
                 : DEFAULT_ROOM_MINIMUM_NIGHTS,
-            // Shown on the whole-house option before dates are picked.
-            wholeHouseRates,
+            // Shown on the whole-house option before dates are picked, cleaning fee included.
+            wholeHousePrices,
             // Whether to advertise "stay 7, pay for 5"; each quote applies it.
             freeNightsDeal: freeNights.enabled,
             ...checkout,

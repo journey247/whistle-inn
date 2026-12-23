@@ -28,7 +28,7 @@ vi.mock('./property', () => ({
     ] }),
 }));
 
-import { getFromPrices } from './from-price-server';
+import { getFromPrices, getWholeHousePrices } from './from-price-server';
 
 beforeEach(() => {
     db.fail = false;
@@ -75,5 +75,17 @@ describe('getFromPrices', () => {
         db.fail = true;
         vi.spyOn(console, 'error').mockImplementation(() => {});
         expect(await getFromPrices()).toEqual({ room: null, house: null });
+    });
+});
+
+describe('getWholeHousePrices', () => {
+    it('prices the house for the booking window from the same settings', async () => {
+        expect((await getWholeHousePrices()).map(p => p.amount)).toEqual([900, 950]);
+    });
+
+    it('gives no price, not the built-in defaults, when the settings fail to load', async () => {
+        db.failSettings = true;
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        expect(await getWholeHousePrices()).toEqual([]);
     });
 });
