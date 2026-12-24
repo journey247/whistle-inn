@@ -82,6 +82,7 @@ export default async function PrivacyPage() {
                         tracked links, we set one cookie for 30 days that records which link brought you, so we can tell which ads lead to
                         bookings. When you start a payment, we set one cookie for about 36 minutes so you can go back and change your booking.
                         Signing in to the admin area also uses a cookie, for staff only.
+                        The map near the bottom of our homepage comes from Google Maps. It loads when you scroll to it, and Google may set its own cookies then.
                     </p>
                 </section>
 

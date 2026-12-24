@@ -55,6 +55,8 @@ export const whistleInn: PropertyConfig = {
     links: {
         // Google Business Profile place ID (verified to open this listing on Maps, 2026-12-04).
         googleMaps: 'https://www.google.com/maps/search/?api=1&query=The+Whistle+Inn&query_place_id=ChIJ_-pZiWafm4ARgOHFeW4xjqM',
+        // Google Maps → Share → Embed a map on the listing (2026-12-23).
+        googleMapsEmbed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3091.580075811849!2d-120.81319219999999!3d39.2069895!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x809b9f668959eaff%3A0xa38e316e79c5e180!2sThe%20Whistle%20Inn!5e0!3m2!1sen!2sus!4v1798092555407!5m2!1sen!2sus',
         // From the Airbnb calendar feed's listing ID; the page answered 200 on 2026-12-07.
         airbnb: 'https://www.airbnb.com/rooms/1607609855266314651',
         // The Facebook link set on the Google Business Profile (read 2026-12-14).
