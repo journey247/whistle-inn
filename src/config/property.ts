@@ -72,7 +72,16 @@ export type PropertyConfig = {
      * The same business elsewhere, for search engines (schema.org sameAs /
      * hasMap). Only real, checked URLs; leave out what doesn't exist.
      */
-    links?: { googleMaps?: string; airbnb?: string; facebook?: string };
+    links?: {
+        googleMaps?: string;
+        /**
+         * The iframe src from Google Maps → Share → Embed a map (no API key).
+         * Shows the "Find us" map on the homepage; leave out for no map.
+         */
+        googleMapsEmbed?: string;
+        airbnb?: string;
+        facebook?: string;
+    };
     /**
      * schema.org business type in the structured data search engines read.
      * Match the category on the Google Business Profile. Default LodgingBusiness.

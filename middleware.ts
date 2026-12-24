@@ -40,7 +40,8 @@ export function middleware(request: NextRequest) {
         "img-src 'self' data: https: blob:",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com",
-        "frame-src https://js.stripe.com https://hooks.stripe.com",
+        // www.google.com: the "Find us" map (Google Maps embed).
+        "frame-src https://js.stripe.com https://hooks.stripe.com https://www.google.com",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self' https://checkout.stripe.com",

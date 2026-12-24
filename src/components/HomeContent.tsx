@@ -18,6 +18,7 @@ import { FromPriceLine } from "@/components/FromPriceLine";
 import { GoogleRating, TrustSections } from "@/components/TrustSections";
 import { TrustStrip } from "@/components/TrustStrip";
 import { AmenityList } from "@/components/AmenityList";
+import { FindUs } from "@/components/FindUs";
 import { formatAddress } from "@/lib/property-schema";
 import { GUIDES } from "@/content/guides";
 import type { BookingStatus } from "@/lib/booking-status";
@@ -485,6 +486,8 @@ export default function Home({ bookingStatus = null, fromPrices, googleUrl }: { 
                     </div>
                 </div>
             </section>
+
+            <FindUs />
 
             {/* CTA / Footer */}
             <section data-phone-bar-space className="py-24 bg-slate-900 text-center px-6 relative overflow-hidden">
